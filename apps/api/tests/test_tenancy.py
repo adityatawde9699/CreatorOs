@@ -11,14 +11,20 @@ from sqlalchemy.exc import DBAPIError, ProgrammingError
 
 from creatoros.db.session import get_sessionmaker, set_tenant
 from creatoros.main import app
-from creatoros.models import TENANT_TABLES, ProcessingJob, ProviderConfig, StoredFile
+from creatoros.models import (
+    TENANT_TABLES,
+    ProcessingJob,
+    ProviderConfig,
+    SourceDocument,
+    StoredFile,
+)
 from tests.helpers import Account, signup
 
 
 @dataclass(frozen=True)
 class Case:
     method: str
-    path: str  # placeholders: {workspace}, {file}, {job}, {config} -> ids owned by the victim
+    path: str  # placeholders: {workspace}, {file}, {job}, {config}, {source} -> victim's ids
     body: dict[str, object] | None = None
 
 
@@ -40,6 +46,14 @@ CROSS_TENANT_CASES: list[Case] = [
     Case("PATCH", "/providers/configs/{config}", {"model": "pwned", "api_key": "attacker"}),
     Case("DELETE", "/providers/configs/{config}"),
     Case("POST", "/providers/configs/{config}/test"),
+    Case("GET", "/sources/{source}"),
+    Case("GET", "/sources/{source}/chunks"),
+    Case("POST", "/sources/{source}/reingest"),
+    Case("POST", "/sources/{source}/embed"),
+    Case("DELETE", "/sources/{source}"),
+    # Ids in request bodies are checked too.
+    Case("POST", "/sources", {"file_id": "{file}"}),
+    Case("POST", "/sources/search", {"query": "secret", "document_ids": ["{source}"]}),
 ]
 EXEMPT: set[tuple[str, str]] = set()
 
@@ -88,8 +102,22 @@ def victim(tenants: tuple[Account, Account]) -> Victim:
         headers=alice.headers,
     )
     assert cfg.status_code == 201, cfg.text
-    ids = {"workspace": alice.workspace_id, "file": r.json()["file"]["id"], "job": str(job.id)}
-    return Victim(alice, ids | {"config": cfg.json()["id"]})
+    file_id = r.json()["file"]["id"]
+    with get_sessionmaker()() as db:
+        set_tenant(db, uuid.UUID(alice.workspace_id))
+        source = SourceDocument(
+            workspace_id=uuid.UUID(alice.workspace_id),
+            file_id=uuid.UUID(file_id),
+            title="Secret paper",
+            content_type="application/pdf",
+            status="ready",
+            warnings=[],
+        )
+        db.add(source)
+        db.commit()
+        source_id = str(source.id)
+    ids = {"workspace": alice.workspace_id, "file": file_id, "job": str(job.id)}
+    return Victim(alice, ids | {"config": cfg.json()["id"], "source": source_id})
 
 
 def _fill(value: object, ids: dict[str, str]) -> object:
@@ -99,6 +127,8 @@ def _fill(value: object, ids: dict[str, str]) -> object:
         return value
     if isinstance(value, dict):
         return {k: _fill(v, ids) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_fill(v, ids) for v in value]
     return value
 
 
@@ -108,7 +138,8 @@ def _state(victim: Victim) -> tuple[object, ...]:
         file = db.get(StoredFile, uuid.UUID(victim.ids["file"]))
         job = db.get(ProcessingJob, uuid.UUID(victim.ids["job"]))
         cfg = db.get(ProviderConfig, uuid.UUID(victim.ids["config"]))
-        assert file is not None and job is not None and cfg is not None
+        source = db.get(SourceDocument, uuid.UUID(victim.ids["source"]))
+        assert file is not None and job is not None and cfg is not None and source is not None
         jobs = db.scalar(select(func.count()).select_from(ProcessingJob))
         return (
             file.status,
@@ -118,6 +149,9 @@ def _state(victim: Victim) -> tuple[object, ...]:
             cfg.model,
             cfg.encrypted_api_key,
             cfg.updated_at,
+            source.status,
+            source.updated_at,
+            source.embed_job_id,
             jobs,
         )
 

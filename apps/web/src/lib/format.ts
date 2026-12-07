@@ -36,3 +36,9 @@ export function formatDuration(startIso: string | null, endIso: string | null): 
   const s = ms / 1000;
   return s < 60 ? `${s.toFixed(1)} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`;
 }
+
+/** "p. 3", "pp. 3–4", or "" for formats without pages. */
+export function formatPages(start: number | null | undefined, end: number | null | undefined): string {
+  if (start == null) return "";
+  return end != null && end !== start ? `pp. ${start}–${end}` : `p. ${start}`;
+}

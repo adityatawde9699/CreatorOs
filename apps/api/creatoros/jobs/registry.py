@@ -47,4 +47,9 @@ def get_kind(name: str) -> JobKind:
 
 def load_handlers() -> None:
     # Importing registers handlers via the decorator.
-    from creatoros.jobs.handlers import diagnostics, inspect_file, provider_test  # noqa: F401
+    from creatoros.jobs.handlers import (  # noqa: F401
+        diagnostics,
+        inspect_file,
+        provider_test,
+        sources,
+    )

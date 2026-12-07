@@ -12,9 +12,13 @@ from creatoros.config import get_settings
 from creatoros.db.base import uuid7
 from creatoros.files import policy
 from creatoros.jobs import service as jobs
-from creatoros.models import FilePurpose, FileStatus, StoredFile
+from creatoros.models import FilePurpose, FileStatus, SourceDocument, StoredFile
 
 MAX_PARTS = 10_000  # S3 limit
+
+
+class FileInUseError(Exception):
+    pass
 
 
 class UploadError(Exception):
@@ -150,6 +154,8 @@ def abort(db: Session, file: StoredFile) -> StoredFile:
 
 def delete(db: Session, file: StoredFile, user_id: uuid.UUID) -> None:
     """Delete stored bytes and the record. Only call on an explicit user request."""
+    if db.scalar(select(SourceDocument.id).where(SourceDocument.file_id == file.id).limit(1)):
+        raise FileInUseError("This file is used by a source. Remove the source first.")
     if file.multipart_upload_id:
         storage.abort_multipart(file.storage_key, file.multipart_upload_id)
     storage.delete(file.storage_key)

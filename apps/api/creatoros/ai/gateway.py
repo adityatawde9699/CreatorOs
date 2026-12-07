@@ -153,11 +153,12 @@ class AIGateway:
         texts: list[str],
         purpose: Literal["document", "query"] = "document",
         dimensions: int | None = None,
+        timeout: float | None = None,
     ) -> Embedding:
         self._require_enabled()
         provider = self.resolve("embedding")
         price = self._check_budget(provider, sum(len(t) for t in texts), 0)
-        client = factory.build_embedder(provider.spec, provider.api_key, provider.base_url)
+        client = factory.build_embedder(provider.spec, provider.api_key, provider.base_url, timeout)
         request = EmbeddingRequest(
             model=provider.model, texts=tuple(texts), purpose=purpose, dimensions=dimensions
         )

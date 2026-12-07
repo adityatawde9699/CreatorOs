@@ -44,7 +44,9 @@ def fakes(monkeypatch: pytest.MonkeyPatch) -> Fakes:
     """Route every provider the factory builds through a per-provider fake transport."""
     table: Fakes = {}
 
-    def build(provider_id: str, api_key: str | None, base_url: str | None) -> Any:
+    def build(
+        provider_id: str, api_key: str | None, base_url: str | None, timeout: float | None = None
+    ) -> Any:
         fake = table[provider_id]
         spec = get_spec(provider_id)
         if spec.kind == "anthropic":

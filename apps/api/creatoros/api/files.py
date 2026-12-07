@@ -199,4 +199,7 @@ def download(file_id: uuid.UUID, principal: CurrentPrincipal, db: TenantDb) -> D
 
 @router.delete("/{file_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_file(file_id: uuid.UUID, principal: Writer, db: TenantDb) -> None:
-    service.delete(db, get_owned(db, StoredFile, file_id, principal), principal.user_id)
+    try:
+        service.delete(db, get_owned(db, StoredFile, file_id, principal), principal.user_id)
+    except service.FileInUseError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None

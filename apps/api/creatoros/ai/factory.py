@@ -14,28 +14,33 @@ def build_llm(spec: ProviderSpec, api_key: str | None, base_url: str | None) -> 
     return _build(spec.id, api_key, base_url)
 
 
-def build_embedder(spec: ProviderSpec, api_key: str | None, base_url: str | None) -> Any:
+def build_embedder(
+    spec: ProviderSpec, api_key: str | None, base_url: str | None, timeout: float | None = None
+) -> Any:
     if "embedding" not in spec.capabilities:
         raise ValueError(f"{spec.name} does not provide embeddings")
-    return _build(spec.id, api_key, base_url)
+    return _build(spec.id, api_key, base_url, timeout)
 
 
 @lru_cache(maxsize=64)
-def _build(provider_id: str, api_key: str | None, base_url: str | None) -> Any:
+def _build(
+    provider_id: str, api_key: str | None, base_url: str | None, timeout: float | None = None
+) -> Any:
     # Cached so SDK connection pools are reused across calls with the same credentials.
     from creatoros.ai.catalog import get_spec
 
     spec = get_spec(provider_id)
     s = get_settings()
+    seconds = timeout or s.ai_request_timeout_seconds
     if spec.kind == "anthropic":
         return AnthropicLLM(
             api_key,
             refusal_fallback=s.anthropic_refusal_fallback,
-            timeout=s.ai_request_timeout_seconds,
+            timeout=seconds,
         )
     if spec.kind == "gemini":
         assert api_key is not None
-        return GeminiProvider(api_key, timeout=s.ai_request_timeout_seconds)
+        return GeminiProvider(api_key, timeout=seconds)
     return OpenAICompatible(
         spec.id,
         spec.name,
@@ -44,5 +49,5 @@ def _build(provider_id: str, api_key: str | None, base_url: str | None) -> Any:
         structured_mode=spec.structured_mode,
         max_tokens_field=spec.max_tokens_field,
         pass_effort=spec.kind == "openai",
-        timeout=s.ai_request_timeout_seconds,
+        timeout=seconds,
     )

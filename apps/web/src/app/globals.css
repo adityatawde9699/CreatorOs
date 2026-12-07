@@ -385,6 +385,7 @@ input[type="password"],
 input[type="url"],
 input[type="number"],
 input[type="month"],
+input[type="search"],
 select {
   font: inherit;
   font-size: 0.92rem;
@@ -581,4 +582,98 @@ pre {
 }
 .auth-card .card {
   padding: 24px;
+}
+
+/* Evidence passages */
+.passage {
+  display: grid;
+  gap: 6px;
+}
+.passage-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 0.8125rem;
+  color: var(--text-2);
+}
+.passage-source {
+  font-weight: 600;
+  color: var(--text);
+}
+.passage-text {
+  white-space: pre-wrap;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.passage-text.mono {
+  font-size: 0.8125rem;
+}
+.passage-context {
+  color: var(--text-3);
+}
+mark {
+  background: var(--warn-soft);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+.result-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.result-list > li {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.result-scores {
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+.outline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.outline button {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  color: var(--text-2);
+}
+.outline button:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.outline button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.outline button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.text-danger {
+  color: var(--danger);
 }

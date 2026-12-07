@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 
 import { api, errorMessage } from "@/lib/api/client";
 import type { MeResponse } from "@/lib/api/types";
@@ -16,6 +16,7 @@ const NAV = [
   {
     heading: "Workspace",
     links: [
+      { href: "/sources", label: "Sources" },
       { href: "/files", label: "Files" },
       { href: "/jobs", label: "Jobs" },
     ],
@@ -32,7 +33,6 @@ const NAV = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
   const [session, setLocal] = useState<Session | null>(getSession());
   const [me, setMe] = useState<MeResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -132,23 +132,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </select>
             <span className="subtle">Your role: {auth.role}</span>
           </label>
-          <nav aria-label="Main" className="stack" style={{ gap: 18 }}>
-            {NAV.map((group) => (
-              <div key={group.heading} className="nav-group">
-                <div className="nav-heading">{group.heading}</div>
-                {group.links.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="nav-link"
-                    aria-current={pathname.startsWith(link.href) ? "page" : undefined}
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </div>
-            ))}
-          </nav>
+          <Suspense fallback={<MainNav pathname={null} />}>
+            <CurrentNav />
+          </Suspense>
           <div className="sidebar-footer">
             <div>
               <div>{auth.me.user.display_name}</div>
@@ -175,5 +161,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
     </AuthContext.Provider>
+  );
+}
+
+/** The path is request data on dynamic routes, so the marker for the current page streams in. */
+function CurrentNav() {
+  return <MainNav pathname={usePathname()} />;
+}
+
+function MainNav({ pathname }: { pathname: string | null }) {
+  return (
+    <nav aria-label="Main" className="stack" style={{ gap: 18 }}>
+      {NAV.map((group) => (
+        <div key={group.heading} className="nav-group">
+          <div className="nav-heading">{group.heading}</div>
+          {group.links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="nav-link"
+              aria-current={pathname?.startsWith(link.href) ? "page" : undefined}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
+      ))}
+    </nav>
   );
 }

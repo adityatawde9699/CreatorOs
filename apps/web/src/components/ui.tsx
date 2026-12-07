@@ -33,6 +33,9 @@ const TONES: Record<string, string> = {
   rejected: "danger",
   cancelled: "warn",
   aborted: "warn",
+  ready: "ok",
+  processing: "info",
+  needs_ocr: "warn",
 };
 
 export function StatusBadge({ status, label }: { status: string; label?: string }) {

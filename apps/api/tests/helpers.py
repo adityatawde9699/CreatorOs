@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import Any
 
+import httpx
 from fastapi.testclient import TestClient
 
 PASSWORD = "correct horse battery"
@@ -56,3 +57,25 @@ def mp4_like(size: int) -> bytes:
     """Bytes with a real ISO-BMFF `ftyp` header followed by padding (enough for type sniffing)."""
     head = b"\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom"
     return head + b"\x00" * (size - len(head))
+
+
+def upload(acct: Account, filename: str, data: bytes, purpose: str = "document") -> dict[str, Any]:
+    """Upload through the real presigned-URL flow; inspection runs eagerly in tests."""
+    r = acct.client.post(
+        "/files/uploads",
+        json={"filename": filename, "size_bytes": len(data), "purpose": purpose},
+        headers=acct.headers,
+    )
+    assert r.status_code == 201, r.text
+    created = r.json()
+    assert created["upload"]["method"] == "single"
+    put = httpx.put(created["upload"]["url"], content=data, headers=created["upload"]["headers"])
+    assert put.status_code == 200, put.text
+    done = acct.client.post(
+        f"/files/{created['file']['id']}/complete", json={}, headers=acct.headers
+    )
+    assert done.status_code == 200, done.text
+    file: dict[str, Any] = acct.client.get(
+        f"/files/{created['file']['id']}", headers=acct.headers
+    ).json()
+    return file

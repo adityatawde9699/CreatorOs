@@ -12,7 +12,7 @@ from creatoros.db.session import get_sessionmaker, set_tenant
 from creatoros.files.policy import sanitize_filename
 from creatoros.main import app
 from creatoros.models import AuditLog, StoredFile, UsageRecord
-from tests.helpers import Account, minimal_pdf, mp4_like, signup
+from tests.helpers import Account, minimal_pdf, mp4_like, signup, upload
 
 
 @pytest.fixture
@@ -28,19 +28,7 @@ def _create(acct: Account, filename: str, size: int, purpose: str = "document") 
     )
 
 
-def _upload_single(acct: Account, filename: str, data: bytes, purpose: str = "document") -> dict:
-    r = _create(acct, filename, len(data), purpose)
-    assert r.status_code == 201, r.text
-    created = r.json()
-    assert created["upload"]["method"] == "single"
-    put = httpx.put(created["upload"]["url"], content=data, headers=created["upload"]["headers"])
-    assert put.status_code == 200, put.text
-    done = acct.client.post(
-        f"/files/{created['file']['id']}/complete", json={}, headers=acct.headers
-    )
-    assert done.status_code == 200, done.text
-    # Inspection ran (eager in tests); read the final state.
-    return acct.client.get(f"/files/{created['file']['id']}", headers=acct.headers).json()
+_upload_single = upload
 
 
 def test_pdf_upload_is_verified_hashed_metered_and_downloadable(acct: Account) -> None:
