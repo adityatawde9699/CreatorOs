@@ -23,12 +23,16 @@ services:
       interval: 5s
       retries: 10
   objectstore:  # S3-compatible (RustFS, Apache-2.0); MinIO's public images are no longer pullable
-    image: rustfs/rustfs:latest
+    image: rustfs/rustfs:1.0.7
     environment:
       RUSTFS_ACCESS_KEY: creatoros
       RUSTFS_SECRET_KEY: dev-only-password
     ports: ["127.0.0.1:9100:9000", "127.0.0.1:9101:9001"]
     volumes: [objdata:/data]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
+      interval: 5s
+      retries: 20
 volumes:
   pgdata:
   objdata:

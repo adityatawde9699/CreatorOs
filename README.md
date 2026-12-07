@@ -2,9 +2,18 @@
 Cloud-first content intelligence platform for creators. Research → evidence-grounded content → verification → publishing → analytics.
 
 ## Development (Ubuntu)
-Requirements: Docker with Compose, [uv](https://docs.astral.sh/uv/), FFmpeg.
+Requirements: Docker with Compose, [uv](https://docs.astral.sh/uv/), Node.js 24, FFmpeg.
 ```bash
-docker compose -f infra/docker-compose.dev.yml up -d
+make setup   # install API and web dependencies and the Playwright browser (once)
+make dev     # containers, migrations, API (:8000), worker + scheduler, web app (:3000); Ctrl-C stops
+make check   # everything CI runs: lint, type checks, API tests, web build, end-to-end tests
+make help    # all commands
+```
+`make e2e` runs the browser tests against an isolated stack (its own database, Redis DB, bucket and ports), so it is safe to run while `make dev` is up. `make stop` stops the containers and keeps their data.
+
+Running the pieces by hand:
+```bash
+docker compose -f infra/docker-compose.dev.yml up -d --wait
 cd apps/api
 uv run alembic upgrade head
 uv run python -m creatoros.cli ensure-bucket
