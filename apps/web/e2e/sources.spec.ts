@@ -61,6 +61,10 @@ test("add a source, browse its outline, search its passages, remove it", async (
   await expect(passages.getByText("Street trees")).toHaveCount(0);
   await expect(page.getByText(/Semantic search.*/).first()).toBeVisible();
   await expect(page.getByText("Off: it needs AI enabled and an embedding provider")).toBeVisible();
+  // Claims (1b) need a language model; without one the panel says so and offers no button.
+  const claimsPanel = page.getByRole("region", { name: "Claims" });
+  await expect(claimsPanel.getByText("Claim extraction needs AI enabled and a language model")).toBeVisible();
+  await expect(claimsPanel.getByRole("button", { name: "Extract claims" })).toHaveCount(0);
 
   // Find the source id through the API; another account gets 404 for it.
   const owner = await request.newContext();
@@ -78,6 +82,7 @@ test("add a source, browse its outline, search its passages, remove it", async (
   });
   const auth = { headers: { Authorization: `Bearer ${(await signup.json()).access_token}` } };
   expect((await other.get(`${API_URL}/sources/${sourceId}`, auth)).status()).toBe(404);
+  expect((await other.get(`${API_URL}/sources/${sourceId}/claims`, auth)).status()).toBe(404);
   const search = await other.post(`${API_URL}/sources/search`, { ...auth, data: { query: "trees" } });
   expect((await search.json()).passages).toEqual([]);
 

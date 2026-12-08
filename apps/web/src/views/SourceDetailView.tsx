@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { useAuth } from "@/components/AuthContext";
+import { ClaimsPanel } from "@/components/sources/ClaimsPanel";
 import { Passage } from "@/components/sources/Passage";
 import { SourceSearch } from "@/components/sources/SourceSearch";
 import { Empty, Notice, PageHeader, Progress, StatusBadge } from "@/components/ui";
@@ -49,6 +50,7 @@ export function SourceDetailView() {
       <Actions doc={doc} embedRunning={embed !== null && !TERMINAL.has(embed.status)} embedProgress={embed?.progress ?? 0} onChanged={reload} />
       {doc.status === "ready" ? (
         <>
+          <ClaimsPanel doc={doc} />
           <Browse doc={doc} />
           <div className="card">
             <SourceSearch documentIds={[doc.id]} />

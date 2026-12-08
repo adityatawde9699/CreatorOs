@@ -51,6 +51,8 @@ CROSS_TENANT_CASES: list[Case] = [
     Case("POST", "/sources/{source}/reingest"),
     Case("POST", "/sources/{source}/embed"),
     Case("DELETE", "/sources/{source}"),
+    Case("GET", "/sources/{source}/claims"),
+    Case("POST", "/sources/{source}/claims/extract"),
     # Ids in request bodies are checked too.
     Case("POST", "/sources", {"file_id": "{file}"}),
     Case("POST", "/sources/search", {"query": "secret", "document_ids": ["{source}"]}),

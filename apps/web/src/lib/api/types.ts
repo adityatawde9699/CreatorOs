@@ -19,3 +19,6 @@ export type SectionOut = Schemas["SectionOut"];
 export type ChunkOut = Schemas["ChunkOut"];
 export type SearchOut = Schemas["SearchOut"];
 export type PassageOut = Schemas["PassageOut"];
+export type ClaimsPage = Schemas["ClaimsPage"];
+export type ClaimOut = Schemas["ClaimOut"];
+export type ExtractionOut = Schemas["ExtractionOut"];

@@ -59,6 +59,10 @@ ignore = ["S101"]  # assert is fine in tests
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S105", "S106"]
 "migrations/**" = ["E501"]
+# Typographic look-alikes (curly quotes, dashes, minus, ×) are the data these modules normalise.
+"creatoros/claims/quotes.py" = ["RUF001"]
+"creatoros/claims/numbers.py" = ["RUF001"]
+"tests/test_claim_checks.py" = ["RUF001"]
 
 [[tool.mypy.overrides]]
 # Celery's task decorator is untyped; task bodies delegate to typed functions.

@@ -5,7 +5,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
 
-from creatoros.api import auth, files, health, jobs, providers, sources, usage, workspaces
+from creatoros.api import (
+    auth,
+    claims,
+    files,
+    health,
+    jobs,
+    providers,
+    sources,
+    usage,
+    workspaces,
+)
 from creatoros.config import get_settings
 from creatoros.logs import quiet_http_clients
 
@@ -46,3 +56,4 @@ app.include_router(jobs.router)
 app.include_router(providers.router)
 app.include_router(usage.router)
 app.include_router(sources.router)
+app.include_router(claims.router)

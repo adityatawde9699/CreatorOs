@@ -228,3 +228,17 @@ def test_real_layout_chunks_carry_pages(paper: ParsedDocument) -> None:
     assert doc.text[table.start : table.end].startswith("| District |")
     assert doc.page_at(table.start) == 1
     assert {doc.page_at(c.start) for c in chunks} == {1, 2}
+
+
+def test_pdf_lines_rejoin_spaced_decimals_and_hyphenated_compounds() -> None:
+    from creatoros.sources.parsers import pdf
+
+    assert pdf._join(["Training took 3 . 5 days on", "8 GPUs, scoring 41 . 0 BLEU."]) == (
+        "Training took 3.5 days on 8 GPUs, scoring 41.0 BLEU."
+    )
+    assert pdf._join(["outperforms the Berkeley-", "Parser even on"]) == (
+        "outperforms the Berkeley-Parser even on"
+    )
+    assert pdf._join(["a hyphen-", "ated word, items 3. 5 and 2 .5"]) == (
+        "a hyphenated word, items 3. 5 and 2 .5"  # only " . " between digits is joined
+    )

@@ -15,6 +15,7 @@ from creatoros.db.base import uuid7
 from creatoros.files import policy
 from creatoros.jobs import service as jobs
 from creatoros.models import (
+    ClaimExtraction,
     EvidenceChunk,
     FilePurpose,
     FileStatus,
@@ -151,9 +152,13 @@ def download_to_temp(file: StoredFile) -> str:
 
 
 def store_index(db: Session, doc: SourceDocument, parsed: ParsedDocument, parser: str) -> None:
-    """Replace the document's text, sections and chunks in one transaction (re-runnable)."""
+    """Replace the document's text, sections and chunks in one transaction (re-runnable).
+
+    Claim extractions go too: their spans point into the old text and passages.
+    """
     built = structure.build(parsed)
     chunks = chunking.chunk(built)
+    db.execute(delete(ClaimExtraction).where(ClaimExtraction.document_id == doc.id))
     db.execute(delete(EvidenceChunk).where(EvidenceChunk.document_id == doc.id))
     db.execute(delete(SourceSection).where(SourceSection.document_id == doc.id))
     section_ids = [uuid7() for _ in built.sections]

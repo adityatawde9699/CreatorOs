@@ -529,6 +529,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sources/{source_id}/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Claims */
+        get: operations["list_claims_sources__source_id__claims_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sources/{source_id}/claims/extract": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Extract Claims
+         * @description Start a new extraction run with the workspace's current model.
+         */
+        post: operations["extract_claims_sources__source_id__claims_extract_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sources/{source_id}/embed": {
         parameters: {
             query?: never;
@@ -680,6 +717,65 @@ export interface components {
             /** Token Estimate */
             token_estimate: number;
         };
+        /** ClaimOut */
+        ClaimOut: {
+            chunk: components["schemas"]["ChunkOut"] | null;
+            /** Claim Type */
+            claim_type: string;
+            /** Confidence */
+            confidence: string;
+            /** Duplicate Of Id */
+            duplicate_of_id: string | null;
+            /** End Char */
+            end_char: number | null;
+            /**
+             * Extraction Id
+             * Format: uuid
+             */
+            extraction_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Numbers */
+            numbers: components["schemas"]["QuotedNumber"][];
+            /** Page */
+            page: number | null;
+            /** Qualifiers */
+            qualifiers: {
+                [key: string]: string;
+            };
+            /** Quote */
+            quote: string;
+            /** Rejection Explanation */
+            rejection_explanation: string | null;
+            /** Rejection Reason */
+            rejection_reason: string | null;
+            /** Start Char */
+            start_char: number | null;
+            /** Statement */
+            statement: string;
+            /** Status */
+            status: string;
+            /** Subject */
+            subject: string;
+            /** Unit */
+            unit: string | null;
+            /** Value */
+            value: string | null;
+        };
+        /** ClaimsPage */
+        ClaimsPage: {
+            /** Claims */
+            claims: components["schemas"]["ClaimOut"][];
+            extraction: components["schemas"]["ExtractionOut"] | null;
+            /** Extractions */
+            extractions: components["schemas"]["ExtractionOut"][];
+            model: components["schemas"]["ModelInfo"] | null;
+            /** Total */
+            total: number;
+        };
         /** CompleteRequest */
         CompleteRequest: {
             /** Parts */
@@ -709,6 +805,47 @@ export interface components {
             model: string;
             /** Provider */
             provider: string;
+        };
+        /** ExtractionOut */
+        ExtractionOut: {
+            /** Accepted Count */
+            accepted_count: number;
+            /** Chunks Done */
+            chunks_done: number;
+            /** Chunks Failed */
+            chunks_failed: number;
+            /** Chunks Skipped */
+            chunks_skipped: number;
+            /** Chunks Total */
+            chunks_total: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Duplicate Count */
+            duplicate_count: number;
+            /** Error */
+            error: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Job Id */
+            job_id: string | null;
+            /** Model */
+            model: string | null;
+            /** Prompt Ref */
+            prompt_ref: string;
+            /** Provider */
+            provider: string | null;
+            /** Rejected Count */
+            rejected_count: number;
+            /** Status */
+            status: string;
         };
         /** FileOut */
         FileOut: {
@@ -830,6 +967,15 @@ export interface components {
             user: components["schemas"]["UserOut"];
             /** Workspaces */
             workspaces: components["schemas"]["WorkspaceOut"][];
+        };
+        /** ModelInfo */
+        ModelInfo: {
+            /** Model */
+            model: string;
+            /** Provider */
+            provider: string;
+            /** Provider Name */
+            provider_name: string;
         };
         /** PartUrl */
         PartUrl: {
@@ -967,6 +1113,15 @@ export interface components {
             /** Max Bytes */
             max_bytes: number;
             purpose: components["schemas"]["FilePurpose"];
+        };
+        /** QuotedNumber */
+        QuotedNumber: {
+            /** Text */
+            text: string;
+            /** Unit */
+            unit: string | null;
+            /** Value */
+            value: string;
         };
         /** SearchOut */
         SearchOut: {
@@ -2398,6 +2553,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChunkOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_claims_sources__source_id__claims_get: {
+        parameters: {
+            query?: {
+                extraction_id?: string | null;
+                status?: "accepted" | "rejected" | "duplicate";
+                claim_type?: ("finding" | "statistic" | "definition" | "causal" | "limitation") | null;
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimsPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    extract_claims_sources__source_id__claims_extract_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtractionOut"];
                 };
             };
             /** @description Validation Error */

@@ -32,6 +32,9 @@ npm run gen:api      # regenerate the API client after changing the API
 ### Sources
 Upload a PDF, Word, Markdown or text file on the Sources page (or `POST /sources` with a verified file). A background job parses it into sections and passages, each with its page and heading path, and indexes them for keyword search. Semantic search is added when AI is enabled and an embedding provider is configured. Scanned PDFs are marked as needing OCR, which isn't supported yet.
 
+### Claims
+On a ready source, **Extract claims** (or `POST /sources/{id}/claims/extract`) runs a background job that asks the workspace's language model for the findings, statistics, definitions, causal statements and limitations in each passage. Code then checks every candidate: its supporting quote must appear in the cited passage word for word, and every number it states must appear in that quote with the same value and unit. Candidates that fail are kept as rejected, with the reason. Accepted claims link to their exact passage and page; near-duplicates are marked. Reference lists and acknowledgements are skipped. Results: `GET /sources/{id}/claims`.
+
 ### AI providers
 AI is off per workspace until an owner enables it (`PATCH /providers/settings`). Then add a provider in `POST /providers/configs`, using either a workspace key or a platform key from `CREATOROS_<PROVIDER>_API_KEY`. Check it with `POST /providers/configs/{id}/test`. A platform-wide default comes from `CREATOROS_DEFAULT_LLM_PROVIDER` and `CREATOROS_DEFAULT_LLM_MODEL`. Prices: `uv run python -m creatoros.cli list-prices` or `set-price`. Provider notes are in `docs/integrations/`.
 Outside dev/test, set `CREATOROS_DATA_ENCRYPTION_KEYS` to a Fernet key (`python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`).

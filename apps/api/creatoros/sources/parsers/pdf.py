@@ -35,6 +35,9 @@ _ROMAN = re.compile(r"^[IVX]+\.\s+\S")
 _PROSE_WORD = re.compile(r"[a-z]{4,}")  # real sentences always contain some
 _DATA = re.compile(r"\d+\.\d+|\d{2,}")  # numbers in unruled table rows: evidence, keep them
 _CID = re.compile(r"\(cid:\d+\)")  # a glyph pdfminer could not map to a character
+# Wide digit spacing makes pdfplumber emit "3 . 5" for 3.5; a dot spaced on both sides between
+# digits is never prose, so it is re-joined (claim checks compare numbers exactly).
+_SPACED_DECIMAL = re.compile(r"(?<=\d) \. (?=\d)")
 _PAGE_NUMBER = re.compile(r"^(page\s+)?\d+(\s+(of|/)\s+\d+)?$", re.IGNORECASE)
 
 
@@ -317,11 +320,13 @@ def _heading_levels(headings: list[Line]) -> dict[int, int]:
 def _join(lines: list[str]) -> str:
     text = ""
     for line in lines:
-        line = line.strip()
+        line = _SPACED_DECIMAL.sub(".", line.strip())
         if not text:
             text = line
         elif re.search(r"[A-Za-z]-$", text) and line[:1].islower():
             text = text[:-1] + line  # re-join a word hyphenated across lines
+        elif re.search(r"[A-Za-z]-$", text) and line[:1].isalnum():
+            text += line  # a compound broken at its hyphen: "Berkeley-" + "Parser"
         else:
             text += " " + line
     return text

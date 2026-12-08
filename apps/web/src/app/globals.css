@@ -677,3 +677,68 @@ mark {
 .text-danger {
   color: var(--danger);
 }
+
+/* Claims */
+.claims-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 960px) {
+  .claims-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.claim-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.claim-list button {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  line-height: 1.45;
+}
+.claim-list button:hover {
+  background: var(--surface-2);
+}
+.claim-list button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.claim-list button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.claim-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 0.8125rem;
+  color: var(--text-2);
+}
+.claim-evidence {
+  position: sticky;
+  top: 16px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+.claim-quote {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--danger);
+  background: var(--surface-2);
+  white-space: pre-wrap;
+}

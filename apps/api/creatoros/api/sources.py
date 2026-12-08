@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from creatoros.api.common import get_owned
 from creatoros.auth.deps import WRITE_ROLES, CurrentPrincipal, Principal, TenantDb, require_role
+from creatoros.claims import service as claims
 from creatoros.jobs import service as jobs
 from creatoros.models import (
     ChunkEmbedding,
@@ -255,6 +256,11 @@ def reingest_source(source_id: uuid.UUID, principal: Writer, db: TenantDb) -> So
     state, _ = service.effective_status(db, doc)
     if state in (SourceStatus.QUEUED, SourceStatus.PROCESSING):
         raise HTTPException(status.HTTP_409_CONFLICT, "This source is already being processed.")
+    run = claims.latest(db, doc)
+    if run is not None and claims.effective_status(db, run)[0] in claims.ACTIVE:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Wait for claim extraction to finish before re-processing."
+        )
     return _out(db, service.reingest(db, doc, principal.user_id))
 
 
