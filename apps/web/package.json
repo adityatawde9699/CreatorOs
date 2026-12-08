@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "gen:api": "cd ../api && uv run python -m creatoros.cli openapi > ../web/openapi.json && cd ../web && openapi-typescript openapi.json --default-non-nullable false -o src/lib/api/schema.d.ts",
     "e2e": "playwright test"
   },

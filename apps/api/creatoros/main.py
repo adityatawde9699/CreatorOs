@@ -1,7 +1,9 @@
 import logging
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError
 
 from creatoros.api import auth, files, health, jobs, providers, sources, usage, workspaces
 from creatoros.config import get_settings
@@ -10,7 +12,20 @@ from creatoros.logs import quiet_http_clients
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 quiet_http_clients()
 
+log = logging.getLogger("creatoros")
+
 app = FastAPI(title="CreatorOS API", version="0.1.0")
+
+
+@app.exception_handler(OperationalError)
+def database_unavailable(request: Request, exc: OperationalError) -> JSONResponse:
+    """Database unreachable: a 503 the browser can read (an unhandled 500 skips CORS headers)."""
+    log.error("database unavailable during %s %s: %s", request.method, request.url.path, exc.orig)
+    return JSONResponse(
+        status_code=503, content={"detail": "Database unavailable. Try again shortly."}
+    )
+
+
 # Only the web app's origin may call the API from a browser, with credentials (the refresh
 # cookie). Web and API must share a site (e.g. app.example.com / api.example.com) for the
 # SameSite=Strict refresh cookie to be sent.

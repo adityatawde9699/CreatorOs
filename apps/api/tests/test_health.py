@@ -38,3 +38,26 @@ def test_cors_allows_only_the_web_origin(client: TestClient) -> None:
     assert ok["access-control-allow-origin"] == "http://localhost:3000"
     assert ok["access-control-allow-credentials"] == "true"
     assert "access-control-allow-origin" not in preflight("https://evil.example")
+
+
+@pytest.mark.no_db
+def test_database_outage_is_a_readable_503(monkeypatch):
+    from sqlalchemy.exc import OperationalError
+
+    from creatoros.api import auth
+    from creatoros.config import get_settings
+
+    def down(*args: object, **kwargs: object) -> None:
+        raise OperationalError("SELECT 1", {}, Exception("password=secret refused"))
+
+    monkeypatch.setattr(auth.service, "authenticate", down)
+    origin = get_settings().web_origin
+    r = client.post(
+        "/auth/login",
+        json={"email": "a@example.com", "password": "x" * 12},
+        headers={"Origin": origin},
+    )
+    assert r.status_code == 503
+    assert r.json() == {"detail": "Database unavailable. Try again shortly."}
+    assert r.headers["access-control-allow-origin"] == origin
+    assert "secret" not in r.text

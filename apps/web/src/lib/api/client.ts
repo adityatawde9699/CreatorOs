@@ -5,6 +5,20 @@ import type { paths } from "./schema";
 
 /** Adds the bearer token; on a 401, refreshes once and retries the request. */
 async function authFetch(request: Request): Promise<Response> {
+  try {
+    return await sendWithToken(request);
+  } catch (error) {
+    // fetch rejects only when no response arrived (API down, network lost, CORS refused).
+    // Callers read this like any other error body instead of an unhandled rejection.
+    if (!(error instanceof TypeError)) throw error;
+    return Response.json(
+      { detail: `Cannot reach the CreatorOS API at ${API_URL}. Check that it is running.` },
+      { status: 503 },
+    );
+  }
+}
+
+async function sendWithToken(request: Request): Promise<Response> {
   const retry = request.clone();
   const token = await accessToken();
   if (token) request.headers.set("Authorization", `Bearer ${token}`);
