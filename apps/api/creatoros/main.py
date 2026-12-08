@@ -8,6 +8,7 @@ from sqlalchemy.exc import OperationalError
 from creatoros.api import (
     auth,
     claims,
+    content,
     files,
     health,
     jobs,
@@ -57,3 +58,4 @@ app.include_router(providers.router)
 app.include_router(usage.router)
 app.include_router(sources.router)
 app.include_router(claims.router)
+app.include_router(content.router)

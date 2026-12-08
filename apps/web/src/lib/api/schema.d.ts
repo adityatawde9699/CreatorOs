@@ -351,6 +351,168 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Projects */
+        get: operations["list_projects_projects_get"];
+        put?: never;
+        /** Create Project */
+        post: operations["create_project_projects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Project */
+        get: operations["get_project_projects__project_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Project */
+        delete: operations["delete_project_projects__project_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Project */
+        patch: operations["update_project_projects__project_id__patch"];
+        trace?: never;
+    };
+    "/projects/{project_id}/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Project Claims */
+        get: operations["list_project_claims_projects__project_id__claims_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/contents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Content */
+        post: operations["create_content_projects__project_id__contents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/contents/{content_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Content */
+        get: operations["get_content_projects__project_id__contents__content_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Plan
+         * @description Ask the model for an outline built from the project's claims.
+         */
+        post: operations["create_plan_projects__project_id__plans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/plans/edited": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Plan
+         * @description Save a person's outline (new or edited) as a new plan version.
+         */
+        post: operations["save_plan_projects__project_id__plans_edited_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Project Source */
+        post: operations["add_project_source_projects__project_id__sources_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/sources/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Project Source */
+        delete: operations["remove_project_source_projects__project_id__sources__document_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/providers/catalog": {
         parameters: {
             query?: never;
@@ -717,6 +879,18 @@ export interface components {
             /** Token Estimate */
             token_estimate: number;
         };
+        /** Citation */
+        Citation: {
+            /**
+             * Claim Id
+             * Format: uuid
+             */
+            claim_id: string;
+            /** Marker */
+            marker: string;
+            /** Number */
+            number: number;
+        };
         /** ClaimOut */
         ClaimOut: {
             chunk: components["schemas"]["ChunkOut"] | null;
@@ -787,6 +961,119 @@ export interface components {
             etag: string;
             /** Part Number */
             part_number: number;
+        };
+        /** ContentIn */
+        ContentIn: {
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "article" | "youtube_script" | "shorts_script" | "linkedin_post" | "instagram_caption" | "podcast_script" | "presentation_outline";
+            /**
+             * Plan Id
+             * Format: uuid
+             */
+            plan_id: string;
+        };
+        /** ContentOut */
+        ContentOut: {
+            /** Body */
+            body: string | null;
+            /** Citation Count */
+            citation_count: number;
+            /** Citations */
+            citations: components["schemas"]["Citation"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Error */
+            error: string | null;
+            /** Format */
+            format: string;
+            /** Format Name */
+            format_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Job Id */
+            job_id: string | null;
+            /** Max Words */
+            max_words: number;
+            /** Min Words */
+            min_words: number;
+            /** Model */
+            model: string | null;
+            /**
+             * Plan Id
+             * Format: uuid
+             */
+            plan_id: string;
+            /** Plan Version */
+            plan_version: number;
+            /** Problem Count */
+            problem_count: number;
+            /** Problems */
+            problems: components["schemas"]["Problem"][];
+            /** Prompt Ref */
+            prompt_ref: string | null;
+            /** Provider */
+            provider: string | null;
+            /** Status */
+            status: string;
+            /** Version */
+            version: number;
+            /** Word Count */
+            word_count: number | null;
+        };
+        /** ContentSummary */
+        ContentSummary: {
+            /** Citation Count */
+            citation_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Error */
+            error: string | null;
+            /** Format */
+            format: string;
+            /** Format Name */
+            format_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Job Id */
+            job_id: string | null;
+            /** Max Words */
+            max_words: number;
+            /** Min Words */
+            min_words: number;
+            /** Model */
+            model: string | null;
+            /**
+             * Plan Id
+             * Format: uuid
+             */
+            plan_id: string;
+            /** Plan Version */
+            plan_version: number;
+            /** Problem Count */
+            problem_count: number;
+            /** Provider */
+            provider: string | null;
+            /** Status */
+            status: string;
+            /** Version */
+            version: number;
+            /** Word Count */
+            word_count: number | null;
         };
         /** DownloadOut */
         DownloadOut: {
@@ -888,6 +1175,17 @@ export interface components {
          * @enum {string}
          */
         FileStatus: "pending" | "uploaded" | "verified" | "rejected" | "aborted";
+        /** FormatOut */
+        FormatOut: {
+            /** Id */
+            id: string;
+            /** Max Words */
+            max_words: number;
+            /** Min Words */
+            min_words: number;
+            /** Name */
+            name: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1008,6 +1306,233 @@ export interface components {
             vector_distance: number | null;
             /** Vector Rank */
             vector_rank: number | null;
+        };
+        /** PlanEdit */
+        PlanEdit: {
+            /** Outline */
+            outline: components["schemas"]["SectionIn"][];
+        };
+        /** PlanOut */
+        PlanOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Edited */
+            edited: boolean;
+            /** Error */
+            error: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Job Id */
+            job_id: string | null;
+            /** Model */
+            model: string | null;
+            /** Outline */
+            outline: components["schemas"]["PlanSectionOut"][];
+            /** Problems */
+            problems: string[];
+            /** Prompt Ref */
+            prompt_ref: string | null;
+            /** Provider */
+            provider: string | null;
+            /** Status */
+            status: string;
+            /** Version */
+            version: number;
+        };
+        /** PlanSectionOut */
+        PlanSectionOut: {
+            /** Claims */
+            claims: number[];
+            /** Heading */
+            heading: string;
+            /** Purpose */
+            purpose: string;
+        };
+        /** Problem */
+        Problem: {
+            /** At */
+            at: number;
+            /** Kind */
+            kind: string;
+            /** Marker */
+            marker?: string | null;
+            /** Text */
+            text?: string | null;
+        };
+        /** ProjectClaimOut */
+        ProjectClaimOut: {
+            /** Chunk Id */
+            chunk_id: string | null;
+            /**
+             * Claim Id
+             * Format: uuid
+             */
+            claim_id: string;
+            /** Claim Type */
+            claim_type: string;
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** Document Title */
+            document_title: string;
+            /** End Char */
+            end_char: number | null;
+            /** Number */
+            number: number;
+            /** Page */
+            page: number | null;
+            /** Qualifiers */
+            qualifiers: {
+                [key: string]: string;
+            };
+            /** Quote */
+            quote: string;
+            /** Start Char */
+            start_char: number | null;
+            /** Statement */
+            statement: string;
+            /** Unit */
+            unit: string | null;
+            /** Value */
+            value: string | null;
+        };
+        /** ProjectDetail */
+        ProjectDetail: {
+            /** Audience */
+            audience: string;
+            /** Brief */
+            brief: string;
+            /** Claim Count */
+            claim_count: number;
+            /** Complexity */
+            complexity: string;
+            /** Contents */
+            contents: components["schemas"]["ContentSummary"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Formats */
+            formats: components["schemas"]["FormatOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language */
+            language: string;
+            model: components["schemas"]["ModelInfo"] | null;
+            /** Plans */
+            plans: components["schemas"]["PlanOut"][];
+            /** Sources */
+            sources: components["schemas"]["ProjectSourceOut"][];
+            /** Title */
+            title: string;
+            /** Tone */
+            tone: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** ProjectIn */
+        ProjectIn: {
+            /**
+             * Audience
+             * @default general
+             * @enum {string}
+             */
+            audience?: "general" | "school" | "undergraduate" | "expert";
+            /**
+             * Brief
+             * @default
+             */
+            brief?: string;
+            /**
+             * Complexity
+             * @default moderate
+             * @enum {string}
+             */
+            complexity?: "simple" | "moderate" | "advanced";
+            /**
+             * Language
+             * @default en
+             * @constant
+             */
+            language?: "en";
+            /** Title */
+            title: string;
+            /**
+             * Tone
+             * @default neutral
+             * @enum {string}
+             */
+            tone?: "neutral" | "conversational" | "formal" | "enthusiastic";
+        };
+        /** ProjectOut */
+        ProjectOut: {
+            /** Audience */
+            audience: string;
+            /** Brief */
+            brief: string;
+            /** Complexity */
+            complexity: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language */
+            language: string;
+            /** Title */
+            title: string;
+            /** Tone */
+            tone: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** ProjectPatch */
+        ProjectPatch: {
+            /** Audience */
+            audience?: ("general" | "school" | "undergraduate" | "expert") | null;
+            /** Brief */
+            brief?: string | null;
+            /** Complexity */
+            complexity?: ("simple" | "moderate" | "advanced") | null;
+            /** Title */
+            title?: string | null;
+            /** Tone */
+            tone?: ("neutral" | "conversational" | "formal" | "enthusiastic") | null;
+        };
+        /** ProjectSourceOut */
+        ProjectSourceOut: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** Extraction Id */
+            extraction_id: string | null;
+            /** Title */
+            title: string;
         };
         /** ProviderConfigCreate */
         ProviderConfigCreate: {
@@ -1158,6 +1683,18 @@ export interface components {
              */
             semantic?: boolean;
         };
+        /** SectionIn */
+        SectionIn: {
+            /** Claims */
+            claims: number[];
+            /** Heading */
+            heading: string;
+            /**
+             * Purpose
+             * @default
+             */
+            purpose?: string;
+        };
         /** SectionOut */
         SectionOut: {
             /** End Char */
@@ -1256,6 +1793,14 @@ export interface components {
             updated_at: string;
             /** Warnings */
             warnings: string[];
+        };
+        /** SourceLink */
+        SourceLink: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
         };
         /** SourceOut */
         SourceOut: {
@@ -2127,6 +2672,385 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    list_projects_projects_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOut"][];
+                };
+            };
+        };
+    };
+    create_project_projects_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_project_projects__project_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_project_projects__project_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_project_projects__project_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_project_claims_projects__project_id__claims_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectClaimOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_content_projects__project_id__contents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_content_projects__project_id__contents__content_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                content_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_plan_projects__project_id__plans_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_plan_projects__project_id__plans_edited_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanEdit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_project_source_projects__project_id__sources_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SourceLink"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_project_source_projects__project_id__sources__document_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -49,6 +49,7 @@ def load_handlers() -> None:
     # Importing registers handlers via the decorator.
     from creatoros.jobs.handlers import (  # noqa: F401
         claims,
+        content,
         diagnostics,
         inspect_file,
         provider_test,

@@ -13,6 +13,9 @@ from creatoros.db.session import get_sessionmaker, set_tenant
 from creatoros.main import app
 from creatoros.models import (
     TENANT_TABLES,
+    ContentPlan,
+    ContentProject,
+    GeneratedContent,
     ProcessingJob,
     ProviderConfig,
     SourceDocument,
@@ -53,6 +56,20 @@ CROSS_TENANT_CASES: list[Case] = [
     Case("DELETE", "/sources/{source}"),
     Case("GET", "/sources/{source}/claims"),
     Case("POST", "/sources/{source}/claims/extract"),
+    Case("GET", "/projects/{project}"),
+    Case("PATCH", "/projects/{project}", {"title": "Stolen"}),
+    Case("DELETE", "/projects/{project}"),
+    Case("POST", "/projects/{project}/sources", {"document_id": "{source}"}),
+    Case("DELETE", "/projects/{project}/sources/{source}"),
+    Case("GET", "/projects/{project}/claims"),
+    Case("POST", "/projects/{project}/plans"),
+    Case(
+        "POST",
+        "/projects/{project}/plans/edited",
+        {"outline": [{"heading": "x", "purpose": "", "claims": [1]}]},
+    ),
+    Case("POST", "/projects/{project}/contents", {"plan_id": "{plan}", "format": "article"}),
+    Case("GET", "/projects/{project}/contents/{content}"),
     # Ids in request bodies are checked too.
     Case("POST", "/sources", {"file_id": "{file}"}),
     Case("POST", "/sources/search", {"query": "secret", "document_ids": ["{source}"]}),
@@ -116,10 +133,34 @@ def victim(tenants: tuple[Account, Account]) -> Victim:
             warnings=[],
         )
         db.add(source)
+        db.flush()
+        project = ContentProject(workspace_id=uuid.UUID(alice.workspace_id), title="Secret plan")
+        db.add(project)
+        db.flush()
+        plan = ContentPlan(
+            workspace_id=project.workspace_id,
+            project_id=project.id,
+            version=1,
+            status="ready",
+            outline=[{"heading": "x", "purpose": "", "claims": [1]}],
+        )
+        db.add(plan)
+        db.flush()
+        item = GeneratedContent(
+            workspace_id=project.workspace_id,
+            project_id=project.id,
+            plan_id=plan.id,
+            format="article",
+            version=1,
+            status="ready",
+            body="Secret [C1].",
+        )
+        db.add(item)
         db.commit()
         source_id = str(source.id)
+        content_ids = {"project": str(project.id), "plan": str(plan.id), "content": str(item.id)}
     ids = {"workspace": alice.workspace_id, "file": file_id, "job": str(job.id)}
-    return Victim(alice, ids | {"config": cfg.json()["id"], "source": source_id})
+    return Victim(alice, ids | {"config": cfg.json()["id"], "source": source_id} | content_ids)
 
 
 def _fill(value: object, ids: dict[str, str]) -> object:
