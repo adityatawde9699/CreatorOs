@@ -30,6 +30,7 @@ from creatoros.models.sources import (
     SourceStatus,
 )
 from creatoros.models.usage import ProviderConfig, UsageRecord
+from creatoros.models.verification import VERDICTS, VerificationRun, VerifiedClaim
 
 # Tables isolated per workspace by Postgres row-level security (see the RLS migration).
 TENANT_TABLES = (
@@ -50,6 +51,8 @@ TENANT_TABLES = (
     "project_claim",
     "content_plan",
     "generated_content",
+    "verification_run",
+    "verified_claim",
 )
 
 __all__ = [
@@ -59,6 +62,7 @@ __all__ = [
     "FORMATS",
     "TENANT_TABLES",
     "TONES",
+    "VERDICTS",
     "AIResponseCache",
     "AuditLog",
     "ChunkEmbedding",
@@ -88,5 +92,7 @@ __all__ = [
     "StoredFile",
     "UsageRecord",
     "User",
+    "VerificationRun",
+    "VerifiedClaim",
     "Workspace",
 ]

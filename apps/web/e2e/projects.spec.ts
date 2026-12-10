@@ -9,6 +9,8 @@ test("create a project; a source needs extracted claims; other workspaces get 40
 
   // A ready source to offer to the project.
   await page.getByRole("link", { name: "Sources" }).click();
+  // Wait for the page to be interactive before choosing a file, or the choice is lost.
+  await expect(page.getByText("No sources yet")).toBeVisible();
   await page.locator("#source-input").setInputFiles({
     name: "trees.md",
     mimeType: "text/markdown",

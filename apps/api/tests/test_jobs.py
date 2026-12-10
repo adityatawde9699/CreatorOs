@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from celery.exceptions import SoftTimeLimitExceeded
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, func, select, text
 
@@ -35,6 +36,12 @@ def _flaky(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
     if ATTEMPTS[key] <= params["fail_times"]:
         raise ConnectionError("upstream unavailable")
     return {"attempts": ATTEMPTS[key]}
+
+
+@job_handler("test.slow", queue="system", max_retries=1)
+@job_handler("test.slow_resumable", queue="system", max_retries=1, resumable=True)
+def _slow(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
+    raise SoftTimeLimitExceeded()
 
 
 @job_handler("test.broken", queue="system")
@@ -336,3 +343,27 @@ def test_job_survives_worker_crash(
             if proc and proc.poll() is None:
                 os.killpg(proc.pid, signal.SIGTERM)
                 proc.wait(timeout=10)
+
+
+def test_a_time_limit_retries_only_resumable_jobs(
+    acct: Account, db: Any, owner_engine: Engine, no_dispatch: Any
+) -> None:
+    wid = uuid.UUID(acct.workspace_id)
+    plain = _submit(db, acct, "test.slow", {})
+    assert execute_job(plain.id, wid) == "failed"
+    assert _reload(db, plain.id).error == {
+        "type": "Timeout",
+        "message": "The job exceeded its time limit.",
+    }
+
+    resumable = _submit(db, acct, "test.slow_resumable", {})
+    assert execute_job(resumable.id, wid) == "queued"
+    job = _reload(db, resumable.id)
+    assert job.retry_count == 1 and job.error == {"type": "Timeout", "retryable": True}
+    with owner_engine.begin() as conn:
+        conn.execute(
+            text("update processing_job set next_attempt_at = null where id = :id"),
+            {"id": job.id},
+        )
+    assert execute_job(resumable.id, wid) == "failed"  # still bounded by max_retries
+    assert _reload(db, resumable.id).error["message"] == "Failed after retries."

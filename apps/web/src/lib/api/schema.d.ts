@@ -439,6 +439,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projects/{project_id}/contents/{content_id}/verifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Verification
+         * @description A draft's latest verification (or the run given), with every checked claim.
+         */
+        get: operations["get_verification_projects__project_id__contents__content_id__verifications_get"];
+        put?: never;
+        /**
+         * Start Verification
+         * @description Check every factual claim in a draft against its evidence (a background job).
+         */
+        post: operations["start_verification_projects__project_id__contents__content_id__verifications_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/{project_id}/plans": {
         parameters: {
             query?: never;
@@ -843,6 +867,15 @@ export interface components {
             /** Monthly Ai Budget Usd */
             monthly_ai_budget_usd?: number | string | null;
         };
+        /** CheckOut */
+        CheckOut: {
+            /** Detail */
+            detail: string;
+            /** Effect */
+            effect: string;
+            /** Kind */
+            kind: string;
+        };
         /** ChunkOut */
         ChunkOut: {
             /**
@@ -1092,6 +1125,34 @@ export interface components {
             model: string;
             /** Provider */
             provider: string;
+        };
+        /** EvidenceOut */
+        EvidenceOut: {
+            /** Chunk Id */
+            chunk_id: string | null;
+            /** Claim Id */
+            claim_id: string | null;
+            /** Claim Number */
+            claim_number: number | null;
+            /** Context */
+            context: string;
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** Document Title */
+            document_title: string;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Page */
+            page: number | null;
+            /** Quote */
+            quote: string | null;
+            /** Statement */
+            statement: string | null;
         };
         /** ExtractionOut */
         ExtractionOut: {
@@ -1721,6 +1782,22 @@ export interface components {
             /** Start Char */
             start_char: number;
         };
+        /** SentenceOut */
+        SentenceOut: {
+            /**
+             * Checks
+             * @default []
+             */
+            checks?: components["schemas"]["CheckOut"][];
+            /** End */
+            end: number;
+            /** Index */
+            index: number;
+            /** Start */
+            start: number;
+            /** Status */
+            status: string;
+        };
         /** SignupRequest */
         SignupRequest: {
             /** Display Name */
@@ -2008,6 +2085,91 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VerificationPage */
+        VerificationPage: {
+            /** Claims */
+            claims: components["schemas"]["VerifiedClaimOut"][];
+            model: components["schemas"]["ModelInfo"] | null;
+            run: components["schemas"]["VerificationRunOut"] | null;
+            /** Runs */
+            runs: components["schemas"]["VerificationRunOut"][];
+            /** Sentences */
+            sentences: components["schemas"]["SentenceOut"][];
+        };
+        /** VerificationRunOut */
+        VerificationRunOut: {
+            /**
+             * Content Id
+             * Format: uuid
+             */
+            content_id: string;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Error */
+            error: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Job Id */
+            job_id: string | null;
+            /** Model */
+            model: string | null;
+            /** Overridden */
+            overridden: number;
+            /** Prompt Ref */
+            prompt_ref: string | null;
+            /** Provider */
+            provider: string | null;
+            /** Search Mode */
+            search_mode: string | null;
+            /** Sentences Done */
+            sentences_done: number;
+            /** Sentences Flagged */
+            sentences_flagged: number;
+            /** Sentences Total */
+            sentences_total: number;
+            /** Status */
+            status: string;
+        };
+        /** VerifiedClaimOut */
+        VerifiedClaimOut: {
+            /** Checks */
+            checks: components["schemas"]["CheckOut"][];
+            /** Evidence */
+            evidence: components["schemas"]["EvidenceOut"][];
+            /** Evidence Ids */
+            evidence_ids: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Judge Verdict */
+            judge_verdict: string | null;
+            /** Rationale */
+            rationale: string;
+            /** Sentence End */
+            sentence_end: number;
+            /** Sentence Index */
+            sentence_index: number;
+            /** Sentence Start */
+            sentence_start: number;
+            /** Text */
+            text: string;
+            /** Verdict */
+            verdict: string;
         };
         /** WorkspaceCreate */
         WorkspaceCreate: {
@@ -2909,6 +3071,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ContentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_verification_projects__project_id__contents__content_id__verifications_get: {
+        parameters: {
+            query?: {
+                run_id?: string | null;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+                content_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificationPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_verification_projects__project_id__contents__content_id__verifications_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                content_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificationRunOut"];
                 };
             };
             /** @description Validation Error */

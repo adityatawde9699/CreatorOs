@@ -15,6 +15,7 @@ from creatoros.api import (
     providers,
     sources,
     usage,
+    verification,
     workspaces,
 )
 from creatoros.config import get_settings
@@ -59,3 +60,4 @@ app.include_router(usage.router)
 app.include_router(sources.router)
 app.include_router(claims.router)
 app.include_router(content.router)
+app.include_router(verification.router)

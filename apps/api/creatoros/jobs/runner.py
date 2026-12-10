@@ -87,7 +87,11 @@ def execute_job(job_id: uuid.UUID, workspace_id: uuid.UUID) -> str:
             outcome = {"status": JobStatus.CANCELLED}
         except SoftTimeLimitExceeded:
             db.rollback()
-            outcome = _failed("Timeout", "The job exceeded its time limit.")
+            if get_kind(kind_name).resumable:
+                # Progress is committed; the next attempt continues where this one stopped.
+                outcome = {"retry": True, "error": {"type": "Timeout", "retryable": True}}
+            else:
+                outcome = _failed("Timeout", "The job exceeded its time limit.")
         except JobError as exc:
             db.rollback()
             outcome = _failed(type(exc).__name__, str(exc))

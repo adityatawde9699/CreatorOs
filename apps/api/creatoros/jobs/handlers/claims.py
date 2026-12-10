@@ -36,7 +36,9 @@ def _summary(run: ClaimExtraction) -> dict[str, Any]:
     }
 
 
-@job_handler("claims.extract", queue="ai", max_retries=3, soft_time_limit_seconds=3600)
+@job_handler(
+    "claims.extract", queue="ai", max_retries=3, soft_time_limit_seconds=3600, resumable=True
+)
 def extract_claims(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
     """Resumable: each batch commits its claims together with `next_ordinal`."""
     run = ctx.db.get(ClaimExtraction, uuid.UUID(params["extraction_id"]))

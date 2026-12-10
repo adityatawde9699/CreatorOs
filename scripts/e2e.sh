@@ -38,7 +38,8 @@ cd "$ROOT/apps/web"
 echo "Building the web app…"
 NEXT_PUBLIC_API_URL="http://localhost:$API_PORT" NEXT_TELEMETRY_DISABLED=1 npx next build >/dev/null
 
-LOGS="$ROOT/apps/web/test-results/e2e-logs"
+# Outside test-results/, which Playwright empties when it starts.
+LOGS="$ROOT/apps/web/e2e-logs"
 mkdir -p "$LOGS"
 trap 'stop_children; wait 2>/dev/null' EXIT
 

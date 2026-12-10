@@ -809,3 +809,40 @@ mark {
 .claim-quote-ok {
   border-left-color: var(--accent);
 }
+
+/* Verification */
+.verified-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.verified-item {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.verified-item .badge {
+  justify-self: start;
+}
+.verified-item[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.verified-item:focus-visible {
+  outline: 2px solid var(--focus);
+}
+.check-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}

@@ -43,4 +43,5 @@ next-env.d.ts
 
 # Playwright
 /test-results/
+/e2e-logs/
 /playwright-report/

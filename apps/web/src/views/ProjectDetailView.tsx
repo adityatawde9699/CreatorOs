@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthContext";
 import { ContentViewer } from "@/components/content/ContentViewer";
 import { PlanCard } from "@/components/content/PlanCard";
+import { VerificationReport } from "@/components/content/VerificationReport";
 import { Empty, Notice, PageHeader, Progress, StatusBadge } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api/client";
 import type { ContentSummary, ProjectClaimOut, ProjectDetail } from "@/lib/api/content-types";
@@ -249,7 +250,12 @@ function DraftsCard({
         </ul>
       ) : null}
       {item.error ? <Notice tone="error">{item.error}</Notice> : null}
-      {item.data && item.data.status === "ready" ? <ContentViewer item={item.data} claims={claims} /> : null}
+      {item.data && item.data.status === "ready" ? (
+        <>
+          <ContentViewer item={item.data} claims={claims} />
+          <VerificationReport key={item.data.id} projectId={project.id} item={item.data} />
+        </>
+      ) : null}
     </section>
   );
 }
