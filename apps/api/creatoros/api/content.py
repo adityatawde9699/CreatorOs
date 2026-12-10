@@ -1,8 +1,9 @@
+import re
 import uuid
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -11,7 +12,7 @@ from creatoros import audit
 from creatoros.api.claims import ModelInfo, _model_info
 from creatoros.api.common import get_owned
 from creatoros.auth.deps import WRITE_ROLES, CurrentPrincipal, Principal, TenantDb, require_role
-from creatoros.content import formats
+from creatoros.content import export, formats
 from creatoros.content import service as content
 from creatoros.models import JobStatus, ProcessingJob, SourceDocument
 from creatoros.models.content import (
@@ -139,6 +140,7 @@ class ContentSummary(BaseModel):
     provider: str | None
     model: str | None
     job_id: uuid.UUID | None
+    parent_id: uuid.UUID | None  # set when written by applying corrections to that version
     created_at: datetime
 
 
@@ -258,6 +260,7 @@ def _summary(db: Session, item: GeneratedContent, plan_version: int) -> dict[str
         "provider": item.provider,
         "model": item.model,
         "job_id": item.job_id,
+        "parent_id": item.parent_id,
         "created_at": item.created_at,
     }
 
@@ -482,3 +485,57 @@ def get_content(
     if item.project_id != project.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Content not found")
     return _content_out(db, item)
+
+
+@router.get(
+    "/{project_id}/contents/{content_id}/export",
+    response_class=Response,
+    responses={
+        200: {
+            "content": {t.split(";")[0]: {} for t in export.MEDIA_TYPES.values()},
+            "description": "The draft as a file.",
+        }
+    },
+)
+def export_content(
+    project_id: uuid.UUID,
+    content_id: uuid.UUID,
+    principal: CurrentPrincipal,
+    db: TenantDb,
+    format: Annotated[export.Format, Query()] = "markdown",
+    references: Annotated[bool, Query()] = True,
+) -> Response:
+    """Download a ready draft. Citation markers become numbered references to the source quotes."""
+    project = get_owned(db, ContentProject, project_id, principal)
+    item = get_owned(db, GeneratedContent, content_id, principal)
+    if item.project_id != project.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Content not found")
+    if item.status != RunStatus.READY or not item.body:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Only a ready draft can be exported.")
+    claims = content.claim_set(db, project)
+    titles = {
+        str(d.id): d.title
+        for d in db.scalars(
+            select(SourceDocument).where(
+                SourceDocument.id.in_({c.document_id for c in claims.values()})
+            )
+        )
+    }
+    body, refs = export.renumber(item.body, claims, titles, references)
+    data: bytes
+    if format == "docx":
+        data = export.docx(body, refs)
+    elif format == "text":
+        data = export.plain(body, refs).encode()
+    else:
+        data = export.markdown(body, refs).encode()
+    name = f"{_slug(project.title)}-{item.format}-v{item.version}.{export.EXTENSIONS[format]}"
+    return Response(
+        data,
+        media_type=export.MEDIA_TYPES[format],
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
+    )
+
+
+def _slug(text: str) -> str:
+    return "-".join(re.findall(r"[a-z0-9]+", text.lower()))[:60] or "draft"

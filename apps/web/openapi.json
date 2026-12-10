@@ -425,6 +425,35 @@
         "title": "ClaimsPage",
         "type": "object"
       },
+      "ComparedDraft": {
+        "properties": {
+          "content_id": {
+            "format": "uuid",
+            "title": "Content Id",
+            "type": "string"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "format_name": {
+            "title": "Format Name",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "content_id",
+          "format",
+          "format_name",
+          "version"
+        ],
+        "title": "ComparedDraft",
+        "type": "object"
+      },
       "CompleteRequest": {
         "properties": {
           "parts": {
@@ -464,6 +493,136 @@
           "etag"
         ],
         "title": "CompletedPart",
+        "type": "object"
+      },
+      "ConsistencyDraft": {
+        "properties": {
+          "content_id": {
+            "format": "uuid",
+            "title": "Content Id",
+            "type": "string"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "format_name": {
+            "title": "Format Name",
+            "type": "string"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/ConsistencyValue"
+            },
+            "title": "Values",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "content_id",
+          "format",
+          "format_name",
+          "version",
+          "sentence",
+          "values"
+        ],
+        "title": "ConsistencyDraft",
+        "type": "object"
+      },
+      "ConsistencyGroup": {
+        "properties": {
+          "claim_id": {
+            "format": "uuid",
+            "title": "Claim Id",
+            "type": "string"
+          },
+          "claim_number": {
+            "title": "Claim Number",
+            "type": "integer"
+          },
+          "drafts": {
+            "items": {
+              "$ref": "#/components/schemas/ConsistencyDraft"
+            },
+            "title": "Drafts",
+            "type": "array"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "statement": {
+            "title": "Statement",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "conflict",
+              "differs"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "claim_number",
+          "claim_id",
+          "statement",
+          "kind",
+          "status",
+          "drafts"
+        ],
+        "title": "ConsistencyGroup",
+        "type": "object"
+      },
+      "ConsistencyReport": {
+        "properties": {
+          "drafts": {
+            "items": {
+              "$ref": "#/components/schemas/ComparedDraft"
+            },
+            "title": "Drafts",
+            "type": "array"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/ConsistencyGroup"
+            },
+            "title": "Groups",
+            "type": "array"
+          }
+        },
+        "required": [
+          "drafts",
+          "groups"
+        ],
+        "title": "ConsistencyReport",
+        "type": "object"
+      },
+      "ConsistencyValue": {
+        "properties": {
+          "in_source": {
+            "title": "In Source",
+            "type": "boolean"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "in_source"
+        ],
+        "title": "ConsistencyValue",
         "type": "object"
       },
       "ContentIn": {
@@ -578,6 +737,18 @@
             ],
             "title": "Model"
           },
+          "parent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
           "plan_id": {
             "format": "uuid",
             "title": "Plan Id",
@@ -657,6 +828,7 @@
           "provider",
           "model",
           "job_id",
+          "parent_id",
           "created_at",
           "body",
           "citations",
@@ -732,6 +904,18 @@
             ],
             "title": "Model"
           },
+          "parent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
           "plan_id": {
             "format": "uuid",
             "title": "Plan Id",
@@ -793,9 +977,241 @@
           "provider",
           "model",
           "job_id",
+          "parent_id",
           "created_at"
         ],
         "title": "ContentSummary",
+        "type": "object"
+      },
+      "CorrectionIn": {
+        "properties": {
+          "sentence_indices": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sentence Indices"
+          },
+          "verification_id": {
+            "format": "uuid",
+            "title": "Verification Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "verification_id"
+        ],
+        "title": "CorrectionIn",
+        "type": "object"
+      },
+      "CorrectionOut": {
+        "properties": {
+          "applied_content_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied Content Id"
+          },
+          "content_id": {
+            "format": "uuid",
+            "title": "Content Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "prompt_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Ref"
+          },
+          "proposals_done": {
+            "title": "Proposals Done",
+            "type": "integer"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "sentence_indices": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sentence Indices"
+          },
+          "sentences_total": {
+            "title": "Sentences Total",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "verification_id": {
+            "format": "uuid",
+            "title": "Verification Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "content_id",
+          "verification_id",
+          "status",
+          "error",
+          "provider",
+          "model",
+          "prompt_ref",
+          "sentences_total",
+          "sentence_indices",
+          "proposals_done",
+          "applied_content_id",
+          "job_id",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "CorrectionOut",
+        "type": "object"
+      },
+      "CorrectionPage": {
+        "properties": {
+          "correction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CorrectionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "corrections": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionOut"
+            },
+            "title": "Corrections",
+            "type": "array"
+          },
+          "proposals": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalOut"
+            },
+            "title": "Proposals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "correction",
+          "corrections",
+          "proposals"
+        ],
+        "title": "CorrectionPage",
+        "type": "object"
+      },
+      "DecisionIn": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "pending",
+              "accepted",
+              "rejected"
+            ],
+            "title": "Decision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "DecisionIn",
         "type": "object"
       },
       "DownloadOut": {
@@ -814,6 +1230,50 @@
           "expires_in"
         ],
         "title": "DownloadOut",
+        "type": "object"
+      },
+      "EditIn": {
+        "properties": {
+          "end": {
+            "exclusiveMinimum": 0.0,
+            "title": "End",
+            "type": "integer"
+          },
+          "start": {
+            "minimum": 0.0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "maxLength": 4000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "text"
+        ],
+        "title": "EditIn",
+        "type": "object"
+      },
+      "EditsIn": {
+        "properties": {
+          "edits": {
+            "items": {
+              "$ref": "#/components/schemas/EditIn"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Edits",
+            "type": "array"
+          }
+        },
+        "required": [
+          "edits"
+        ],
+        "title": "EditsIn",
         "type": "object"
       },
       "EmbeddingCoverage": {
@@ -2257,6 +2717,78 @@
         "title": "ProjectSourceOut",
         "type": "object"
       },
+      "ProposalOut": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "attempts": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Attempts",
+            "type": "array"
+          },
+          "decision": {
+            "title": "Decision",
+            "type": "string"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "original": {
+            "title": "Original",
+            "type": "string"
+          },
+          "problems": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "proposed": {
+            "title": "Proposed",
+            "type": "string"
+          },
+          "sentence_end": {
+            "title": "Sentence End",
+            "type": "integer"
+          },
+          "sentence_index": {
+            "title": "Sentence Index",
+            "type": "integer"
+          },
+          "sentence_start": {
+            "title": "Sentence Start",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "sentence_index",
+          "sentence_start",
+          "sentence_end",
+          "original",
+          "action",
+          "proposed",
+          "explanation",
+          "problems",
+          "attempts",
+          "decision"
+        ],
+        "title": "ProposalOut",
+        "type": "object"
+      },
       "ProviderConfigCreate": {
         "properties": {
           "api_key": {
@@ -2621,6 +3153,70 @@
           "unit"
         ],
         "title": "QuotedNumber",
+        "type": "object"
+      },
+      "ReviewIn": {
+        "properties": {
+          "note": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Note",
+            "type": "string"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "enum": [
+                  "supported",
+                  "partially_supported",
+                  "unable_to_verify",
+                  "unsupported",
+                  "contradicted"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict"
+          }
+        },
+        "required": [
+          "verdict"
+        ],
+        "title": "ReviewIn",
+        "type": "object"
+      },
+      "ReviewOut": {
+        "properties": {
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict"
+          },
+          "verified_claim_id": {
+            "format": "uuid",
+            "title": "Verified Claim Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "verified_claim_id",
+          "verdict",
+          "note"
+        ],
+        "title": "ReviewOut",
         "type": "object"
       },
       "SearchOut": {
@@ -3866,9 +4462,24 @@
             ],
             "title": "Judge Verdict"
           },
+          "my_review": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Review"
+          },
           "rationale": {
             "title": "Rationale",
             "type": "string"
+          },
+          "reviews": {
+            "title": "Reviews",
+            "type": "integer"
           },
           "sentence_end": {
             "title": "Sentence End",
@@ -3902,7 +4513,9 @@
           "rationale",
           "evidence_ids",
           "evidence",
-          "checks"
+          "checks",
+          "my_review",
+          "reviews"
         ],
         "title": "VerifiedClaimOut",
         "type": "object"
@@ -5253,6 +5866,55 @@
         ]
       }
     },
+    "/projects/{project_id}/consistency": {
+      "get": {
+        "description": "Values that a project's drafts state differently for the same source claim. Compares the\nlatest ready version of each format; computed in code on each request.",
+        "operationId": "get_consistency_projects__project_id__consistency_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsistencyReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Consistency",
+        "tags": [
+          "verification"
+        ]
+      }
+    },
     "/projects/{project_id}/contents": {
       "post": {
         "operationId": "create_content_projects__project_id__contents_post",
@@ -5364,6 +6026,300 @@
           }
         ],
         "summary": "Get Content",
+        "tags": [
+          "content"
+        ]
+      }
+    },
+    "/projects/{project_id}/contents/{content_id}/corrections": {
+      "get": {
+        "description": "A draft's latest corrections (or the ones given), with every proposal.",
+        "operationId": "get_corrections_projects__project_id__contents__content_id__corrections_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "content_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Content Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "correction_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Correction Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectionPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Corrections",
+        "tags": [
+          "verification"
+        ]
+      },
+      "post": {
+        "description": "Propose fixes for the unsupported or contradicted sentences a verification found.",
+        "operationId": "start_correction_projects__project_id__contents__content_id__corrections_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "content_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Content Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Correction",
+        "tags": [
+          "verification"
+        ]
+      }
+    },
+    "/projects/{project_id}/contents/{content_id}/edits": {
+      "post": {
+        "description": "Replace or remove sentences by hand, as a new version; citations are checked again.",
+        "operationId": "edit_content_projects__project_id__contents__content_id__edits_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "content_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Content Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit Content",
+        "tags": [
+          "verification"
+        ]
+      }
+    },
+    "/projects/{project_id}/contents/{content_id}/export": {
+      "get": {
+        "description": "Download a ready draft. Citation markers become numbered references to the source quotes.",
+        "operationId": "export_content_projects__project_id__contents__content_id__export_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "content_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Content Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "markdown",
+              "enum": [
+                "markdown",
+                "text",
+                "docx"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "references",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "References",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {},
+              "text/markdown": {},
+              "text/plain": {}
+            },
+            "description": "The draft as a file."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Content",
         "tags": [
           "content"
         ]
@@ -5497,6 +6453,144 @@
           }
         ],
         "summary": "Start Verification",
+        "tags": [
+          "verification"
+        ]
+      }
+    },
+    "/projects/{project_id}/corrections/{correction_id}/apply": {
+      "post": {
+        "description": "Write a new version of the draft with the accepted proposals. The original stays.",
+        "operationId": "apply_correction_projects__project_id__corrections__correction_id__apply_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "correction_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Correction Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Apply Correction",
+        "tags": [
+          "verification"
+        ]
+      }
+    },
+    "/projects/{project_id}/corrections/{correction_id}/proposals/{proposal_id}": {
+      "patch": {
+        "description": "Accept or reject one proposal. Nothing changes the draft until it is applied.",
+        "operationId": "decide_proposal_projects__project_id__corrections__correction_id__proposals__proposal_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "correction_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Correction Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decide Proposal",
         "tags": [
           "verification"
         ]
@@ -5723,6 +6817,85 @@
         "summary": "Remove Project Source",
         "tags": [
           "content"
+        ]
+      }
+    },
+    "/projects/{project_id}/verifications/{run_id}/claims/{claim_id}/review": {
+      "put": {
+        "description": "Your own verdict on a checked claim: accept the shown verdict or give the right one.",
+        "operationId": "review_claim_projects__project_id__verifications__run_id__claims__claim_id__review_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "claim_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Claim Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Review Claim",
+        "tags": [
+          "verification"
         ]
       }
     },

@@ -13,13 +13,17 @@ from creatoros.db.session import get_sessionmaker, set_tenant
 from creatoros.main import app
 from creatoros.models import (
     TENANT_TABLES,
+    ContentCorrection,
     ContentPlan,
     ContentProject,
+    CorrectionProposal,
     GeneratedContent,
     ProcessingJob,
     ProviderConfig,
     SourceDocument,
     StoredFile,
+    VerificationRun,
+    VerifiedClaim,
 )
 from tests.helpers import Account, signup
 
@@ -72,6 +76,28 @@ CROSS_TENANT_CASES: list[Case] = [
     Case("GET", "/projects/{project}/contents/{content}"),
     Case("POST", "/projects/{project}/contents/{content}/verifications"),
     Case("GET", "/projects/{project}/contents/{content}/verifications"),
+    Case(
+        "POST", "/projects/{project}/contents/{content}/corrections", {"verification_id": "{run}"}
+    ),
+    Case("GET", "/projects/{project}/contents/{content}/corrections"),
+    Case(
+        "PATCH",
+        "/projects/{project}/corrections/{correction}/proposals/{proposal}",
+        {"decision": "rejected"},
+    ),
+    Case("POST", "/projects/{project}/corrections/{correction}/apply"),
+    Case("GET", "/projects/{project}/consistency"),
+    Case("GET", "/projects/{project}/contents/{content}/export"),
+    Case(
+        "POST",
+        "/projects/{project}/contents/{content}/edits",
+        {"edits": [{"start": 0, "end": 6, "text": "Public"}]},
+    ),
+    Case(
+        "PUT",
+        "/projects/{project}/verifications/{run}/claims/{claim}/review",
+        {"verdict": "supported"},
+    ),
     # Ids in request bodies are checked too.
     Case("POST", "/sources", {"file_id": "{file}"}),
     Case("POST", "/sources/search", {"query": "secret", "document_ids": ["{source}"]}),
@@ -158,9 +184,57 @@ def victim(tenants: tuple[Account, Account]) -> Victim:
             body="Secret [C1].",
         )
         db.add(item)
+        db.flush()
+        run = VerificationRun(
+            workspace_id=project.workspace_id,
+            project_id=project.id,
+            content_id=item.id,
+            status="ready",
+        )
+        db.add(run)
+        db.flush()
+        fix = ContentCorrection(
+            workspace_id=project.workspace_id,
+            project_id=project.id,
+            content_id=item.id,
+            verification_id=run.id,
+            status="ready",
+        )
+        claim = VerifiedClaim(
+            workspace_id=project.workspace_id,
+            run_id=run.id,
+            ordinal=0,
+            sentence_index=0,
+            sentence_start=0,
+            sentence_end=12,
+            text="Secret.",
+            verdict="supported",
+            rationale="",
+        )
+        db.add_all([fix, claim])
+        db.flush()
+        proposal = CorrectionProposal(
+            workspace_id=project.workspace_id,
+            correction_id=fix.id,
+            sentence_index=0,
+            sentence_start=0,
+            sentence_end=12,
+            original="Secret [C1].",
+            action="remove",
+            decision="accepted",
+        )
+        db.add(proposal)
         db.commit()
         source_id = str(source.id)
-        content_ids = {"project": str(project.id), "plan": str(plan.id), "content": str(item.id)}
+        content_ids = {
+            "project": str(project.id),
+            "plan": str(plan.id),
+            "content": str(item.id),
+            "run": str(run.id),
+            "correction": str(fix.id),
+            "proposal": str(proposal.id),
+            "claim": str(claim.id),
+        }
     ids = {"workspace": alice.workspace_id, "file": file_id, "job": str(job.id)}
     return Victim(alice, ids | {"config": cfg.json()["id"], "source": source_id} | content_ids)
 

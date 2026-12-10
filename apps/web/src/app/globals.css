@@ -846,3 +846,27 @@ mark {
   display: grid;
   gap: 4px;
 }
+
+/* Correction proposals */
+.proposal-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.proposal { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; }
+.diff { line-height: 1.6; }
+.diff del { background: var(--danger-soft); text-decoration: line-through; }
+.diff ins { background: var(--ok-soft); text-decoration: none; }
+.diff del + ins { margin-left: 0.25em; }
+
+/* Draft marked by verdict */
+.draft-review p { line-height: 1.75; }
+.sentence {
+  all: unset;
+  cursor: pointer;
+  border-radius: 3px;
+  padding: 1px 0;
+  border-bottom: 2px solid transparent;
+}
+.sentence:hover { background: var(--surface-2); }
+.sentence:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.sentence-ok { border-bottom-color: var(--ok); }
+.sentence-warn { border-bottom-color: var(--warn); }
+.sentence-danger { background: var(--danger-soft); border-bottom-color: var(--danger); }
+.sentence[aria-pressed="true"] { outline: 2px solid var(--border-strong); }

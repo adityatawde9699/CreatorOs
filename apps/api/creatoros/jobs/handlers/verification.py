@@ -12,8 +12,14 @@ from creatoros.jobs.context import JobContext
 from creatoros.jobs.errors import JobError
 from creatoros.jobs.registry import job_handler
 from creatoros.models.content import ContentProject, GeneratedContent, ProjectSource, RunStatus
-from creatoros.models.verification import VERDICTS, VerificationRun, VerifiedClaim
-from creatoros.verification import judge, sentences
+from creatoros.models.verification import (
+    VERDICTS,
+    ContentCorrection,
+    CorrectionProposal,
+    VerificationRun,
+    VerifiedClaim,
+)
+from creatoros.verification import correction, judge, sentences
 from creatoros.verification.evidence import Gatherer, SentenceEvidence
 
 
@@ -123,3 +129,100 @@ def verify_content(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
     run.finished_at = datetime.now(UTC)
     ctx.db.commit()
     return _summary(run)
+
+
+@job_handler(
+    "content.correct", queue="ai", max_retries=3, soft_time_limit_seconds=3600, resumable=True
+)
+def correct_content(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
+    """Resumable: each sentence's proposal is committed on its own."""
+    fix = ctx.db.get(ContentCorrection, uuid.UUID(params["correction_id"]))
+    if fix is None:
+        raise JobError("These corrections no longer exist.")
+    if fix.status == RunStatus.READY:
+        return {"status": fix.status}
+    run = ctx.db.get(VerificationRun, fix.verification_id)
+    item = ctx.db.get(GeneratedContent, fix.content_id)
+    project = ctx.db.get(ContentProject, fix.project_id)
+    if run is None or item is None or project is None or not item.body:
+        raise JobError("The draft or its verification no longer exists.")
+
+    gateway = AIGateway(ctx.db, fix.workspace_id, job_id=ctx.job_id)
+    provider = gateway.resolve("llm")
+    fix.provider, fix.model = provider.spec.id, provider.model
+    fix.prompt_ref = correction.prompt().ref
+    fix.status = RunStatus.RUNNING
+    ctx.db.commit()
+
+    by_sentence: dict[int, list[VerifiedClaim]] = {}
+    for c in ctx.db.scalars(
+        select(VerifiedClaim).where(VerifiedClaim.run_id == run.id).order_by(VerifiedClaim.ordinal)
+    ):
+        by_sentence.setdefault(c.sentence_index, []).append(c)
+    found = {s.index: s for s in sentences.split(item.body)}
+    targets = []
+    for state in run.sentences:
+        claims = [_as_dict(c) for c in by_sentence.get(state["index"], [])]
+        flags = state.get("checks", [])
+        wanted = (
+            state["index"] in fix.sentence_indices
+            if fix.sentence_indices is not None
+            else correction.needs_correction(claims, flags)
+        )
+        if state["index"] in found and wanted:
+            targets.append((found[state["index"]], claims, flags))
+    fix.sentences_total = len(targets)
+    ctx.db.commit()
+
+    done = set(
+        ctx.db.scalars(
+            select(CorrectionProposal.sentence_index).where(
+                CorrectionProposal.correction_id == fix.id
+            )
+        )
+    )
+    documents = list(
+        ctx.db.scalars(
+            select(ProjectSource.document_id).where(ProjectSource.project_id == project.id)
+        )
+    )
+    gatherer = Gatherer(ctx.db, fix.workspace_id, documents, content.claim_set(ctx.db, project))
+    for n, (sentence, claims, flags) in enumerate(targets):
+        if sentence.index in done:
+            continue
+        ctx.progress(
+            n / max(1, len(targets)), step=f"correcting sentence {n + 1} of {len(targets)}"
+        )
+        stored = by_sentence.get(sentence.index)
+        items = stored[0].evidence if stored else gatherer.for_sentences([sentence])[0].items
+        paragraph = correction.paragraph_around(item.body, sentence.start, sentence.end)
+        evidence = SentenceEvidence(
+            sentence, correction.with_paragraph_claims(items, paragraph, gatherer)
+        )
+        problems = correction.problems_of(claims, flags) or [correction.REQUESTED]
+        proposal = correction.correct(gateway, evidence, paragraph, problems)
+        ctx.db.add(
+            CorrectionProposal(
+                workspace_id=fix.workspace_id,
+                correction_id=fix.id,
+                sentence_index=sentence.index,
+                sentence_start=sentence.start,
+                sentence_end=sentence.end,
+                original=sentence.text,
+                action=proposal.action,
+                proposed=proposal.proposed,
+                problems=problems,
+                attempts=proposal.attempts,
+                explanation=proposal.explanation,
+            )
+        )
+        ctx.db.commit()
+
+    fix.status = RunStatus.READY
+    fix.finished_at = datetime.now(UTC)
+    ctx.db.commit()
+    return {"status": fix.status, "sentences": fix.sentences_total}
+
+
+def _as_dict(c: VerifiedClaim) -> dict[str, Any]:
+    return {"text": c.text, "verdict": c.verdict, "rationale": c.rationale, "checks": c.checks}

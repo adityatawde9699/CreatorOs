@@ -41,6 +41,21 @@ A project turns the claims in its sources into content. Add sources whose claims
 ### Verification
 On a ready draft, **Verify claims** (or `POST /projects/{id}/contents/{content_id}/verifications`) runs a background job. The model splits each sentence into atomic claims and judges each against the sentence's evidence: the claims it cites, with their source passages, or passages found by search when it cites none. Verdicts are supported, partly supported, can't verify, unsupported or contradicted, each with a rationale and the evidence used. Code checks then compare numbers, units, years, scope ("all", "worldwide") and hedges ("may") with the evidence, and can make a verdict stricter but never more lenient. The report lists every claim with its AI verdict, the checks and the evidence. Results: `GET /projects/{id}/contents/{content_id}/verifications`.
 
+### Corrections
+When a verification finds unsupported or contradicted claims, **Propose corrections** (`POST /projects/{id}/contents/{content_id}/corrections` with the `verification_id`) runs a background job. The model rewrites each failing sentence from that sentence's evidence only, and the rewrite is verified again with the same judge and code checks. A rewrite that still fails gets one more try with the new problems; after that the proposal is to remove the sentence. Every attempt is kept. Each proposal is shown as a word diff and must be accepted or rejected (`PATCH /projects/{id}/corrections/{correction_id}/proposals/{proposal_id}`). **Apply** (`POST /projects/{id}/corrections/{correction_id}/apply`) writes the accepted changes as a new version of the draft, with its citations checked again; the original version is never changed.
+
+### Reviewing and editing a draft
+In the Verification card, **In the draft** marks each sentence by its worst verdict. Select one to see its claims and evidence, give your own verdict on each claim (`PUT /projects/{id}/verifications/{run_id}/claims/{claim_id}/review`), edit or remove it (`POST /projects/{id}/contents/{content_id}/edits`, saved as a new version with citations checked again), or regenerate it from its evidence (a correction limited to that sentence: `sentence_indices` on the corrections request).
+
+### Consistency across drafts
+**Consistency across drafts** (`GET /projects/{id}/consistency`) compares the numbers and years that the latest version of each format writes next to the same cited claim, in code. A value missing from the source in one format is a conflict; different values that are all in the source are shown as differing.
+
+### Export
+`GET /projects/{id}/contents/{content_id}/export?format=markdown|text|docx&references=true` downloads a ready draft. Citation markers become numbered references (document, page and exact quote); with `references=false` they are removed.
+
+### Evaluation
+`uv run python -m creatoros.eval run` compares direct generation (A), retrieval-augmented generation (B) and the full pipeline (C) on open-access papers; people label the claims in the app, and `... eval report` writes Markdown and CSV with paired bootstrap intervals, annotator agreement and verifier accuracy. See `docs/eval.md`.
+
 ### AI providers
 AI is off per workspace until an owner enables it (`PATCH /providers/settings`). Then add a provider in `POST /providers/configs`, using either a workspace key or a platform key from `CREATOROS_<PROVIDER>_API_KEY`. Check it with `POST /providers/configs/{id}/test`. A platform-wide default comes from `CREATOROS_DEFAULT_LLM_PROVIDER` and `CREATOROS_DEFAULT_LLM_MODEL`. Prices: `uv run python -m creatoros.cli list-prices` or `set-price`. Provider notes are in `docs/integrations/`.
 Outside dev/test, set `CREATOROS_DATA_ENCRYPTION_KEYS` to a Fernet key (`python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`).

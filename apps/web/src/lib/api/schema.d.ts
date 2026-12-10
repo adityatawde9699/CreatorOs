@@ -405,6 +405,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projects/{project_id}/consistency": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Consistency
+         * @description Values that a project's drafts state differently for the same source claim. Compares the
+         *     latest ready version of each format; computed in code on each request.
+         */
+        get: operations["get_consistency_projects__project_id__consistency_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/{project_id}/contents": {
         parameters: {
             query?: never;
@@ -439,6 +460,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projects/{project_id}/contents/{content_id}/corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Corrections
+         * @description A draft's latest corrections (or the ones given), with every proposal.
+         */
+        get: operations["get_corrections_projects__project_id__contents__content_id__corrections_get"];
+        put?: never;
+        /**
+         * Start Correction
+         * @description Propose fixes for the unsupported or contradicted sentences a verification found.
+         */
+        post: operations["start_correction_projects__project_id__contents__content_id__corrections_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/contents/{content_id}/edits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Edit Content
+         * @description Replace or remove sentences by hand, as a new version; citations are checked again.
+         */
+        post: operations["edit_content_projects__project_id__contents__content_id__edits_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/contents/{content_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Content
+         * @description Download a ready draft. Citation markers become numbered references to the source quotes.
+         */
+        get: operations["export_content_projects__project_id__contents__content_id__export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/{project_id}/contents/{content_id}/verifications": {
         parameters: {
             query?: never;
@@ -461,6 +546,46 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/corrections/{correction_id}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply Correction
+         * @description Write a new version of the draft with the accepted proposals. The original stays.
+         */
+        post: operations["apply_correction_projects__project_id__corrections__correction_id__apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/corrections/{correction_id}/proposals/{proposal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Decide Proposal
+         * @description Accept or reject one proposal. Nothing changes the draft until it is applied.
+         */
+        patch: operations["decide_proposal_projects__project_id__corrections__correction_id__proposals__proposal_id__patch"];
         trace?: never;
     };
     "/projects/{project_id}/plans": {
@@ -532,6 +657,26 @@ export interface paths {
         post?: never;
         /** Remove Project Source */
         delete: operations["remove_project_source_projects__project_id__sources__document_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/verifications/{run_id}/claims/{claim_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Review Claim
+         * @description Your own verdict on a checked claim: accept the shown verdict or give the right one.
+         */
+        put: operations["review_claim_projects__project_id__verifications__run_id__claims__claim_id__review_put"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -983,6 +1128,20 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** ComparedDraft */
+        ComparedDraft: {
+            /**
+             * Content Id
+             * Format: uuid
+             */
+            content_id: string;
+            /** Format */
+            format: string;
+            /** Format Name */
+            format_name: string;
+            /** Version */
+            version: number;
+        };
         /** CompleteRequest */
         CompleteRequest: {
             /** Parts */
@@ -994,6 +1153,59 @@ export interface components {
             etag: string;
             /** Part Number */
             part_number: number;
+        };
+        /** ConsistencyDraft */
+        ConsistencyDraft: {
+            /**
+             * Content Id
+             * Format: uuid
+             */
+            content_id: string;
+            /** Format */
+            format: string;
+            /** Format Name */
+            format_name: string;
+            /** Sentence */
+            sentence: string;
+            /** Values */
+            values: components["schemas"]["ConsistencyValue"][];
+            /** Version */
+            version: number;
+        };
+        /** ConsistencyGroup */
+        ConsistencyGroup: {
+            /**
+             * Claim Id
+             * Format: uuid
+             */
+            claim_id: string;
+            /** Claim Number */
+            claim_number: number;
+            /** Drafts */
+            drafts: components["schemas"]["ConsistencyDraft"][];
+            /** Kind */
+            kind: string;
+            /** Statement */
+            statement: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "conflict" | "differs";
+        };
+        /** ConsistencyReport */
+        ConsistencyReport: {
+            /** Drafts */
+            drafts: components["schemas"]["ComparedDraft"][];
+            /** Groups */
+            groups: components["schemas"]["ConsistencyGroup"][];
+        };
+        /** ConsistencyValue */
+        ConsistencyValue: {
+            /** In Source */
+            in_source: boolean;
+            /** Text */
+            text: string;
         };
         /** ContentIn */
         ContentIn: {
@@ -1040,6 +1252,8 @@ export interface components {
             min_words: number;
             /** Model */
             model: string | null;
+            /** Parent Id */
+            parent_id: string | null;
             /**
              * Plan Id
              * Format: uuid
@@ -1090,6 +1304,8 @@ export interface components {
             min_words: number;
             /** Model */
             model: string | null;
+            /** Parent Id */
+            parent_id: string | null;
             /**
              * Plan Id
              * Format: uuid
@@ -1108,12 +1324,97 @@ export interface components {
             /** Word Count */
             word_count: number | null;
         };
+        /** CorrectionIn */
+        CorrectionIn: {
+            /** Sentence Indices */
+            sentence_indices?: number[] | null;
+            /**
+             * Verification Id
+             * Format: uuid
+             */
+            verification_id: string;
+        };
+        /** CorrectionOut */
+        CorrectionOut: {
+            /** Applied Content Id */
+            applied_content_id: string | null;
+            /**
+             * Content Id
+             * Format: uuid
+             */
+            content_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Error */
+            error: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Job Id */
+            job_id: string | null;
+            /** Model */
+            model: string | null;
+            /** Prompt Ref */
+            prompt_ref: string | null;
+            /** Proposals Done */
+            proposals_done: number;
+            /** Provider */
+            provider: string | null;
+            /** Sentence Indices */
+            sentence_indices: number[] | null;
+            /** Sentences Total */
+            sentences_total: number;
+            /** Status */
+            status: string;
+            /**
+             * Verification Id
+             * Format: uuid
+             */
+            verification_id: string;
+        };
+        /** CorrectionPage */
+        CorrectionPage: {
+            correction: components["schemas"]["CorrectionOut"] | null;
+            /** Corrections */
+            corrections: components["schemas"]["CorrectionOut"][];
+            /** Proposals */
+            proposals: components["schemas"]["ProposalOut"][];
+        };
+        /** DecisionIn */
+        DecisionIn: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "pending" | "accepted" | "rejected";
+        };
         /** DownloadOut */
         DownloadOut: {
             /** Expires In */
             expires_in: number;
             /** Url */
             url: string;
+        };
+        /** EditIn */
+        EditIn: {
+            /** End */
+            end: number;
+            /** Start */
+            start: number;
+            /** Text */
+            text: string;
+        };
+        /** EditsIn */
+        EditsIn: {
+            /** Edits */
+            edits: components["schemas"]["EditIn"][];
         };
         /** EmbeddingCoverage */
         EmbeddingCoverage: {
@@ -1595,6 +1896,38 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** ProposalOut */
+        ProposalOut: {
+            /** Action */
+            action: string;
+            /** Attempts */
+            attempts: {
+                [key: string]: unknown;
+            }[];
+            /** Decision */
+            decision: string;
+            /** Explanation */
+            explanation: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Original */
+            original: string;
+            /** Problems */
+            problems: {
+                [key: string]: unknown;
+            }[];
+            /** Proposed */
+            proposed: string;
+            /** Sentence End */
+            sentence_end: number;
+            /** Sentence Index */
+            sentence_index: number;
+            /** Sentence Start */
+            sentence_start: number;
+        };
         /** ProviderConfigCreate */
         ProviderConfigCreate: {
             /** Api Key */
@@ -1708,6 +2041,28 @@ export interface components {
             unit: string | null;
             /** Value */
             value: string;
+        };
+        /** ReviewIn */
+        ReviewIn: {
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /** Verdict */
+            verdict: ("supported" | "partially_supported" | "unable_to_verify" | "unsupported" | "contradicted") | null;
+        };
+        /** ReviewOut */
+        ReviewOut: {
+            /** Note */
+            note: string;
+            /** Verdict */
+            verdict: string | null;
+            /**
+             * Verified Claim Id
+             * Format: uuid
+             */
+            verified_claim_id: string;
         };
         /** SearchOut */
         SearchOut: {
@@ -2158,8 +2513,12 @@ export interface components {
             id: string;
             /** Judge Verdict */
             judge_verdict: string | null;
+            /** My Review */
+            my_review: string | null;
             /** Rationale */
             rationale: string;
+            /** Reviews */
+            reviews: number;
             /** Sentence End */
             sentence_end: number;
             /** Sentence Index */
@@ -3017,6 +3376,37 @@ export interface operations {
             };
         };
     };
+    get_consistency_projects__project_id__consistency_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsistencyReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_content_projects__project_id__contents_post: {
         parameters: {
             query?: never;
@@ -3084,6 +3474,149 @@ export interface operations {
             };
         };
     };
+    get_corrections_projects__project_id__contents__content_id__corrections_get: {
+        parameters: {
+            query?: {
+                correction_id?: string | null;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+                content_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectionPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_correction_projects__project_id__contents__content_id__corrections_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                content_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_content_projects__project_id__contents__content_id__edits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                content_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_content_projects__project_id__contents__content_id__export_get: {
+        parameters: {
+            query?: {
+                format?: "markdown" | "text" | "docx";
+                references?: boolean;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+                content_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The draft as a file. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
+                    "text/markdown": unknown;
+                    "text/plain": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_verification_projects__project_id__contents__content_id__verifications_get: {
         parameters: {
             query?: {
@@ -3137,6 +3670,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VerificationRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_correction_projects__project_id__corrections__correction_id__apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                correction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_proposal_projects__project_id__corrections__correction_id__proposals__proposal_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                correction_id: string;
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalOut"];
                 };
             };
             /** @description Validation Error */
@@ -3270,6 +3872,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_claim_projects__project_id__verifications__run_id__claims__claim_id__review_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                run_id: string;
+                claim_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewOut"];
                 };
             };
             /** @description Validation Error */

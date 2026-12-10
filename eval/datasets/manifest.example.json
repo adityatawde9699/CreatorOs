@@ -1,0 +1,18 @@
+{
+  "name": "pilot",
+  "papers": [
+    {
+      "id": "example-paper",
+      "title": "The paper's title",
+      "file": "papers/example-paper.pdf",
+      "url": "https://arxiv.org/abs/0000.00000",
+      "licence": "CC-BY-4.0",
+      "domain": "machine-learning",
+      "brief": "What the content should explain, and for whom.",
+      "key_findings": [
+        "A finding written by a person from the paper, with its number or condition.",
+        "Another finding."
+      ]
+    }
+  ]
+}

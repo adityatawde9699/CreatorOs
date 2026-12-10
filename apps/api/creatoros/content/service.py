@@ -123,7 +123,7 @@ def latest_plan(db: Session, project: ContentProject) -> ContentPlan | None:
     )
 
 
-def _next_version(db: Session, model: Any, **where: Any) -> int:
+def next_version(db: Session, model: Any, **where: Any) -> int:
     filters = [getattr(model, k) == v for k, v in where.items()]
     return (db.scalar(select(func.max(model.version)).where(*filters)) or 0) + 1
 
@@ -135,7 +135,7 @@ def start_plan(db: Session, project: ContentProject, user_id: uuid.UUID) -> Cont
     plan = ContentPlan(
         workspace_id=project.workspace_id,
         project_id=project.id,
-        version=_next_version(db, ContentPlan, project_id=project.id),
+        version=next_version(db, ContentPlan, project_id=project.id),
         status=RunStatus.QUEUED,
         created_by=user_id,
     )
@@ -166,7 +166,7 @@ def save_edited_plan(
     plan = ContentPlan(
         workspace_id=project.workspace_id,
         project_id=project.id,
-        version=_next_version(db, ContentPlan, project_id=project.id),
+        version=next_version(db, ContentPlan, project_id=project.id),
         status=RunStatus.READY,
         outline=checked.outline,
         problems=checked.problems,
@@ -189,7 +189,7 @@ def start_generation(
         project_id=plan.project_id,
         plan_id=plan.id,
         format=format_id,
-        version=_next_version(db, GeneratedContent, plan_id=plan.id, format=format_id),
+        version=next_version(db, GeneratedContent, plan_id=plan.id, format=format_id),
         status=RunStatus.QUEUED,
         created_by=user_id,
     )

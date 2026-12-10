@@ -5,3 +5,6 @@ node_modules/
 .next/
 *.pyc
 celerybeat-schedule*
+# Eval papers are downloaded from their open-access source; runs hold model outputs.
+eval/datasets/*/papers/
+eval/datasets/*/runs/

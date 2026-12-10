@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { CorrectionPanel } from "@/components/content/CorrectionPanel";
+import { DraftReview, type SentenceRow } from "@/components/content/DraftReview";
 import { useAuth } from "@/components/AuthContext";
 import { Notice, Progress } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api/client";
@@ -14,12 +16,23 @@ import { CHECK_LABEL, SENTENCE_STATUS, VERDICT_LABEL, VERDICT_TONE, VERDICTS } f
 const ATTENTION = new Set(["partially_supported", "unable_to_verify", "unsupported", "contradicted"]);
 
 /** Each factual claim in a draft, judged against its evidence, with the code checks shown. */
-export function VerificationReport({ projectId, item }: { projectId: string; item: ContentOut }) {
+export function VerificationReport({
+  projectId,
+  item,
+  onApplied,
+}: {
+  projectId: string;
+  item: ContentOut;
+  onApplied: (contentId: string) => Promise<void>;
+}) {
   const { canWrite } = useAuth();
   const path = { project_id: projectId, content_id: item.id };
   const page = useLoad(
     async () =>
-      must(await api.GET("/projects/{project_id}/contents/{content_id}/verifications", { params: { path } }), "verification"),
+      must(
+        await api.GET("/projects/{project_id}/contents/{content_id}/verifications", { params: { path } }),
+        "verification",
+      ),
     `verification-${item.id}`,
   );
   const run = page.data?.run ?? null;
@@ -31,6 +44,8 @@ export function VerificationReport({ projectId, item }: { projectId: string; ite
     if (done) void reload();
   }, [done, reload]);
 
+  const [view, setView] = useState<"draft" | "list">("draft");
+  const [fixKey, setFixKey] = useState(0);
   const [filter, setFilter] = useState<"attention" | "all" | string>("attention");
   const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -76,8 +91,8 @@ export function VerificationReport({ projectId, item }: { projectId: string; ite
       </div>
       {canWrite && model && !run ? (
         <div className="subtle">
-          Sends each sentence with its evidence (cited claims and their passages) to {model.provider_name} ({model.model}),
-          billed by them.
+          Sends each sentence with its evidence (cited claims and their passages) to {model.provider_name} (
+          {model.model}), billed by them.
         </div>
       ) : null}
       {!model && !run ? <Notice tone="info">Verification needs AI enabled and a language model.</Notice> : null}
@@ -93,65 +108,117 @@ export function VerificationReport({ projectId, item }: { projectId: string; ite
       {run && run.status === "ready" ? (
         <>
           <div className="subtle">
-            {formatInt(claims.length)} claims in {formatInt(run.sentences_total)} sentences · {run.provider} {run.model} ·{" "}
-            {run.prompt_ref?.split(":")[0]}
+            {formatInt(claims.length)} claims in {formatInt(run.sentences_total)} sentences · {run.provider} {run.model}{" "}
+            · {run.prompt_ref?.split(":")[0]}
             {run.overridden
               ? ` · ${formatInt(run.overridden)} ${run.overridden === 1 ? "verdict" : "verdicts"} made stricter by code checks`
               : ""}
             {run.search_mode === "fulltext" ? " · uncited sentences searched by keyword only" : ""}
           </div>
           <FlaggedSentences sentences={page.data?.sentences ?? []} body={body} />
-          <div className="row" role="group" aria-label="Filter claims by verdict" style={{ flexWrap: "wrap", gap: 6 }}>
-            <FilterButton active={filter === "attention"} onClick={() => setFilter("attention")}>
-              Needs attention ({formatInt(claims.filter((c) => ATTENTION.has(c.verdict)).length)})
+          <div className="row" role="group" aria-label="View">
+            <FilterButton active={view === "draft"} onClick={() => setView("draft")}>
+              In the draft
             </FilterButton>
-            {VERDICTS.map((v) => (
-              <FilterButton key={v} active={filter === v} onClick={() => setFilter(v)}>
-                {VERDICT_LABEL[v]} ({formatInt(run.counts[v] ?? 0)})
-              </FilterButton>
-            ))}
-            <FilterButton active={filter === "all"} onClick={() => setFilter("all")}>
-              All ({formatInt(claims.length)})
+            <FilterButton active={view === "list"} onClick={() => setView("list")}>
+              As a list of claims
             </FilterButton>
           </div>
-          <div className="claims-grid">
-            <ul className="verified-list" aria-label="Checked claims">
-              {shown.length === 0 ? <li className="muted">No claims with this verdict.</li> : null}
-              {shown.map((c) => (
-                <li key={c.id}>
-                  <button
-                    type="button"
-                    className="verified-item"
-                    aria-pressed={c.id === selected}
-                    onClick={() => setSelected(c.id)}
-                  >
-                    <Verdict verdict={c.verdict} />
-                    <span>{c.text}</span>
-                    {c.judge_verdict && c.judge_verdict !== c.verdict ? (
-                      <span className="subtle">AI verdict was {VERDICT_LABEL[c.judge_verdict]}; a code check overrode it</span>
-                    ) : null}
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <aside className="claim-evidence card" aria-label="Claim evidence">
-              {current ? (
-                <ClaimDetail claim={current} sentence={body.slice(current.sentence_start, current.sentence_end)} />
-              ) : (
-                <p className="muted">Select a claim to see the verdict, the checks and the evidence.</p>
-              )}
-            </aside>
-          </div>
-          <Unchecked sentences={page.data?.sentences ?? []} body={body} />
+          {view === "draft" ? (
+            <DraftReview
+              projectId={projectId}
+              item={item}
+              run={run}
+              sentences={page.data?.sentences ?? []}
+              claims={claims}
+              renderClaim={(c) => <ClaimDetail claim={c} sentence={body.slice(c.sentence_start, c.sentence_end)} />}
+              onChanged={reload}
+              onNewVersion={onApplied}
+              onRegenerating={() => setFixKey((k) => k + 1)}
+            />
+          ) : (
+            <>
+              <div
+                className="row"
+                role="group"
+                aria-label="Filter claims by verdict"
+                style={{ flexWrap: "wrap", gap: 6 }}
+              >
+                <FilterButton active={filter === "attention"} onClick={() => setFilter("attention")}>
+                  Needs attention ({formatInt(claims.filter((c) => ATTENTION.has(c.verdict)).length)})
+                </FilterButton>
+                {VERDICTS.map((v) => (
+                  <FilterButton key={v} active={filter === v} onClick={() => setFilter(v)}>
+                    {VERDICT_LABEL[v]} ({formatInt(run.counts[v] ?? 0)})
+                  </FilterButton>
+                ))}
+                <FilterButton active={filter === "all"} onClick={() => setFilter("all")}>
+                  All ({formatInt(claims.length)})
+                </FilterButton>
+              </div>
+              <div className="claims-grid">
+                <ul className="verified-list" aria-label="Checked claims">
+                  {shown.length === 0 ? <li className="muted">No claims with this verdict.</li> : null}
+                  {shown.map((c) => (
+                    <li key={c.id}>
+                      <button
+                        type="button"
+                        className="verified-item"
+                        aria-pressed={c.id === selected}
+                        onClick={() => setSelected(c.id)}
+                      >
+                        <Verdict verdict={c.verdict} />
+                        <span>{c.text}</span>
+                        {c.judge_verdict && c.judge_verdict !== c.verdict ? (
+                          <span className="subtle">
+                            AI verdict was {VERDICT_LABEL[c.judge_verdict]}; a code check overrode it
+                          </span>
+                        ) : null}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <aside className="claim-evidence card" aria-label="Claim evidence">
+                  {current ? (
+                    <ClaimDetail claim={current} sentence={body.slice(current.sentence_start, current.sentence_end)} />
+                  ) : (
+                    <p className="muted">Select a claim to see the verdict, the checks and the evidence.</p>
+                  )}
+                </aside>
+              </div>
+              <Unchecked sentences={page.data?.sentences ?? []} body={body} />
+            </>
+          )}
+          <CorrectionPanel
+            projectId={projectId}
+            item={item}
+            run={run}
+            hasProblems={(run.counts.unsupported ?? 0) + (run.counts.contradicted ?? 0) + run.sentences_flagged > 0}
+            onApplied={onApplied}
+            refreshKey={fixKey}
+          />
         </>
       ) : null}
     </section>
   );
 }
 
-function FilterButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+function FilterButton({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
   return (
-    <button type="button" className={active ? "btn btn-sm btn-primary" : "btn btn-sm"} aria-pressed={active} onClick={onClick}>
+    <button
+      type="button"
+      className={active ? "btn btn-sm btn-primary" : "btn btn-sm"}
+      aria-pressed={active}
+      onClick={onClick}
+    >
       {children}
     </button>
   );
@@ -217,14 +284,6 @@ function Evidence({ e, cited }: { e: EvidenceOut; cited: boolean }) {
     </div>
   );
 }
-
-type SentenceRow = {
-  index: number;
-  start: number;
-  end: number;
-  status: string;
-  checks?: { kind: string; detail: string; effect: string }[];
-};
 
 /** Code checks on sentences as written: catches what splitting into claims paraphrased away. */
 function FlaggedSentences({ sentences, body }: { sentences: SentenceRow[]; body: string }) {

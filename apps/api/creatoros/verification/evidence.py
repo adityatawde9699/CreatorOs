@@ -54,27 +54,32 @@ class Gatherer:
     def _cited(self, sentence: Sentence) -> SentenceEvidence:
         ev = SentenceEvidence(sentence)
         for n in dict.fromkeys(sentence.cited):
-            claim = self.claims.get(n)
-            if claim is None:
+            item = self.claim_item(n)
+            if item is None:
                 ev.unknown.append(n)
-                continue
-            chunk = self._chunk(claim.chunk_id)
-            ev.items.append(
-                {
-                    "id": f"C{n}",
-                    "kind": "claim",
-                    "claim_number": n,
-                    "claim_id": str(claim.id),
-                    "chunk_id": str(claim.chunk_id) if claim.chunk_id else None,
-                    "document_id": str(claim.document_id),
-                    "document_title": self._title(claim.document_id),
-                    "page": claim.page,
-                    "statement": claim.statement,
-                    "quote": claim.quote,
-                    "context": _around(chunk, claim) if chunk else claim.quote,
-                }
-            )
+            else:
+                ev.items.append(item)
         return ev
+
+    def claim_item(self, n: int) -> dict[str, Any] | None:
+        """Claim C{n} as an evidence item, or None when the project has no such claim."""
+        claim = self.claims.get(n)
+        if claim is None:
+            return None
+        chunk = self._chunk(claim.chunk_id)
+        return {
+            "id": f"C{n}",
+            "kind": "claim",
+            "claim_number": n,
+            "claim_id": str(claim.id),
+            "chunk_id": str(claim.chunk_id) if claim.chunk_id else None,
+            "document_id": str(claim.document_id),
+            "document_title": self._title(claim.document_id),
+            "page": claim.page,
+            "statement": claim.statement,
+            "quote": claim.quote,
+            "context": _around(chunk, claim) if chunk else claim.quote,
+        }
 
     def _searched(self, sentence: Sentence) -> list[dict[str, Any]]:
         if not self.document_ids:

@@ -58,6 +58,7 @@ def load_handlers() -> None:
         claims,
         content,
         diagnostics,
+        evaluation,
         inspect_file,
         provider_test,
         sources,

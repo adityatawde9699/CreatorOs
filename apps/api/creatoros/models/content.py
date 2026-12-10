@@ -167,6 +167,10 @@ class GeneratedContent(IdMixin, TimestampMixin, Base):
         ForeignKey("processing_job.id", ondelete="SET NULL")
     )
     error: Mapped[str | None] = mapped_column(String(500))
+    # A version written by applying accepted corrections to another version.
+    parent_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("generated_content.id", ondelete="SET NULL")
+    )
     created_by: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("user_account.id", ondelete="SET NULL")
     )

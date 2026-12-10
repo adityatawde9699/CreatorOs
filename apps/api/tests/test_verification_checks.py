@@ -1,5 +1,6 @@
 """Verification building blocks without a model: sentences, code checks, reading verdicts."""
 
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -176,3 +177,101 @@ def test_the_sentence_as_written_is_checked_too() -> None:
     # A problem the claim already shows is not repeated on the sentence.
     bad = {**claim, "checks": [flag]}
     assert judge.sentence_checks(item, [bad]) == []
+
+
+def test_applying_changes_rewrites_and_removes_cleanly() -> None:
+    from creatoros.verification import correction
+
+    body = "A first [C1]. A second [C2]. A third.\n\n- One item [C3].\n- Two item.\nLast line here."
+    found = sentences.split(body)
+    span = {s.text: (s.start, s.end) for s in found}
+    out = correction.apply(
+        body,
+        [
+            (*span["A second [C2]."], ""),  # mid-line: the following space goes too
+            (*span["- One item [C3]."], ""),  # a whole bullet line goes
+            (*span["A third."], "A third, rewritten [C1]."),
+            (*span["Last line here."], ""),
+        ],
+    )
+    assert out == "A first [C1]. A third, rewritten [C1].\n\n- Two item."
+
+
+def test_what_needs_correcting() -> None:
+    from creatoros.verification import correction
+
+    ok = {"text": "x", "verdict": "partially_supported", "rationale": "", "checks": []}
+    bad = {"text": "y", "verdict": "unsupported", "rationale": "r", "checks": []}
+    flag = {"kind": "year_from_a_name", "detail": "d", "effect": "unsupported"}
+    assert not correction.needs_correction([ok], [])
+    assert correction.needs_correction([ok, bad], [])
+    assert correction.needs_correction([ok], [flag])
+    problems = correction.problems_of([ok, bad], [flag])
+    assert [p["text"] for p in problems] == ["y", "(the sentence as written)"]
+    body = "Para one.\n\nPara two has a sentence. And another.\n\nPara three."
+    start = body.index("And another")
+    assert correction.paragraph_around(body, start, start + 12) == (
+        "Para two has a sentence. And another."
+    )
+
+
+def test_corrections_may_use_the_claims_their_paragraph_cites() -> None:
+    from creatoros.verification import correction
+
+    class Claims:
+        def claim_item(self, n: int) -> dict[str, object] | None:
+            return {"id": f"C{n}", "kind": "claim", "claim_number": n} if n != 9 else None
+
+    own = [{"id": "P1", "kind": "passage", "claim_number": None}]
+    items = correction.with_paragraph_claims(
+        own,
+        "One [C3]. Two [C4, C3]. Three [C9].",
+        Claims(),  # type: ignore[arg-type]
+    )
+    assert [i["id"] for i in items] == ["P1", "C3", "C4"]  # C9 is not a project claim
+
+
+def test_consistency_compares_values_per_cited_claim() -> None:
+    from types import SimpleNamespace
+
+    from creatoros.verification import consistency
+
+    claims: Any = {
+        1: SimpleNamespace(
+            id="00000000-0000-0000-0000-000000000001",
+            statement="The base model scored 27.3 BLEU and the big model 28.4 BLEU.",
+            quote="27.3 … 28.4",
+        ),
+        2: SimpleNamespace(
+            id="00000000-0000-0000-0000-000000000002",
+            statement="Training took 3.5 days.",
+            quote="3.5 days",
+        ),
+    }
+    a = consistency.Draft(
+        "a", "article", "Article", 1, "It scored 27.3 [C1]. It took 3.5 days [C2]."
+    )
+    b = consistency.Draft("b", "linkedin_post", "Post", 1, "It scored 28.4 [C1] in 3.5 days [C2].")
+    c = consistency.Draft("c", "youtube_script", "Script", 1, "It took 4 days [C1, C2].")
+    groups = consistency.check([a, b, c], claims)
+    found = {(g["claim_number"], g["kind"], g["status"]): g for g in groups}
+    # 27.3 vs 28.4: both are in the source; differs, not a conflict. 3.5 days is in C2 only,
+    # so it doesn't count towards C1; the invented 4 days counts towards both claims.
+    assert set(found) == {(1, "number", "differs"), (2, "days", "conflict")}
+    assert [d["content_id"] for d in found[(2, "days", "conflict")]["drafts"]] == ["a", "b", "c"]
+
+
+def test_export_keeps_formatting_and_lists() -> None:
+    from creatoros.content import export
+
+    body = "# Title\n\n- **Bold** point [C2].\n- Second [C2, C5].\n\nPara *one*\ncontinues."
+    claims: Any = {n: SimpleNamespace(document_id="d", page=n, quote=f"quote {n}") for n in (2, 5)}
+    text, refs = export.renumber(body, claims, {"d": "Paper"}, references=True)
+    assert text == "# Title\n\n- **Bold** point [1].\n- Second [1, 2].\n\nPara *one*\ncontinues."
+    assert [r.text() for r in refs] == ["Paper, p. 2. “quote 2”", "Paper, p. 5. “quote 5”"]
+    assert export.plain(text, refs).splitlines()[:4] == [
+        "TITLE",
+        "",
+        "- Bold point [1].",
+        "- Second [1, 2].",
+    ]

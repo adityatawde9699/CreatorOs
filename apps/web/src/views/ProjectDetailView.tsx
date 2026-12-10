@@ -5,7 +5,9 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { useAuth } from "@/components/AuthContext";
+import { ConsistencyCard } from "@/components/content/ConsistencyCard";
 import { ContentViewer } from "@/components/content/ContentViewer";
+import { ExportButtons } from "@/components/content/ExportButtons";
 import { PlanCard } from "@/components/content/PlanCard";
 import { VerificationReport } from "@/components/content/VerificationReport";
 import { Empty, Notice, PageHeader, Progress, StatusBadge } from "@/components/ui";
@@ -72,6 +74,7 @@ export function ProjectDetailView() {
       <ClaimsCard claims={claims.data ?? []} error={claims.error} />
       <PlanCard project={p} claims={claims.data ?? []} onChanged={reload} />
       <DraftsCard project={p} claims={claims.data ?? []} onChanged={reloadProject} runningProgress={draftJob?.progress ?? 0} />
+      <ConsistencyCard project={p} />
     </div>
   );
 }
@@ -253,7 +256,16 @@ function DraftsCard({
       {item.data && item.data.status === "ready" ? (
         <>
           <ContentViewer item={item.data} claims={claims} />
-          <VerificationReport key={item.data.id} projectId={project.id} item={item.data} />
+          <ExportButtons projectId={project.id} item={item.data} />
+          <VerificationReport
+            key={item.data.id}
+            projectId={project.id}
+            item={item.data}
+            onApplied={async (id) => {
+              setSelected(id);
+              await onChanged();
+            }}
+          />
         </>
       ) : null}
     </section>
