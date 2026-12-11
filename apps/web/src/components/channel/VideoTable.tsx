@@ -6,15 +6,17 @@ import type { ChannelOverview } from "@/lib/api/types";
 import { formatClock } from "@/lib/format";
 
 import { formatMetric, formatPeriod } from "./format";
+import { LabelCells } from "./LabelCells";
 
 /** The catalogue with the values of one period's totals. */
-export function VideoTable({ data }: { data: ChannelOverview }) {
+export function VideoTable({ data, canWrite, onChanged }: { data: ChannelOverview; canWrite: boolean; onChanged: () => void }) {
   const periods = [...new Set(data.totals.map((g) => `${g.period_start}|${g.period_end}`))];
   const [period, setPeriod] = useState(periods[0] ?? "");
   const shownMetrics = data.metrics.filter((m) =>
     data.totals.some((g) => g.metric === m.key && `${g.period_start}|${g.period_end}` === period),
   );
   const daily = data.videos.some((v) => v.daily_days > 0);
+  const topics = [...new Set(data.videos.map((v) => v.topic).filter((t): t is string => Boolean(t)))].sort();
   return (
     <section className="card stack">
       <div className="card-header">
@@ -37,6 +39,11 @@ export function VideoTable({ data }: { data: ChannelOverview }) {
           <span className="subtle">Totals for {formatPeriod(...(period.split("|") as [string, string]))}</span>
         ) : null}
       </div>
+      <datalist id="channel-topics">
+        {topics.map((t) => (
+          <option key={t} value={t} />
+        ))}
+      </datalist>
       <div className="table-wrap">
         <table>
           <thead>
@@ -44,6 +51,8 @@ export function VideoTable({ data }: { data: ChannelOverview }) {
               <th scope="col">Video</th>
               <th scope="col">Published</th>
               <th scope="col" className="num">Length</th>
+              <th scope="col">Topic</th>
+              <th scope="col">Format</th>
               {shownMetrics.map((m) => (
                 <th key={m.key} scope="col" className="num">
                   {m.label}
@@ -71,6 +80,7 @@ export function VideoTable({ data }: { data: ChannelOverview }) {
                   </th>
                   <td>{v.published_at ? formatPeriod(v.published_at, v.published_at) : "—"}</td>
                   <td className="num">{v.duration_seconds != null ? formatClock(v.duration_seconds) : "—"}</td>
+                  <LabelCells video={v} formats={data.formats} canWrite={canWrite} onSaved={onChanged} />
                   {shownMetrics.map((m) => (
                     <td key={m.key} className="num">
                       {formatMetric(values[m.key], m.unit)}

@@ -33,6 +33,7 @@ from creatoros.models import (
     TranscriptSegment,
     VerificationRun,
     VerifiedClaim,
+    Video,
 )
 from tests.helpers import Account, signup
 
@@ -65,6 +66,7 @@ CROSS_TENANT_CASES: list[Case] = [
         },
     ),
     Case("DELETE", "/channel/imports/{import}"),
+    Case("PATCH", "/channel/videos/{video}", {"topic": "pwned", "fields": ["topic"]}),
     Case("GET", "/files/{file}"),
     Case("GET", "/files/{file}/download"),
     Case("POST", "/files/{file}/parts", {"part_numbers": [1]}),
@@ -360,6 +362,18 @@ def victim(tenants: tuple[Account, Account]) -> Victim:
     )
     assert imp.status_code == 201, imp.text
     content_ids["import"] = imp.json()["id"]
+    applied = alice.client.post(
+        f"/channel/imports/{content_ids['import']}/apply",
+        headers=alice.headers,
+        json={
+            "mapping": {"video_id": "Video", "metrics": {"views": "Views"}},
+            "period_start": "2026-01-01",
+            "period_end": "2026-01-31",
+        },
+    )
+    assert applied.status_code == 200, applied.text
+    videos = alice.client.get("/channel", headers=alice.headers).json()["videos"]
+    content_ids["video"] = videos[0]["id"]
     ids = {"workspace": alice.workspace_id, "file": file_id, "job": str(job.id), "user": user}
     return Victim(alice, ids | {"config": cfg.json()["id"], "source": source_id} | content_ids)
 
@@ -406,6 +420,7 @@ def _state(victim: Victim) -> tuple[object, ...]:
             db.scalar(select(Clip.status)),
             jobs,
             db.scalar(select(ChannelImport.status)),
+            db.scalar(select(Video.topic)),
             db.scalar(select(func.count()).select_from(PerformanceSnapshot)),
         )
 

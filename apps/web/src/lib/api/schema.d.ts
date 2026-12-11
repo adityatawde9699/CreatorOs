@@ -109,6 +109,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/channel/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compare
+         * @description Median and middle half of one metric per topic, format or length, with n per group.
+         *     Compare either one period's totals or the same age after publishing.
+         */
+        get: operations["compare_channel_compare_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/channel/imports": {
         parameters: {
             query?: never;
@@ -169,6 +190,47 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/channel/labels/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suggest Labels
+         * @description Ask the AI model for a topic and format for each unlabelled video, from titles only.
+         *     Labels a person set are never replaced.
+         */
+        post: operations["suggest_labels_channel_labels_suggest_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/channel/videos/{video_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit Labels
+         * @description Set or clear a video's topic and format.
+         */
+        patch: operations["edit_labels_channel_videos__video_id__patch"];
         trace?: never;
     };
     "/clips/merge": {
@@ -1515,6 +1577,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Label Job Id */
+            label_job_id: string | null;
             /**
              * Platform
              * @constant
@@ -1522,6 +1586,8 @@ export interface components {
             platform: "youtube";
             /** Title */
             title: string;
+            /** Unlabelled */
+            unlabelled: number;
         };
         /** CheckOut */
         CheckOut: {
@@ -1703,6 +1769,26 @@ export interface components {
             /** Start Seconds */
             start_seconds?: number | null;
             status?: components["schemas"]["ClipStatus"] | null;
+        };
+        /** CompareOut */
+        CompareOut: {
+            /** Basis */
+            basis: string;
+            /**
+             * By
+             * @enum {string}
+             */
+            by: "topic" | "format" | "length";
+            /** Groups */
+            groups: components["schemas"]["GroupOut"][];
+            /** Metric */
+            metric: string;
+            /** Min N */
+            min_n: number;
+            /** Unlabelled */
+            unlabelled: number;
+            /** Videos */
+            videos: number;
         };
         /** ComparedDraft */
         ComparedDraft: {
@@ -2263,6 +2349,12 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** GroupOut */
+        GroupOut: {
+            /** Label */
+            label: string;
+            spread: components["schemas"]["SpreadOut"];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -2384,6 +2476,31 @@ export interface components {
          * @enum {string}
          */
         JobStatus: "queued" | "running" | "succeeded" | "failed" | "cancelled";
+        /** LabelOut */
+        LabelOut: {
+            /** Format */
+            format: string | null;
+            /** Format Source */
+            format_source: ("user" | "ai") | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Topic */
+            topic: string | null;
+            /** Topic Source */
+            topic_source: ("user" | "ai") | null;
+        };
+        /** LabelsUpdate */
+        LabelsUpdate: {
+            /** Fields */
+            fields: ("topic" | "format")[];
+            /** Format */
+            format?: string | null;
+            /** Topic */
+            topic?: string | null;
+        };
         /** LoginRequest */
         LoginRequest: {
             /**
@@ -2752,8 +2869,12 @@ export interface components {
             /** Ages */
             ages: components["schemas"]["AgeOut"][];
             channel: components["schemas"]["ChannelOut"] | null;
+            /** Formats */
+            formats: string[];
             /** Imports */
             imports: components["schemas"]["ImportOut"][];
+            /** Lengths */
+            lengths: string[];
             /** Metrics */
             metrics: components["schemas"]["MetricOut"][];
             /** Min N */
@@ -3644,6 +3765,16 @@ export interface components {
             /** P75 */
             p75: number | null;
         };
+        /** SuggestOut */
+        SuggestOut: {
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Videos */
+            videos: number;
+        };
         /** SwitchWorkspaceRequest */
         SwitchWorkspaceRequest: {
             /**
@@ -4100,15 +4231,27 @@ export interface components {
             duration_seconds: number | null;
             /** External Id */
             external_id: string | null;
+            /** Format */
+            format: string | null;
+            /** Format Source */
+            format_source: ("user" | "ai") | null;
             /**
              * Id
              * Format: uuid
              */
             id: string;
+            /** Labels Model */
+            labels_model: string | null;
+            /** Length Bucket */
+            length_bucket: string | null;
             /** Published At */
             published_at: string | null;
             /** Title */
             title: string | null;
+            /** Topic */
+            topic: string | null;
+            /** Topic Source */
+            topic_source: ("user" | "ai") | null;
             /** Totals */
             totals: components["schemas"]["ValueOut"][];
         };
@@ -4371,6 +4514,41 @@ export interface operations {
             };
         };
     };
+    compare_channel_compare_get: {
+        parameters: {
+            query: {
+                by: "topic" | "format" | "length";
+                metric: string;
+                period_start?: string | null;
+                period_end?: string | null;
+                age_days?: (7 | 28) | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompareOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     upload_import_channel_imports_post: {
         parameters: {
             query?: never;
@@ -4486,6 +4664,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_labels_channel_labels_suggest_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestOut"];
+                };
+            };
+        };
+    };
+    edit_labels_channel_videos__video_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                video_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabelsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelOut"];
                 };
             };
             /** @description Validation Error */

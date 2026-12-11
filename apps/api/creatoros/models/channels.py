@@ -45,6 +45,9 @@ class Channel(IdMixin, TimestampMixin, Base):
     platform: Mapped[str] = mapped_column(String(16), default="youtube")
     external_id: Mapped[str | None] = mapped_column(String(64))  # set once connected by API
     title: Mapped[str] = mapped_column(String(200))
+    label_job_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("processing_job.id", ondelete="SET NULL")
+    )
 
 
 class Video(IdMixin, TimestampMixin, Base):
@@ -66,6 +69,13 @@ class Video(IdMixin, TimestampMixin, Base):
     title: Mapped[str | None] = mapped_column(String(300))
     published_at: Mapped[date | None] = mapped_column(Date)
     duration_seconds: Mapped[float | None] = mapped_column(Float)
+    # Labels for comparisons. Source "user" (set by a person) or "ai" (suggested from the title;
+    # never overwrites a person's label).
+    topic: Mapped[str | None] = mapped_column(String(60))
+    topic_source: Mapped[str | None] = mapped_column(String(8))
+    format: Mapped[str | None] = mapped_column(String(40))
+    format_source: Mapped[str | None] = mapped_column(String(8))
+    labels_model: Mapped[str | None] = mapped_column(String(120))  # model behind AI labels
 
 
 class ChannelImport(IdMixin, TimestampMixin, Base):

@@ -1236,3 +1236,22 @@ table caption {
   text-align: left;
   padding-bottom: 6px;
 }
+.label-cell {
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.label-cell input,
+.label-cell select {
+  min-width: 130px;
+  padding: 4px 8px;
+  font-size: 0.85rem;
+}
+.compare-controls {
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: flex-end;
+}
+.error-text {
+  color: var(--danger);
+  font-size: 0.8rem;
+}

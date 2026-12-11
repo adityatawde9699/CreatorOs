@@ -8,9 +8,9 @@ from sqlalchemy import select
 
 from creatoros.api.common import get_owned
 from creatoros.auth.deps import WRITE_ROLES, CurrentPrincipal, Principal, TenantDb, require_role
-from creatoros.channels import importer, stats
+from creatoros.channels import importer, labels, stats
 from creatoros.channels import metrics as M
-from creatoros.models import Channel, ChannelImport, ImportStatus, MetricSource
+from creatoros.models import Channel, ChannelImport, ImportStatus, MetricSource, Video
 
 router = APIRouter(prefix="/channel", tags=["channel"])
 Writer = Annotated[Principal, Depends(require_role(*WRITE_ROLES))]
@@ -83,7 +83,13 @@ class VideoOut(_Out):
     duration_seconds: float | None
     totals: list[ValueOut]
     daily_days: int
-    at_age: dict[str, float]  # "views@7" -> value; only with complete daily data
+    at_age: dict[str, float]
+    topic: str | None
+    topic_source: Literal["user", "ai"] | None
+    format: str | None
+    format_source: Literal["user", "ai"] | None
+    labels_model: str | None  # the model behind AI-suggested labels
+    length_bucket: str | None  # "views@7" -> value; only with complete daily data
 
 
 class SpreadOut(_Out):
@@ -114,10 +120,14 @@ class ChannelOut(_Out):
     platform: Literal["youtube"]
     title: str
     connected: bool  # by the platform's API; false while data only comes from imports
+    label_job_id: uuid.UUID | None  # a running label suggestion, if any
+    unlabelled: int  # videos with a title but no topic or format
 
 
 class OverviewOut(_Out):
     channel: ChannelOut | None
+    formats: list[str]
+    lengths: list[str]
     metrics: list[MetricOut]
     min_n: int
     imports: list[ImportOut]
@@ -160,6 +170,8 @@ def channel_overview(principal: CurrentPrincipal, db: TenantDb) -> OverviewOut:
     if ch is None:
         return OverviewOut(
             channel=None,
+            formats=list(labels.FORMATS),
+            lengths=[n for _, n in labels.LENGTHS],
             metrics=metrics,
             min_n=stats.MIN_N,
             imports=[],
@@ -175,8 +187,15 @@ def channel_overview(principal: CurrentPrincipal, db: TenantDb) -> OverviewOut:
     ov = stats.overview(db, ch.id)
     return OverviewOut(
         channel=ChannelOut(
-            id=ch.id, platform="youtube", title=ch.title, connected=ch.external_id is not None
+            id=ch.id,
+            platform="youtube",
+            title=ch.title,
+            connected=ch.external_id is not None,
+            label_job_id=job.id if (job := labels.running(db, ch)) else None,
+            unlabelled=len(labels.unlabelled(db, ch.id)),
         ),
+        formats=list(labels.FORMATS),
+        lengths=[n for _, n in labels.LENGTHS],
         metrics=metrics,
         min_n=stats.MIN_N,
         imports=[_out(i, with_sample=False) for i in imports],
@@ -200,6 +219,12 @@ def channel_overview(principal: CurrentPrincipal, db: TenantDb) -> OverviewOut:
                 ],
                 daily_days=v.daily_days,
                 at_age={f"{m}@{a}": x for (m, a), x in v.at_age.items()},
+                topic=v.video.topic,
+                topic_source=v.video.topic_source,  # type: ignore[arg-type]
+                format=v.video.format,
+                format_source=v.video.format_source,  # type: ignore[arg-type]
+                labels_model=v.video.labels_model,
+                length_bucket=labels.length_bucket(v.video.duration_seconds),
             )
             for v in ov.videos
         ],
@@ -265,3 +290,115 @@ def apply_import(
 def delete_import(import_id: uuid.UUID, principal: Writer, db: TenantDb) -> None:
     """Delete an imported file and every value it brought in."""
     importer.remove(db, get_owned(db, ChannelImport, import_id, principal), principal.user_id)
+
+
+class LabelsUpdate(BaseModel):
+    topic: str | None = Field(default=None, max_length=200)
+    format: str | None = None
+    # Which fields to change; a field listed with a null value is cleared.
+    fields: list[Literal["topic", "format"]] = Field(min_length=1)
+
+
+class LabelOut(_Out):
+    id: uuid.UUID
+    topic: str | None
+    topic_source: Literal["user", "ai"] | None
+    format: str | None
+    format_source: Literal["user", "ai"] | None
+
+
+class SuggestOut(_Out):
+    job_id: uuid.UUID
+    videos: int
+
+
+class GroupOut(_Out):
+    label: str
+    spread: SpreadOut
+
+
+class CompareOut(_Out):
+    by: Literal["topic", "format", "length"]
+    metric: str
+    basis: str  # in words, e.g. "totals for 2026-03-01 to 2026-04-30" or "first 7 days"
+    groups: list[GroupOut]
+    videos: int
+    unlabelled: int
+    min_n: int
+
+
+def _channel(db: TenantDb, principal: Principal) -> Channel:
+    ch = db.scalar(select(Channel).where(Channel.workspace_id == principal.workspace_id))
+    if ch is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No channel yet: import a file first.")
+    return ch
+
+
+@router.post("/labels/suggest", status_code=status.HTTP_202_ACCEPTED)
+def suggest_labels(principal: Writer, db: TenantDb) -> SuggestOut:
+    """Ask the AI model for a topic and format for each unlabelled video, from titles only.
+    Labels a person set are never replaced."""
+    ch = _channel(db, principal)
+    todo = len(labels.unlabelled(db, ch.id))
+    try:
+        job = labels.start(db, ch, principal.user_id)
+    except labels.LabelError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+    return SuggestOut(job_id=job.id, videos=todo)
+
+
+@router.patch("/videos/{video_id}")
+def edit_labels(
+    video_id: uuid.UUID, body: LabelsUpdate, principal: Writer, db: TenantDb
+) -> LabelOut:
+    """Set or clear a video's topic and format."""
+    video = get_owned(db, Video, video_id, principal)
+    kw: dict[str, object] = {}
+    if "topic" in body.fields:
+        kw["topic"] = body.topic
+    if "format" in body.fields:
+        kw["fmt"] = body.format
+    try:
+        video = labels.edit(db, video, principal.user_id, **kw)
+    except labels.LabelError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from None
+    return LabelOut.model_validate(video, from_attributes=True)
+
+
+@router.get("/compare")
+def compare(
+    principal: CurrentPrincipal,
+    db: TenantDb,
+    by: Literal["topic", "format", "length"],
+    metric: str,
+    period_start: date | None = None,
+    period_end: date | None = None,
+    age_days: Literal[7, 28] | None = None,
+) -> CompareOut:
+    """Median and middle half of one metric per topic, format or length, with n per group.
+    Compare either one period's totals or the same age after publishing."""
+    if metric not in M.BY_KEY:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown metric.")
+    if (age_days is None) == (period_start is None or period_end is None):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "Give either a period (period_start and period_end) or age_days.",
+        )
+    ch = _channel(db, principal)
+    ov = stats.overview(db, ch.id)
+    if age_days is not None:
+        c = stats.compare(ov, by, metric, age_days=age_days)
+        basis = f"first {age_days} days after publishing"
+    else:
+        assert period_start is not None and period_end is not None
+        c = stats.compare(ov, by, metric, period=(period_start, period_end))
+        basis = f"totals for {period_start.isoformat()} to {period_end.isoformat()}"
+    return CompareOut(
+        by=by,
+        metric=metric,
+        basis=basis,
+        groups=[GroupOut(label=g.label, spread=_spread(g.spread)) for g in c.groups],
+        videos=c.videos,
+        unlabelled=c.unlabelled,
+        min_n=stats.MIN_N,
+    )

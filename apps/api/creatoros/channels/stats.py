@@ -153,3 +153,65 @@ def overview(db: Session, channel_id: uuid.UUID) -> Overview:
             ]
             ages.append(AgeGroup(metric, age, spread(values), with_daily))
     return Overview(list(by_video.values()), totals, ages)
+
+
+@dataclass(frozen=True)
+class Group:
+    label: str
+    spread: Spread
+
+
+@dataclass(frozen=True)
+class Comparison:
+    groups: list[Group]  # largest first
+    unlabelled: int  # videos with a value but no label for this grouping
+    videos: int  # videos with a value
+
+
+def label_of(vs: VideoStats, by: str) -> str | None:
+    from creatoros.channels.labels import length_bucket
+
+    v = vs.video
+    if by == "topic":
+        return v.topic
+    if by == "format":
+        return v.format
+    return length_bucket(v.duration_seconds)
+
+
+def compare(
+    ov: Overview,
+    by: str,
+    metric: str,
+    *,
+    period: tuple[date, date] | None = None,
+    age_days: int | None = None,
+) -> Comparison:
+    """Group videos by a label and summarise one metric per group. The basis is either the
+    totals for one period or the same age after publishing; never a mix."""
+    groups: dict[str, list[float]] = defaultdict(list)
+    unlabelled = videos = 0
+    for vs in ov.videos:
+        value: float | None = None
+        if age_days is not None:
+            value = vs.at_age.get((metric, age_days))
+        elif period is not None:
+            value = next(
+                (
+                    t.value
+                    for t in vs.totals
+                    if t.metric == metric and (t.period_start, t.period_end) == period
+                ),
+                None,
+            )
+        if value is None:
+            continue
+        videos += 1
+        label = label_of(vs, by)
+        if label is None:
+            unlabelled += 1
+            continue
+        groups[label].append(value)
+    out = [Group(k, spread(v)) for k, v in groups.items()]
+    out.sort(key=lambda g: (-g.spread.n, g.label))
+    return Comparison(out, unlabelled, videos)

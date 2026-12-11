@@ -1,9 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { useAuth } from "@/components/AuthContext";
 import { ChannelSummary } from "@/components/channel/ChannelSummary";
+import { CompareCard } from "@/components/channel/CompareCard";
+import { SuggestLabels } from "@/components/channel/SuggestLabels";
 import { formatPeriod } from "@/components/channel/format";
 import { ImportMapper } from "@/components/channel/ImportMapper";
 import { VideoTable } from "@/components/channel/VideoTable";
@@ -23,6 +25,12 @@ export function ChannelView() {
   const [error, setError] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<ChannelImportOut | null>(null);
   const [busy, setBusy] = useState(false);
+  const [version, setVersion] = useState(0);
+  const reload = overview.reload;
+  const changed = useCallback(() => {
+    setVersion((v) => v + 1);
+    void reload();
+  }, [reload]);
 
   async function upload(file: File) {
     setError(null);
@@ -153,7 +161,9 @@ export function ChannelView() {
       ) : null}
 
       {data ? <ChannelSummary data={data} /> : null}
-      {data && data.videos.length ? <VideoTable data={data} /> : null}
+      {data && data.videos.length ? <CompareCard data={data} version={version} /> : null}
+      {data && data.videos.length && canWrite ? <SuggestLabels data={data} onDone={changed} /> : null}
+      {data && data.videos.length ? <VideoTable data={data} canWrite={canWrite} onChanged={changed} /> : null}
       {data && !data.videos.length && !mapping ? <Empty>No videos yet. Import a YouTube Studio export to see your channel’s numbers.</Empty> : null}
 
       <ConfirmDialog

@@ -179,6 +179,18 @@
             "title": "Id",
             "type": "string"
           },
+          "label_job_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Job Id"
+          },
           "platform": {
             "const": "youtube",
             "title": "Platform",
@@ -187,13 +199,19 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "unlabelled": {
+            "title": "Unlabelled",
+            "type": "integer"
           }
         },
         "required": [
           "id",
           "platform",
           "title",
-          "connected"
+          "connected",
+          "label_job_id",
+          "unlabelled"
         ],
         "title": "ChannelOut",
         "type": "object"
@@ -759,6 +777,57 @@
           }
         },
         "title": "ClipUpdate",
+        "type": "object"
+      },
+      "CompareOut": {
+        "properties": {
+          "basis": {
+            "title": "Basis",
+            "type": "string"
+          },
+          "by": {
+            "enum": [
+              "topic",
+              "format",
+              "length"
+            ],
+            "title": "By",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/GroupOut"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "min_n": {
+            "title": "Min N",
+            "type": "integer"
+          },
+          "unlabelled": {
+            "title": "Unlabelled",
+            "type": "integer"
+          },
+          "videos": {
+            "title": "Videos",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "by",
+          "metric",
+          "basis",
+          "groups",
+          "videos",
+          "unlabelled",
+          "min_n"
+        ],
+        "title": "CompareOut",
         "type": "object"
       },
       "ComparedDraft": {
@@ -2383,6 +2452,23 @@
         "title": "FormatOut",
         "type": "object"
       },
+      "GroupOut": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "spread": {
+            "$ref": "#/components/schemas/SpreadOut"
+          }
+        },
+        "required": [
+          "label",
+          "spread"
+        ],
+        "title": "GroupOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -2763,6 +2849,120 @@
         ],
         "title": "JobStatus",
         "type": "string"
+      },
+      "LabelOut": {
+        "properties": {
+          "format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Format"
+          },
+          "format_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "user",
+                  "ai"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Format Source"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          },
+          "topic_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "user",
+                  "ai"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Source"
+          }
+        },
+        "required": [
+          "id",
+          "topic",
+          "topic_source",
+          "format",
+          "format_source"
+        ],
+        "title": "LabelOut",
+        "type": "object"
+      },
+      "LabelsUpdate": {
+        "properties": {
+          "fields": {
+            "items": {
+              "enum": [
+                "topic",
+                "format"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Fields",
+            "type": "array"
+          },
+          "format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Format"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          }
+        },
+        "required": [
+          "fields"
+        ],
+        "title": "LabelsUpdate",
+        "type": "object"
       },
       "LoginRequest": {
         "properties": {
@@ -4008,11 +4208,25 @@
               }
             ]
           },
+          "formats": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Formats",
+            "type": "array"
+          },
           "imports": {
             "items": {
               "$ref": "#/components/schemas/ImportOut"
             },
             "title": "Imports",
+            "type": "array"
+          },
+          "lengths": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lengths",
             "type": "array"
           },
           "metrics": {
@@ -4043,6 +4257,8 @@
         },
         "required": [
           "channel",
+          "formats",
+          "lengths",
           "metrics",
           "min_n",
           "imports",
@@ -6525,6 +6741,25 @@
         "title": "SpreadOut",
         "type": "object"
       },
+      "SuggestOut": {
+        "properties": {
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "videos": {
+            "title": "Videos",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "job_id",
+          "videos"
+        ],
+        "title": "SuggestOut",
+        "type": "object"
+      },
       "SwitchWorkspaceRequest": {
         "properties": {
           "workspace_id": {
@@ -7854,10 +8089,58 @@
             ],
             "title": "External Id"
           },
+          "format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Format"
+          },
+          "format_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "user",
+                  "ai"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Format Source"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "labels_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Labels Model"
+          },
+          "length_bucket": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length Bucket"
           },
           "published_at": {
             "anyOf": [
@@ -7882,6 +8165,32 @@
             ],
             "title": "Title"
           },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          },
+          "topic_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "user",
+                  "ai"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Source"
+          },
           "totals": {
             "items": {
               "$ref": "#/components/schemas/ValueOut"
@@ -7898,7 +8207,13 @@
           "duration_seconds",
           "totals",
           "daily_days",
-          "at_age"
+          "at_age",
+          "topic",
+          "topic_source",
+          "format",
+          "format_source",
+          "labels_model",
+          "length_bucket"
         ],
         "title": "VideoOut",
         "type": "object"
@@ -8304,6 +8619,122 @@
         ]
       }
     },
+    "/channel/compare": {
+      "get": {
+        "description": "Median and middle half of one metric per topic, format or length, with n per group.\nCompare either one period's totals or the same age after publishing.",
+        "operationId": "compare_channel_compare_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "by",
+            "required": true,
+            "schema": {
+              "enum": [
+                "topic",
+                "format",
+                "length"
+              ],
+              "title": "By",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "metric",
+            "required": true,
+            "schema": {
+              "title": "Metric",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "period_start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Period Start"
+            }
+          },
+          {
+            "in": "query",
+            "name": "period_end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Period End"
+            }
+          },
+          {
+            "in": "query",
+            "name": "age_days",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    7,
+                    28
+                  ],
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Age Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Compare",
+        "tags": [
+          "channel"
+        ]
+      }
+    },
     "/channel/imports": {
       "post": {
         "description": "Upload an exported CSV (e.g. YouTube Studio \u2192 Advanced mode \u2192 Export). Nothing is\nimported until the columns are mapped.",
@@ -8493,6 +8924,92 @@
           }
         ],
         "summary": "Apply Import",
+        "tags": [
+          "channel"
+        ]
+      }
+    },
+    "/channel/labels/suggest": {
+      "post": {
+        "description": "Ask the AI model for a topic and format for each unlabelled video, from titles only.\nLabels a person set are never replaced.",
+        "operationId": "suggest_labels_channel_labels_suggest_post",
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Suggest Labels",
+        "tags": [
+          "channel"
+        ]
+      }
+    },
+    "/channel/videos/{video_id}": {
+      "patch": {
+        "description": "Set or clear a video's topic and format.",
+        "operationId": "edit_labels_channel_videos__video_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "video_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Video Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabelsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit Labels",
         "tags": [
           "channel"
         ]
