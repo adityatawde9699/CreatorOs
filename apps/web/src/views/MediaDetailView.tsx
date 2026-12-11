@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useAuth } from "@/components/AuthContext";
 import { Thumbnails } from "@/components/media/Thumbnails";
+import { TranscriptPanel } from "@/components/media/TranscriptPanel";
 import { Waveform } from "@/components/media/Waveform";
 import { ConfirmDialog, Notice, PageHeader, Progress, StatusBadge } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api/client";
@@ -48,10 +49,20 @@ function describeDerived(meta: Record<string, unknown>): string {
   return parts.join(" · ");
 }
 
-function Player({ media }: { media: MediaDetail }) {
+function Player({
+  media,
+  time,
+  onTime,
+  seekRef,
+}: {
+  media: MediaDetail;
+  time: number;
+  onTime: (seconds: number) => void;
+  seekRef: React.MutableRefObject<(seconds: number) => void>;
+}) {
   const el = useRef<HTMLVideoElement & HTMLAudioElement>(null);
   const [urls, setUrls] = useState<{ proxy: string | null; sprite: string | null; peaks: Peaks | null } | null>(null);
-  const [time, setTime] = useState(0);
+  const setTime = onTime;
   const sprite = media.derivatives.find((d) => d.kind === "sprite");
   const duration = media.duration_seconds ?? 0;
 
@@ -75,6 +86,12 @@ function Player({ media }: { media: MediaDetail }) {
     if (el.current) el.current.currentTime = seconds;
     setTime(seconds);
   }
+  useEffect(() => {
+    seekRef.current = (seconds: number) => {
+      if (el.current) el.current.currentTime = seconds;
+      onTime(seconds);
+    };
+  }, [seekRef, onTime]);
 
   if (!urls) return <p className="muted">Loading the player…</p>;
   if (!urls.proxy) return <Notice tone="error">The playback copy is missing. Reprocess this item.</Notice>;
@@ -125,6 +142,8 @@ export function MediaDetailView() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [time, setTime] = useState(0);
+  const seekRef = useRef<(seconds: number) => void>(() => undefined);
 
   async function rename(event: React.FormEvent) {
     event.preventDefault();
@@ -207,7 +226,10 @@ export function MediaDetailView() {
           <Progress value={job?.progress ?? 0} label="Processing" />
         </section>
       ) : null}
-      {m.status === "ready" ? <Player media={m} /> : null}
+      {m.status === "ready" ? <Player media={m} time={time} onTime={setTime} seekRef={seekRef} /> : null}
+      {m.status === "ready" ? (
+        <TranscriptPanel mediaId={m.id} time={time} canWrite={canWrite} onSeek={(s) => seekRef.current(s)} />
+      ) : null}
 
       <section className="card stack" aria-labelledby="facts-heading">
         <div className="card-header">

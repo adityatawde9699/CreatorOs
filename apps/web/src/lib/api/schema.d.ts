@@ -434,6 +434,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/media/{media_id}/transcript": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Transcript */
+        get: operations["get_transcript_media__media_id__transcript_get"];
+        put?: never;
+        /**
+         * Transcribe
+         * @description Transcribe the item's speech with the workspace's transcription provider (a job).
+         */
+        post: operations["transcribe_media__media_id__transcript_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/media/{media_id}/transcript/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Transcript */
+        get: operations["export_transcript_media__media_id__transcript_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/media/{media_id}/transcript/segments/{segment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit Segment
+         * @description Correct a segment's words or speaker; unchanged words keep their timing.
+         */
+        patch: operations["edit_segment_media__media_id__transcript_segments__segment_id__patch"];
+        trace?: never;
+    };
     "/projects": {
         parameters: {
             query?: never;
@@ -2252,7 +2310,7 @@ export interface components {
              * Capability
              * @enum {string}
              */
-            capability: "llm" | "embedding";
+            capability: "llm" | "embedding" | "transcription";
             /**
              * Is Default
              * @default true
@@ -2330,6 +2388,8 @@ export interface components {
             docs_url: string | null;
             /** Id */
             id: string;
+            /** Models */
+            models: string[];
             /** Name */
             name: string;
             /** Requires Api Key */
@@ -2450,6 +2510,40 @@ export interface components {
             parent_id: string | null;
             /** Start Char */
             start_char: number;
+        };
+        /** SegmentEdit */
+        SegmentEdit: {
+            /**
+             * Set Speaker
+             * @default false
+             */
+            set_speaker?: boolean;
+            /** Speaker */
+            speaker?: string | null;
+            /** Text */
+            text?: string | null;
+        };
+        /** SegmentOut */
+        SegmentOut: {
+            /** Edited */
+            edited: boolean;
+            /** End Seconds */
+            end_seconds: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Ordinal */
+            ordinal: number;
+            /** Speaker */
+            speaker: string | null;
+            /** Start Seconds */
+            start_seconds: number;
+            /** Text */
+            text: string;
+            /** Words */
+            words: components["schemas"]["WordOut"][];
         };
         /** SentenceOut */
         SentenceOut: {
@@ -2627,6 +2721,94 @@ export interface components {
              * Format: uuid
              */
             workspace_id: string;
+        };
+        /** TranscribeIn */
+        TranscribeIn: {
+            /** Language */
+            language?: string | null;
+            /**
+             * Replace Edits
+             * @default false
+             */
+            replace_edits?: boolean;
+        };
+        /** TranscriptOut */
+        TranscriptOut: {
+            /** Data Destination */
+            data_destination: string | null;
+            /** Diarized */
+            diarized: boolean;
+            /** Duration Seconds */
+            duration_seconds: number | null;
+            /** Edited At */
+            edited_at: string | null;
+            /** Error */
+            error: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Job Id */
+            job_id: string | null;
+            /** Language */
+            language: string | null;
+            /** Model */
+            model: string | null;
+            /** Provider */
+            provider: string | null;
+            /** Provider Name */
+            provider_name: string | null;
+            /** Requested Language */
+            requested_language: string | null;
+            /** Segment Count */
+            segment_count: number;
+            /** Status */
+            status: string;
+            /** Word Count */
+            word_count: number;
+        };
+        /** TranscriptPage */
+        TranscriptPage: {
+            /** Data Destination */
+            data_destination: string | null;
+            /** Diarized */
+            diarized: boolean;
+            /** Duration Seconds */
+            duration_seconds: number | null;
+            /** Edited At */
+            edited_at: string | null;
+            /** Error */
+            error: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Job Id */
+            job_id: string | null;
+            /** Language */
+            language: string | null;
+            /** Model */
+            model: string | null;
+            /** Provider */
+            provider: string | null;
+            /** Provider Name */
+            provider_name: string | null;
+            /** Requested Language */
+            requested_language: string | null;
+            /** Segment Count */
+            segment_count: number;
+            /** Segments */
+            segments: components["schemas"]["SegmentOut"][];
+            /** Status */
+            status: string;
+            /** Word Count */
+            word_count: number;
         };
         /** UploadCreate */
         UploadCreate: {
@@ -2843,6 +3025,22 @@ export interface components {
             text: string;
             /** Verdict */
             verdict: string;
+        };
+        /** WordOut */
+        WordOut: {
+            /** E */
+            e: number;
+            /** P */
+            p?: number | null;
+            /** S */
+            s: number;
+            /** W */
+            w: string;
+            /**
+             * X
+             * @default false
+             */
+            x?: boolean;
         };
         /** WorkspaceCreate */
         WorkspaceCreate: {
@@ -3720,6 +3918,144 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MediaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_transcript_media__media_id__transcript_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranscriptPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    transcribe_media__media_id__transcript_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranscribeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranscriptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_transcript_media__media_id__transcript_export_get: {
+        parameters: {
+            query?: {
+                format?: "srt" | "vtt" | "txt";
+            };
+            header?: never;
+            path: {
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_segment_media__media_id__transcript_segments__segment_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+                segment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SegmentEdit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SegmentOut"];
                 };
             };
             /** @description Validation Error */

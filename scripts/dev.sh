@@ -10,7 +10,7 @@ require_free_ports 8000 3000
 services_up
 
 cd "$ROOT/apps/api"
-uv sync --frozen --quiet
+uv sync --frozen --quiet --extra transcription
 uv run alembic upgrade head
 uv run python -m creatoros.cli ensure-bucket
 

@@ -1,9 +1,14 @@
+import contextlib
+import os
 import secrets
+import tempfile
 import uuid
+import wave
 from typing import Any
 
 from pydantic import BaseModel
 
+from creatoros import storage
 from creatoros.ai.gateway import AIGateway
 from creatoros.ai.types import ChatMessage
 from creatoros.jobs.context import JobContext
@@ -21,7 +26,8 @@ def _money(value: Any) -> str | None:
     return None if value is None else f"{value:.6f}"
 
 
-@job_handler("ai.provider_test", queue="ai", max_retries=2, soft_time_limit_seconds=300)
+# Long enough for a first local-model download; remote checks time out on their own.
+@job_handler("ai.provider_test", queue="ai", max_retries=2, soft_time_limit_seconds=3600)
 def provider_test(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
     """Make one small real call through a provider config: proves key, model and output
     parsing work end to end. Costs a few tokens, which are recorded like any other call."""
@@ -62,4 +68,39 @@ def provider_test(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
             "dimensions": len(vectors[0]),
             "cost_usd_estimate": _money(emb.cost_usd),
         }
+    if capability == "transcription":
+        return _transcription(ctx, gateway)
     raise JobError(f"Provider tests are not available for {capability!r} yet.")
+
+
+def _transcription(ctx: JobContext, gateway: AIGateway) -> dict[str, Any]:
+    """Transcribe one second of generated audio: proves the model loads and runs.
+
+    The first test of a local model also downloads it, which can take minutes.
+    """
+    fd, path = tempfile.mkstemp(suffix=".wav")
+    os.close(fd)
+    key = f"ws/{ctx.workspace_id}/scratch/provider-test-{ctx.job_id}.wav"
+    try:
+        with wave.open(path, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(16_000)
+            w.writeframes(b"\x00\x00" * 16_000)
+        storage.put_file(key, path, "audio/wav")
+        result = gateway.transcribe(
+            operation="provider_test",
+            audio_url=storage.presign_get(key, "test.wav"),
+            duration_seconds=1.0,
+        )
+    finally:
+        os.unlink(path)
+        with contextlib.suppress(Exception):
+            storage.delete(key)
+    return {
+        "capability": "transcription",
+        "model": result.result.model,
+        "words": len(result.result.words),
+        "note": "The test audio is one second of silence, so no words are expected.",
+        "cost_usd_estimate": _money(result.cost_usd),
+    }

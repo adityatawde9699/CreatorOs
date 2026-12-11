@@ -14,6 +14,14 @@ def build_llm(spec: ProviderSpec, api_key: str | None, base_url: str | None) -> 
     return _build(spec.id, api_key, base_url)
 
 
+def build_transcriber(spec: ProviderSpec) -> Any:
+    if spec.kind == "local_whisper":
+        from creatoros.ai.providers.local_whisper import LocalWhisper
+
+        return LocalWhisper()
+    raise ValueError(f"{spec.name} does not provide transcription")
+
+
 def build_embedder(
     spec: ProviderSpec, api_key: str | None, base_url: str | None, timeout: float | None = None
 ) -> Any:

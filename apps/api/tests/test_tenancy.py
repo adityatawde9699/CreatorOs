@@ -24,6 +24,8 @@ from creatoros.models import (
     ProviderConfig,
     SourceDocument,
     StoredFile,
+    Transcript,
+    TranscriptSegment,
     VerificationRun,
     VerifiedClaim,
 )
@@ -66,6 +68,10 @@ CROSS_TENANT_CASES: list[Case] = [
     Case("POST", "/media/{media}/reprocess"),
     Case("DELETE", "/media/{media}"),
     Case("GET", "/media/{media}/derivatives/{dkind}"),
+    Case("POST", "/media/{media}/transcript", {}),
+    Case("GET", "/media/{media}/transcript"),
+    Case("GET", "/media/{media}/transcript/export"),
+    Case("PATCH", "/media/{media}/transcript/segments/{segment}", {"text": "pwned"}),
     Case("GET", "/sources/{source}/chunks"),
     Case("POST", "/sources/{source}/reingest"),
     Case("POST", "/sources/{source}/embed"),
@@ -184,6 +190,21 @@ def victim(tenants: tuple[Account, Account]) -> Victim:
         )
         db.add(media)
         db.flush()
+        transcript = Transcript(
+            workspace_id=media.workspace_id, asset_id=media.id, status="ready", word_count=1
+        )
+        db.add(transcript)
+        db.flush()
+        segment = TranscriptSegment(
+            workspace_id=media.workspace_id,
+            transcript_id=transcript.id,
+            ordinal=0,
+            start_seconds=0.0,
+            end_seconds=1.0,
+            text="secret",
+            words=[{"w": "secret", "s": 0.0, "e": 1.0, "p": 0.9}],
+        )
+        db.add(segment)
         db.add(
             MediaDerivative(
                 workspace_id=media.workspace_id,
@@ -269,6 +290,7 @@ def victim(tenants: tuple[Account, Account]) -> Victim:
             "claim": str(claim.id),
             "media": str(media.id),
             "dkind": "poster",
+            "segment": str(segment.id),
         }
     user = alice.client.get("/me", headers=alice.headers).json()["user"]["id"]
     ids = {"workspace": alice.workspace_id, "file": file_id, "job": str(job.id), "user": user}
@@ -312,6 +334,8 @@ def _state(victim: Victim) -> tuple[object, ...]:
             media.title,
             media.status,
             media.updated_at,
+            db.scalar(select(TranscriptSegment.text)),
+            db.scalar(select(Transcript.updated_at)),
             jobs,
         )
 

@@ -10,7 +10,12 @@ import { formatInt, formatUsd } from "@/lib/format";
 import { TERMINAL, useJobStream } from "@/lib/jobs";
 import { must, useLoad } from "@/lib/useLoad";
 
-const CAPABILITY_LABEL: Record<string, string> = { llm: "Language model", embedding: "Embeddings" };
+const CAPABILITY_LABEL: Record<string, string> = {
+  llm: "Language model",
+  embedding: "Embeddings",
+  transcription: "Transcription",
+};
+const CAPABILITIES = ["llm", "embedding", "transcription"] as const;
 
 export function ProvidersView() {
   const { isOwner } = useAuth();
@@ -25,13 +30,9 @@ export function ProvidersView() {
         title="AI providers"
         description="Which AI services this workspace may use, with whose keys, and how much it may spend."
       />
-      {!isOwner ? (
-        <Notice tone="info">Only workspace owners can change these settings.</Notice>
-      ) : null}
+      {!isOwner ? <Notice tone="info">Only workspace owners can change these settings.</Notice> : null}
       {settings.error ? <Notice tone="error">{settings.error}</Notice> : null}
-      {settings.data ? (
-        <AISettingsCard settings={settings.data} canEdit={isOwner} onSaved={settings.reload} />
-      ) : null}
+      {settings.data ? <AISettingsCard settings={settings.data} canEdit={isOwner} onSaved={settings.reload} /> : null}
 
       <section className="card" aria-labelledby="configs-heading">
         <div className="card-header">
@@ -76,9 +77,7 @@ export function ProvidersView() {
         )}
       </section>
 
-      {isOwner && catalog.data ? (
-        <AddProviderForm catalog={catalog.data} onAdded={configs.reload} />
-      ) : null}
+      {isOwner && catalog.data ? <AddProviderForm catalog={catalog.data} onAdded={configs.reload} /> : null}
     </div>
   );
 }
@@ -115,14 +114,12 @@ function AISettingsCard({
     <section className="card" aria-labelledby="ai-heading">
       <div className="card-header">
         <h2 id="ai-heading">AI features</h2>
-        <span className={`badge ${settings.ai_enabled ? "badge-ok" : ""}`}>
-          {settings.ai_enabled ? "On" : "Off"}
-        </span>
+        <span className={`badge ${settings.ai_enabled ? "badge-ok" : ""}`}>{settings.ai_enabled ? "On" : "Off"}</span>
       </div>
       <div className="stack" style={{ gap: 16 }}>
         <p className="muted">
-          When on, features in this workspace can send your content to the providers configured below.
-          Those providers bill for each call. Nothing is sent while AI is off.
+          When on, features in this workspace can send your content to the providers configured below. Those providers
+          bill for each call. Nothing is sent while AI is off.
         </p>
         {canEdit ? (
           <div className="row">
@@ -167,7 +164,12 @@ function AISettingsCard({
                 Save limit
               </button>
               {settings.monthly_ai_budget_usd !== null ? (
-                <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => save({ clear_budget: true })}>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  disabled={busy}
+                  onClick={() => save({ clear_budget: true })}
+                >
                   Remove limit
                 </button>
               ) : null}
@@ -176,9 +178,9 @@ function AISettingsCard({
         </form>
         <p id="budget-hint" className="subtle">
           Estimated spend this month: <strong>{formatUsd(settings.month_to_date_cost_usd)}</strong>
-          {settings.monthly_ai_budget_usd !== null ? ` of ${formatUsd(settings.monthly_ai_budget_usd)}` : ""}.
-          Calls that could exceed the limit are refused before they are made. With a limit set, models
-          without a known price can’t be used.
+          {settings.monthly_ai_budget_usd !== null ? ` of ${formatUsd(settings.monthly_ai_budget_usd)}` : ""}. Calls
+          that could exceed the limit are refused before they are made. With a limit set, models without a known price
+          can’t be used.
         </p>
         {message ? <Notice tone={message.tone}>{message.text}</Notice> : null}
       </div>
@@ -193,9 +195,8 @@ function AISettingsCard({
         }}
         onClose={() => setConfirmEnable(false)}
       >
-        Content you use with AI features (documents, transcripts, drafts) will be sent to the
-        provider you configure, under that provider’s terms, and each call is billed to the key used.
-        You can turn this off at any time.
+        Content you use with AI features (documents, transcripts, drafts) will be sent to the provider you configure,
+        under that provider’s terms, and each call is billed to the key used. You can turn this off at any time.
       </ConfirmDialog>
     </section>
   );
@@ -274,11 +275,21 @@ function ConfigRow({
                 Check
               </button>
               {!config.is_default ? (
-                <button type="button" className="btn btn-sm btn-ghost" disabled={busy} onClick={() => patch({ is_default: true })}>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-ghost"
+                  disabled={busy}
+                  onClick={() => patch({ is_default: true })}
+                >
                   Make default
                 </button>
               ) : null}
-              <button type="button" className="btn btn-sm btn-ghost" disabled={busy} onClick={() => patch({ enabled: !config.enabled })}>
+              <button
+                type="button"
+                className="btn btn-sm btn-ghost"
+                disabled={busy}
+                onClick={() => patch({ enabled: !config.enabled })}
+              >
                 {config.enabled ? "Disable" : "Enable"}
               </button>
               <button type="button" className="btn btn-sm btn-ghost" onClick={() => setNewKey("")}>
@@ -379,7 +390,9 @@ function TestResult({ job, started }: { job: ReturnType<typeof useJobStream>; st
   const detail =
     out.capability === "embedding"
       ? `${String(out.dimensions)}-dimension vectors`
-      : `${formatInt(Number(out.input_tokens))} in / ${formatInt(Number(out.output_tokens))} out tokens`;
+      : out.capability === "transcription"
+        ? `${String(out.model)} loaded and ran`
+        : `${formatInt(Number(out.input_tokens))} in / ${formatInt(Number(out.output_tokens))} out tokens`;
   return (
     <span aria-live="polite" style={{ fontSize: "0.85rem" }}>
       <span className="badge badge-ok">Works</span>{" "}
@@ -391,7 +404,7 @@ function TestResult({ job, started }: { job: ReturnType<typeof useJobStream>; st
 }
 
 function AddProviderForm({ catalog, onAdded }: { catalog: ProviderOut[]; onAdded: () => Promise<void> }) {
-  const [capability, setCapability] = useState<"llm" | "embedding">("llm");
+  const [capability, setCapability] = useState<(typeof CAPABILITIES)[number]>("llm");
   const options = catalog.filter((p) => p.capabilities.includes(capability));
   const [providerId, setProviderId] = useState(options[0]?.id ?? "");
   const spec = options.find((p) => p.id === providerId) ?? options[0];
@@ -440,7 +453,7 @@ function AddProviderForm({ catalog, onAdded }: { catalog: ProviderOut[]; onAdded
           <legend className="label" style={{ marginBottom: 6 }}>
             Capability
           </legend>
-          {(["llm", "embedding"] as const).map((c) => (
+          {CAPABILITIES.map((c) => (
             <label key={c} className="check">
               <input
                 type="radio"
@@ -469,20 +482,40 @@ function AddProviderForm({ catalog, onAdded }: { catalog: ProviderOut[]; onAdded
           </div>
           <div className="field">
             <label htmlFor="model">Model ID</label>
-            <input id="model" name="model" type="text" required maxLength={128} aria-describedby="model-hint" />
+            {spec && spec.models.length > 0 ? (
+              <select
+                id="model"
+                name="model"
+                key={spec.id}
+                defaultValue={spec.models.includes("small") ? "small" : spec.models[0]}
+                aria-describedby="model-hint"
+              >
+                {spec.models.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input id="model" name="model" type="text" required maxLength={128} aria-describedby="model-hint" />
+            )}
             <span id="model-hint" className="hint">
-              Exactly as the provider names it.
+              {spec?.id === "faster_whisper"
+                ? "Larger is more accurate and slower. Downloaded once, the first time it’s used (small ≈ 0.5 GB, large-v3 ≈ 3 GB). Runs on the GPU if the worker has one."
+                : "Exactly as the provider names it."}
             </span>
           </div>
-          <div className="field">
-            <label htmlFor="api_key">API key</label>
-            <input id="api_key" name="api_key" type="password" autoComplete="off" aria-describedby="key-hint" />
-            <span id="key-hint" className="hint">
-              {spec && !spec.requires_api_key
-                ? "Usually not needed for this provider."
-                : "Stored encrypted and never shown again. Leave empty to use the platform’s key, if the operator set one."}
-            </span>
-          </div>
+          {spec && (spec.requires_api_key || spec.base_url_configurable) ? (
+            <div className="field">
+              <label htmlFor="api_key">API key</label>
+              <input id="api_key" name="api_key" type="password" autoComplete="off" aria-describedby="key-hint" />
+              <span id="key-hint" className="hint">
+                {spec && !spec.requires_api_key
+                  ? "Usually not needed for this provider."
+                  : "Stored encrypted and never shown again. Leave empty to use the platform’s key, if the operator set one."}
+              </span>
+            </div>
+          ) : null}
           {spec?.base_url_configurable ? (
             <div className="field">
               <label htmlFor="base_url">Base URL</label>
@@ -496,7 +529,9 @@ function AddProviderForm({ catalog, onAdded }: { catalog: ProviderOut[]; onAdded
               />
               <span id="url-hint" className="hint">
                 {spec.default_base_url ? `Leave empty for ${spec.default_base_url}.` : "Required."}
-                {spec.default_base_url && !spec.base_url_verified ? " This preset hasn’t been verified by CreatorOS yet." : ""}
+                {spec.default_base_url && !spec.base_url_verified
+                  ? " This preset hasn’t been verified by CreatorOS yet."
+                  : ""}
               </span>
             </div>
           ) : null}

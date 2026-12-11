@@ -63,5 +63,6 @@ def load_handlers() -> None:
         media,
         provider_test,
         sources,
+        transcription,
         verification,
     )

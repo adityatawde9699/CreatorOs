@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from typing import Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict
@@ -101,12 +102,19 @@ class TranscriptionResult(_Frozen):
     duration_seconds: float
     words: list[TranscribedWord]
     model: str
+    diarized: bool = False  # True only when `speaker` labels come from the provider
 
 
 class TranscriptionProvider(Protocol):
     provider_id: str
 
-    def transcribe(self, request: TranscriptionRequest) -> TranscriptionResult: ...
+    def transcribe(
+        self,
+        request: TranscriptionRequest,
+        on_progress: Callable[[float], None] | None = None,
+    ) -> TranscriptionResult:
+        """`on_progress(0..1)` may raise (e.g. on cancellation) to stop the work."""
+        ...
 
 
 class ImageRequest(_Frozen):

@@ -28,7 +28,7 @@ export CREATOROS_S3_BUCKET="creatoros-e2e"
 export CREATOROS_WEB_ORIGIN="http://localhost:$WEB_PORT"
 
 cd "$ROOT/apps/api"
-uv sync --frozen --quiet
+uv sync --frozen --quiet --inexact
 uv run alembic upgrade head
 uv run python -m creatoros.cli ensure-bucket
 uv run python -c "import redis, os; redis.Redis.from_url(os.environ['CREATOROS_REDIS_URL']).flushdb()"

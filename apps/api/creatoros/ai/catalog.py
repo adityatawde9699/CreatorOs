@@ -9,7 +9,7 @@ not been exercised by a live smoke test in this project yet.
 from dataclasses import dataclass
 from typing import Literal
 
-Kind = Literal["anthropic", "openai", "gemini", "openai_compatible"]
+Kind = Literal["anthropic", "openai", "gemini", "openai_compatible", "local_whisper"]
 StructuredMode = Literal["native", "json_schema", "json_object"]
 
 
@@ -27,10 +27,16 @@ class ProviderSpec:
     max_tokens_field: str = "max_tokens"
     base_url_verified: bool = False
     docs_url: str | None = None
+    models: tuple[str, ...] = ()  # when set, the only model IDs accepted
 
 
 LLM = frozenset({"llm"})
 LLM_EMBED = frozenset({"llm", "embedding"})
+TRANSCRIBE = frozenset({"transcription"})
+# Whisper sizes the local provider can load (see providers/local_whisper.py for their repos).
+WHISPER_MODELS = (
+    "tiny", "base", "small", "medium", "large-v3", "large-v3-turbo", "distil-large-v3",
+)  # fmt: skip
 
 _SPECS = [
     ProviderSpec(
@@ -159,6 +165,17 @@ _SPECS = [
         default_base_url="http://localhost:1234/v1",
         local=True,
         requires_api_key=False,
+    ),
+    ProviderSpec(
+        "faster_whisper",
+        "Whisper on this server (faster-whisper)",
+        "local_whisper",
+        TRANSCRIBE,
+        "This server: audio never leaves it",
+        local=True,
+        requires_api_key=False,
+        docs_url="https://github.com/SYSTRAN/faster-whisper",
+        models=WHISPER_MODELS,
     ),
     ProviderSpec(
         "custom",

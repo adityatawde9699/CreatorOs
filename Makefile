@@ -10,7 +10,7 @@ help:  ## Show this help
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  make %-10s %s\n", $$1, $$2}'
 
 setup:  ## Install API and web dependencies and the Playwright browser
-	$(API) uv sync --frozen
+	$(API) uv sync --frozen --extra transcription
 	$(WEB) npm ci --no-audit --no-fund
 	$(WEB) npx playwright install --only-shell chromium
 

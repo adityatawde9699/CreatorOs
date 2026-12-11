@@ -15,6 +15,7 @@ from creatoros.api import (
     media,
     providers,
     sources,
+    transcripts,
     usage,
     verification,
     workspaces,
@@ -48,6 +49,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
+    expose_headers=["Content-Disposition"],  # so downloads keep their file names
     max_age=600,
 )
 app.include_router(health.router)
@@ -63,3 +65,4 @@ app.include_router(claims.router)
 app.include_router(content.router)
 app.include_router(verification.router)
 app.include_router(media.router)
+app.include_router(transcripts.router)

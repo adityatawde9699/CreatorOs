@@ -59,6 +59,9 @@ In the Verification card, **In the draft** marks each sentence by its worst verd
 ### Media
 Upload video (MP4, MOV, MKV, WebM) or audio (MP3, WAV, M4A), up to 4 hours. ffprobe reads it and rejects files that aren't really media; the original is never changed. A `media.ingest` job makes a 720p H.264/AAC playback copy (AAC for audio), a 16 kHz mono WAV for speech, waveform peaks and a thumbnail grid and poster, checks each with ffprobe and stores it next to the original. Derived files count toward the workspace storage limit. The media page plays the copy with a seekable waveform and thumbnails. Processing uses the system FFmpeg; Ubuntu's build includes GPL components such as libx264, which matters if you redistribute it.
 
+### Transcripts
+A media item's speech is transcribed by the workspace's transcription provider (Settings → AI providers). Today that is Whisper running on your own server through [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (MIT): audio never leaves the machine, the GPU is used when available, and the model is downloaded once on first use. Install it with `uv sync --extra transcription` (`make setup` does this). Transcripts keep word timings; words are grouped into segments in code, click any word to jump there, and corrections keep the timing of the words you didn't change. Export SRT, WebVTT or text. Speaker labels aren't detected yet; you can add them by editing.
+
 ### Workspace members
 Owners add people who already have an account, by email, as editor or viewer (Settings → Workspace). Nothing is sent to them; removal takes effect on their next request, and a workspace always keeps an owner.
 

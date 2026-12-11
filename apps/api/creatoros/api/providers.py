@@ -21,7 +21,7 @@ from creatoros.models import ProviderConfig, Role, Workspace
 
 router = APIRouter(prefix="/providers", tags=["providers"])
 Owner = Annotated[Principal, Depends(require_role(Role.OWNER))]
-Capability = Literal["llm", "embedding"]
+Capability = Literal["llm", "embedding", "transcription"]
 
 
 class ProviderOut(BaseModel):
@@ -36,6 +36,7 @@ class ProviderOut(BaseModel):
     base_url_verified: bool
     structured_output: str
     docs_url: str | None
+    models: list[str]  # empty: any model ID the provider accepts
 
 
 class ProviderConfigOut(BaseModel):
@@ -102,7 +103,15 @@ def _provider_out(spec: ProviderSpec) -> ProviderOut:
         base_url_verified=spec.base_url_verified,
         structured_output=spec.structured_mode,
         docs_url=spec.docs_url,
+        models=list(spec.models),
     )
+
+
+def _check_model(spec: ProviderSpec, model: str) -> str:
+    model = model.strip()
+    if spec.models and model not in spec.models:
+        raise _bad(f"{spec.name} accepts these models: {', '.join(spec.models)}")
+    return model
 
 
 def _config_out(cfg: ProviderConfig) -> ProviderConfigOut:
@@ -179,7 +188,7 @@ def create_config(body: ProviderConfigCreate, principal: Owner, db: TenantDb) ->
         workspace_id=principal.workspace_id,
         capability=body.capability,
         provider=spec.id,
-        model=body.model.strip(),
+        model=_check_model(spec, body.model),
         label=body.label,
         base_url=_check_base_url(spec, body.base_url),
         encrypted_api_key=encrypt_secret(body.api_key.get_secret_value()) if body.api_key else None,
@@ -216,7 +225,7 @@ def update_config(
     spec = get_spec(cfg.provider)
     changed = body.model_dump(exclude_unset=True, exclude={"api_key"})
     if body.model is not None:
-        cfg.model = body.model.strip()
+        cfg.model = _check_model(get_spec(cfg.provider), body.model)
     if "label" in body.model_fields_set:
         cfg.label = body.label
     if "base_url" in body.model_fields_set:

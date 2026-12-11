@@ -24,3 +24,6 @@ export type ClaimOut = Schemas["ClaimOut"];
 export type ExtractionOut = Schemas["ExtractionOut"];
 export type MediaOut = Schemas["MediaOut"];
 export type MediaDetail = Schemas["MediaDetail"];
+export type TranscriptPage = Schemas["TranscriptPage"];
+export type TranscriptOut = Schemas["TranscriptOut"];
+export type SegmentOut = Schemas["SegmentOut"];

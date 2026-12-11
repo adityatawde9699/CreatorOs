@@ -946,3 +946,68 @@ mark {
 .facts dd {
   margin: 2px 0 0;
 }
+
+/* Transcript */
+.segments {
+  max-height: 420px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  position: relative;
+}
+.segment {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 8px;
+  align-items: start;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.segment:last-child {
+  border-bottom: 0;
+}
+.segment-active {
+  background: var(--accent-soft);
+}
+.segment-time {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  cursor: pointer;
+  text-align: left;
+}
+.segment-text {
+  margin: 0;
+  line-height: 1.55;
+}
+.segment-speaker {
+  font-weight: 600;
+}
+.word {
+  cursor: pointer;
+  border-radius: 3px;
+}
+.word:hover {
+  background: var(--surface-2);
+}
+.word-now {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.word-unsure {
+  text-decoration: underline dotted var(--warn);
+  text-underline-offset: 3px;
+}
+.word-edited {
+  text-decoration: underline solid var(--border-strong);
+  text-underline-offset: 3px;
+}
+.segment textarea {
+  width: 100%;
+}

@@ -25,6 +25,11 @@ dependencies = [
     "uvicorn[standard]>=0.55.0",
 ]
 
+[project.optional-dependencies]
+transcription = [
+    "faster-whisper>=1.2.1",
+]
+
 [dependency-groups]
 dev = [
     "httpx>=0.29.0",

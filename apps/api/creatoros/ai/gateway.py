@@ -7,6 +7,7 @@ import logging
 import os
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -34,6 +35,8 @@ from creatoros.ai.types import (
     LLMRequest,
     LLMResult,
     TokenUsage,
+    TranscriptionRequest,
+    TranscriptionResult,
 )
 from creatoros.config import get_settings
 from creatoros.db.session import get_sessionmaker, set_tenant
@@ -42,7 +45,7 @@ from creatoros.models import AIResponseCache, ProviderConfig, UsageRecord, Works
 from creatoros.prompts import Prompt
 
 log = logging.getLogger(__name__)
-Capability = Literal["llm", "embedding"]
+Capability = Literal["llm", "embedding", "transcription"]
 AI_CAPABILITIES = ("llm", "embedding", "transcription", "image")
 
 
@@ -66,6 +69,13 @@ class Generation[T: BaseModel]:
 @dataclass(frozen=True)
 class Embedding:
     result: EmbeddingResult
+    cost_usd: Decimal | None
+
+
+@dataclass(frozen=True)
+class Transcription:
+    result: TranscriptionResult
+    provider: ResolvedProvider
     cost_usd: Decimal | None
 
 
@@ -182,6 +192,49 @@ class AIGateway:
         )
         return Embedding(result, cost)
 
+    def transcribe(
+        self,
+        *,
+        operation: str,
+        audio_url: str,
+        duration_seconds: float,
+        language: str | None = None,
+        on_progress: Callable[[float], None] | None = None,
+    ) -> Transcription:
+        """Transcribe audio the provider fetches from `audio_url` (a short-lived signed URL)."""
+        self._require_enabled()
+        provider = self.resolve("transcription")
+        price = self._check_budget(provider, 0, 0)
+        if price is None or not provider.spec.local:
+            # Only local transcription exists so far; a cloud adapter must add per-minute pricing.
+            raise ProviderNotConfiguredError(f"{provider.spec.name} can't be priced for audio.")
+        client = factory.build_transcriber(provider.spec)
+        request = TranscriptionRequest(
+            audio_url=audio_url, model=provider.model, language=language, diarize=True
+        )
+        started = time.monotonic()
+        try:
+            result: TranscriptionResult = client.transcribe(request, on_progress)
+        except (JobError, RetryableJobError) as exc:
+            self._record_failure(provider, "transcription", operation, exc, started)
+            raise
+        cost = Decimal(0)
+        self._write_usage(
+            UsageRecord(
+                workspace_id=self.workspace_id,
+                job_id=self.job_id,
+                capability="transcription",
+                provider=provider.spec.id,
+                model=result.model[:128],
+                operation=operation,
+                units=Decimal(str(round(duration_seconds, 3))),
+                unit_type="audio_seconds",
+                cost_usd_estimate=cost,
+                latency_ms=int((time.monotonic() - started) * 1000),
+            )
+        )
+        return Transcription(result, provider, cost)
+
     def resolve(self, capability: Capability) -> ResolvedProvider:
         query = select(ProviderConfig).where(
             ProviderConfig.workspace_id == self.workspace_id,
@@ -204,10 +257,10 @@ class AIGateway:
             provider_id, model, config_id = cfg.provider, cfg.model, cfg.id
             base_url, encrypted = cfg.base_url, cfg.encrypted_api_key
         else:
-            provider_id = (
-                s.default_llm_provider if capability == "llm" else s.default_embedding_provider
-            )
-            model = s.default_llm_model if capability == "llm" else s.default_embedding_model
+            provider_id, model = {
+                "llm": (s.default_llm_provider, s.default_llm_model),
+                "embedding": (s.default_embedding_provider, s.default_embedding_model),
+            }.get(capability, (None, None))
             config_id, base_url, encrypted = None, None, None
         if not provider_id or not model:
             raise ProviderNotConfiguredError(

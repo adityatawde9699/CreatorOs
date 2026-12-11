@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     max_image_bytes: int = 25 * 1024 * 1024
     max_media_bytes: int = 20 * 1024 * 1024 * 1024
     max_media_duration_seconds: int = 4 * 3600
+    whisper_device: str = "auto"  # auto | cuda | cpu, for the local faster-whisper provider
     max_workspace_storage_bytes: int = 100 * 1024 * 1024 * 1024
 
     # Jobs
