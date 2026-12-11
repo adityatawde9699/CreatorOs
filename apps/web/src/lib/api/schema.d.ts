@@ -4521,7 +4521,7 @@ export interface operations {
                 metric: string;
                 period_start?: string | null;
                 period_end?: string | null;
-                age_days?: (7 | 28) | null;
+                age_days?: number | null;
             };
             header?: never;
             path?: never;

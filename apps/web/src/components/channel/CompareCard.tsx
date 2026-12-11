@@ -32,7 +32,7 @@ export function CompareCard({ data, version }: { data: ChannelOverview; version:
       const [a, b] = basis.split("|");
       const query =
         a === "age"
-          ? { by, metric: chosen.key, age_days: Number(b) as 7 | 28 }
+          ? { by, metric: chosen.key, age_days: Number(b) }
           : { by, metric: chosen.key, period_start: a, period_end: b };
       const { data: out, error } = await api.GET("/channel/compare", { params: { query } });
       if (!out) throw new Error(errorMessage(error, "Could not compare."));

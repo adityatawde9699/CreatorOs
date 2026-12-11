@@ -373,12 +373,17 @@ def compare(
     metric: str,
     period_start: date | None = None,
     period_end: date | None = None,
-    age_days: Literal[7, 28] | None = None,
+    age_days: int | None = None,
 ) -> CompareOut:
     """Median and middle half of one metric per topic, format or length, with n per group.
     Compare either one period's totals or the same age after publishing."""
     if metric not in M.BY_KEY:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown metric.")
+    if age_days is not None and age_days not in stats.AGES:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            f"age_days must be one of {', '.join(map(str, stats.AGES))}.",
+        )
     if (age_days is None) == (period_start is None or period_end is None):
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,

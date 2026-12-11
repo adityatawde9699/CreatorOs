@@ -236,6 +236,14 @@ def test_daily_file_compares_videos_at_the_same_age(client: TestClient) -> None:
     assert ages[7]["spread"] == {"n": 5, "median": 210, "p25": 140, "p75": 280, "enough": True}
     assert ages[7]["videos_with_daily"] == 6
     assert ages[28]["spread"]["n"] == 0  # only 10 days of data
+    # The same basis drives category comparisons; v6 (a missing day) is left out.
+    c = client.get(
+        "/channel/compare",
+        headers=a.headers,
+        params={"by": "length", "metric": "views", "age_days": 7},
+    ).json()
+    assert c["basis"] == "first 7 days after publishing" and c["videos"] == 5
+    assert c["unlabelled"] == 5 and c["groups"] == []  # no durations in these files
 
 
 def test_files_over_the_size_limit_are_refused(client: TestClient) -> None:

@@ -8688,10 +8688,6 @@
             "schema": {
               "anyOf": [
                 {
-                  "enum": [
-                    7,
-                    28
-                  ],
                   "type": "integer"
                 },
                 {
