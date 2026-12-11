@@ -4902,6 +4902,7 @@
           "template": {
             "default": "center",
             "enum": [
+              "face",
               "center",
               "blur",
               "split",

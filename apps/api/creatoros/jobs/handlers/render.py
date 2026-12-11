@@ -18,7 +18,7 @@ from creatoros.media import runner, transcripts
 from creatoros.media.probe import ProbeError, run_ffprobe
 from creatoros.media.runner import FFmpegError
 from creatoros.models import ClipRender, MediaAsset, RenderStatus, StoredFile, TranscriptStatus
-from creatoros.render import captions, graph, verify
+from creatoros.render import captions, faces, graph, verify
 from creatoros.render.settings import RenderSettings
 
 log = logging.getLogger(__name__)
@@ -65,6 +65,41 @@ def _gain(ctx: JobContext, src: str, start: float, length: float) -> float:
     return gain  # still off: the output check below reports how far
 
 
+def _face_path(
+    src: str, start: float, length: float, size: tuple[int, int], tmp: str
+) -> tuple[graph.FaceCrop, dict[str, Any]]:
+    """Sample frames, follow one face, and write the crop's camera path as a sendcmd script."""
+    if not all(size):
+        raise JobError("The video's size is unknown, so the face can't be followed.")
+    sample = faces.sample_size(*size)
+    detect = faces.Detector(sample)
+    try:
+        found = [detect.sample(f) for f in faces.frames(
+            faces.sample_command(src, start, length, sample), sample, timeout=30
+        )]  # fmt: skip
+    except OSError as exc:
+        raise JobError(f"Frames couldn't be read for face tracking: {exc}.") from None
+    path = faces.camera_path(
+        faces.track(found),
+        [x.cut for x in found],
+        source=size,
+        duration=length,
+        out_fps=graph.FPS,
+    )
+    commands = os.path.join(tmp, "camera.cmd")
+    with open(commands, "w", encoding="utf-8") as f:
+        f.write(faces.sendcmd(path, graph.FPS))
+    tracking = {
+        "samples": path.samples,
+        "samples_with_face": path.with_face,
+        "fallback_to_centre": path.fallback,
+        "cuts": path.cuts,
+        "pan_range_px": max(path.xs) - min(path.xs),
+    }
+    crop = graph.FaceCrop(commands, path.crop_width, path.crop_height, path.xs[0])
+    return crop, tracking
+
+
 @job_handler("clip.render", queue="media", max_retries=2, soft_time_limit_seconds=3600)
 def render_clip(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
     r = ctx.db.get(ClipRender, uuid.UUID(params["render_id"]))
@@ -73,6 +108,7 @@ def render_clip(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
     if r.status == RenderStatus.READY:
         return {"status": r.status}
     asset = ctx.db.get_one(MediaAsset, r.asset_id)
+    source_size = (asset.width or 0, asset.height or 0)
     original = ctx.db.get_one(StoredFile, asset.file_id)
     settings = RenderSettings.model_validate(r.settings)
     start, end = r.start_seconds, r.end_seconds
@@ -96,6 +132,10 @@ def render_clip(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
             with open(ass, "w", encoding="utf-8") as f:
                 f.write(captions.document(words, position=settings.caption_position))
 
+        face, tracking = None, None
+        if settings.template == "face":
+            ctx.progress(0.05, step="finding the speaker's face")
+            face, tracking = _face_path(src, start, length, source_size, tmp)
         ctx.progress(0.1, step="rendering")
         out = os.path.join(tmp, "render.mp4")
         last = [time.monotonic()]
@@ -107,7 +147,9 @@ def render_clip(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
             else:
                 ctx.check_cancelled()
 
-        cmd = graph.render_command(src, out, settings, start, length, ass_path=ass, gain_db=gain)
+        cmd = graph.render_command(
+            src, out, settings, start, length, ass_path=ass, gain_db=gain, face=face
+        )
         try:
             runner.run(cmd, duration=length, on_progress=report, timeout_seconds=600 + length * 20)
         except FFmpegError as exc:
@@ -127,6 +169,8 @@ def render_clip(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
         if not meta["faststart"]:
             raise JobError("The render isn't set up to start playing before it fully loads.")
         meta["caption_words"] = len(words)
+        if tracking is not None:
+            meta["face_tracking"] = tracking
         size = os.path.getsize(out)
 
         ctx.progress(0.96, step="storing")

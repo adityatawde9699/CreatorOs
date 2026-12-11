@@ -4,9 +4,10 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
 
-Template = Literal["center", "blur", "split", "audio"]
-VIDEO_TEMPLATES = ("center", "blur", "split")
+Template = Literal["face", "center", "blur", "split", "audio"]
+VIDEO_TEMPLATES = ("face", "center", "blur", "split")
 TEMPLATE_NAMES = {
+    "face": "Follow the speaker's face (talking head)",
     "center": "Centre crop",
     "blur": "Whole frame on a blurred fill",
     "split": "Two areas stacked (gameplay + facecam, screen + face)",

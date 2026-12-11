@@ -2,6 +2,7 @@
 as strings: no I/O here."""
 
 import re
+from dataclasses import dataclass
 
 from creatoros.render.captions import HEIGHT, WIDTH
 from creatoros.render.settings import RenderSettings
@@ -15,6 +16,14 @@ AUDIO_RATE = 48_000
 _BASE = ["ffmpeg", "-hide_banner", "-nostdin", "-y", "-loglevel", "error"]
 
 
+@dataclass(frozen=True)
+class FaceCrop:
+    commands: str  # path of the sendcmd script
+    width: int  # crop size in source pixels
+    height: int
+    first_x: int
+
+
 def _num(x: float) -> str:
     return f"{x:.4f}".rstrip("0").rstrip(".")
 
@@ -24,9 +33,17 @@ def escape_path(path: str) -> str:
     return path.replace("\\", "\\\\").replace("'", r"'\''").replace(":", r"\:")
 
 
-def video_chain(s: RenderSettings) -> str:
+def video_chain(s: RenderSettings, face: FaceCrop | None = None) -> str:
     """Filters from the source video [0:v] to an unlabelled 1080x1920 frame stream [base]."""
     size = f"{WIDTH}:{HEIGHT}"
+    if s.template == "face":
+        # The crop's left edge is moved frame by frame by a sendcmd script (render/faces.py).
+        assert face is not None, "the face layout needs its camera path"
+        return (
+            f"[0:v]sendcmd=f='{escape_path(face.commands)}',"
+            f"crop=w={face.width}:h={face.height}:x={face.first_x}:y=(ih-{face.height})/2,"
+            f"scale={size}:flags=lanczos,setsar=1,fps={FPS}[base]"
+        )
     if s.template == "center":
         cw, ch = "min(iw\\,ih*9/16)", "min(ih\\,iw*16/9)"
         return (
@@ -83,8 +100,10 @@ def audio_chain(gain_db: float, source: str = "0:a") -> str:
     return f"[{source}]{level_chain(gain_db)}[aout]"
 
 
-def filter_graph(s: RenderSettings, ass_path: str | None, gain_db: float) -> str:
-    video = video_chain(s)
+def filter_graph(
+    s: RenderSettings, ass_path: str | None, gain_db: float, face: FaceCrop | None = None
+) -> str:
+    video = video_chain(s, face)
     if ass_path:
         video += f";[base]ass=filename='{escape_path(ass_path)}',format=yuv420p[vout]"
     else:
@@ -128,12 +147,13 @@ def render_command(
     *,
     ass_path: str | None,
     gain_db: float,
+    face: FaceCrop | None = None,
 ) -> list[str]:
     """The render: 1080x1920 H.264 High + AAC 48 kHz stereo, +faststart, progress on stdout."""
     return [
         *_BASE, "-progress", "pipe:1", "-nostats",
         *_seek(src, start, duration),
-        "-filter_complex", filter_graph(s, ass_path, gain_db),
+        "-filter_complex", filter_graph(s, ass_path, gain_db, face),
         "-map", "[vout]", "-map", "[aout]",
         "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-profile:v", "high",
         "-pix_fmt", "yuv420p", "-r", str(FPS), "-g", str(FPS * 2),

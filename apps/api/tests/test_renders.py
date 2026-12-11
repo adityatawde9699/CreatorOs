@@ -156,7 +156,7 @@ def test_render_an_audio_clip_with_waveform_and_captions(model: Model, tmp_path:
     r = acct.client.post(f"/clips/{clip['id']}/renders", json={"template": "audio"}, headers=h)
     assert r.status_code == 202, r.text
     listing = acct.client.get(f"/clips/{clip['id']}/renders", headers=h).json()
-    assert {t["id"] for t in listing["templates"]} == {"center", "blur", "split", "audio"}
+    assert {t["id"] for t in listing["templates"]} == {"face", "center", "blur", "split", "audio"}
     done = listing["renders"][0]
     assert done["status"] == "ready", done
     meta = done["meta"]
@@ -207,12 +207,16 @@ def test_render_a_video_clip_centre_cropped_with_captions(model: Model, tmp_path
         db.commit()
         clip_id = str(clip.id)
 
-    for body in ({"focus_x": 0.2}, {"template": "split", "captions": False}):
+    for body in ({"focus_x": 0.2}, {"template": "split", "captions": False}, {"template": "face"}):
         r = acct.client.post(f"/clips/{clip_id}/renders", json=body, headers=h)
         assert r.status_code == 202, r.text
     renders = acct.client.get(f"/clips/{clip_id}/renders", headers=h).json()["renders"]
-    assert [x["status"] for x in renders] == ["ready", "ready"], renders
-    split, centre = renders
+    assert [x["status"] for x in renders] == ["ready", "ready", "ready"], renders
+    face, split, centre = renders
+    # The test pattern has no faces: the face layout falls back to a centre crop and says so.
+    tracking = face["meta"]["face_tracking"]
+    assert tracking["fallback_to_centre"] is True and tracking["samples_with_face"] == 0
+    assert tracking["samples"] == 53  # 8.75 s at 6 per second
     assert centre["meta"]["caption_words"] == 20  # "Why are cities ... back slowly." (6 + 14)
     assert split["meta"]["caption_words"] == 0
     for done in renders:

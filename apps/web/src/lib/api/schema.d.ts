@@ -2964,7 +2964,7 @@ export interface components {
              * @default center
              * @enum {string}
              */
-            template?: "center" | "blur" | "split" | "audio";
+            template?: "face" | "center" | "blur" | "split" | "audio";
             top?: components["schemas"]["Rect"];
             /**
              * Top Share

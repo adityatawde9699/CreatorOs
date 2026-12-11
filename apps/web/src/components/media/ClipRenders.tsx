@@ -198,7 +198,16 @@ function RenderItem({
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const meta = r.meta as Record<string, number | string | boolean | null>;
-  const name = { center: "Centre crop", blur: "Blurred fill", split: "Split", audio: "Waveform" }[r.settings.template ?? "center"];
+  const tracking = r.meta.face_tracking as
+    | { samples: number; samples_with_face: number; fallback_to_centre: boolean; cuts: number }
+    | undefined;
+  const name = {
+    face: "Face-tracked",
+    center: "Centre crop",
+    blur: "Blurred fill",
+    split: "Split",
+    audio: "Waveform",
+  }[r.settings.template ?? "center"];
 
   async function open() {
     setError(null);
@@ -238,7 +247,13 @@ function RenderItem({
           Checked: {String(meta.width)}×{String(meta.height)} H.264, {String(meta.sample_rate)} Hz stereo AAC,{" "}
           {Number(meta.duration_seconds).toFixed(1)} s, {Number(meta.loudness_lufs).toFixed(1)} LUFS, peak{" "}
           {Number(meta.true_peak_dbtp).toFixed(1)} dBTP, {formatBytes(r.size_bytes ?? 0)}
-          {meta.caption_words ? `, ${String(meta.caption_words)} captioned words` : ""}.
+          {meta.caption_words ? `, ${String(meta.caption_words)} captioned words` : ""}
+          {tracking
+            ? tracking.fallback_to_centre
+              ? `. No face found in enough frames (${tracking.samples_with_face} of ${tracking.samples}), so it was centre-cropped`
+              : `. Face found in ${tracking.samples_with_face} of ${tracking.samples} sampled frames, ${tracking.cuts} cuts`
+            : ""}
+          .
         </p>
       ) : null}
       {error ? <Notice tone="error">{error}</Notice> : null}
