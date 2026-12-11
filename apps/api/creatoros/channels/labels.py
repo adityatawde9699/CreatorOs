@@ -27,7 +27,7 @@ FORMATS = (
 TOPIC_CHARS = 60
 BATCH = 25  # titles per model call
 MAX_OUTPUT_TOKENS = 2000
-PROMPT_NAME, PROMPT_VERSION = "video_labels", "v1"
+PROMPT_NAME, PROMPT_VERSION = "video_labels", "v2"
 
 # Upper bounds in seconds, in order; a video's bucket is the first it fits under.
 LENGTHS: tuple[tuple[float, str], ...] = (
