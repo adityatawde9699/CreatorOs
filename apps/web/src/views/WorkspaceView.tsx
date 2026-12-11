@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { useAuth } from "@/components/AuthContext";
+import { MembersCard } from "@/components/MembersCard";
 import { Notice, PageHeader } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api/client";
 
@@ -57,7 +58,7 @@ export function WorkspaceView() {
         <div className="card-header">
           <h2 id="name-heading">Name</h2>
         </div>
-        <form className="row" style={{ alignItems: "flex-end" }} onSubmit={rename}>
+        <form className="row" method="post" style={{ alignItems: "flex-end" }} onSubmit={rename}>
           <div className="field" style={{ flex: 1, maxWidth: 360 }}>
             <label htmlFor="ws-name">Workspace name</label>
             <input
@@ -82,6 +83,7 @@ export function WorkspaceView() {
           </div>
         ) : null}
       </section>
+      <MembersCard />
       <section className="card" aria-labelledby="new-heading">
         <div className="card-header">
           <h2 id="new-heading">New workspace</h2>
@@ -90,7 +92,7 @@ export function WorkspaceView() {
           Workspaces keep files, providers, budgets and usage completely separate, for example one per
           channel or client.
         </p>
-        <form className="row" style={{ alignItems: "flex-end" }} onSubmit={create}>
+        <form className="row" method="post" style={{ alignItems: "flex-end" }} onSubmit={create}>
           <div className="field" style={{ flex: 1, maxWidth: 360 }}>
             <label htmlFor="new_name">Name</label>
             <input id="new_name" name="new_name" type="text" required maxLength={120} />

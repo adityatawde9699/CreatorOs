@@ -44,7 +44,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   return (
     <>
       <div className="card">
-        <form className="form" onSubmit={onSubmit} noValidate={false}>
+        <form className="form" method="post" onSubmit={onSubmit} noValidate={false}>
           <h1 style={{ fontSize: "1.2rem" }}>{signup ? "Create your account" : "Sign in"}</h1>
           {error ? <Notice tone="error">{error}</Notice> : null}
           {signup ? (

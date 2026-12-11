@@ -56,6 +56,9 @@ In the Verification card, **In the draft** marks each sentence by its worst verd
 ### Evaluation
 `uv run python -m creatoros.eval run` compares direct generation (A), retrieval-augmented generation (B) and the full pipeline (C) on open-access papers; people label the claims in the app, and `... eval report` writes Markdown and CSV with paired bootstrap intervals, annotator agreement and verifier accuracy. See `docs/eval.md`.
 
+### Workspace members
+Owners add people who already have an account, by email, as editor or viewer (Settings → Workspace). Nothing is sent to them; removal takes effect on their next request, and a workspace always keeps an owner.
+
 ### AI providers
 AI is off per workspace until an owner enables it (`PATCH /providers/settings`). Then add a provider in `POST /providers/configs`, using either a workspace key or a platform key from `CREATOROS_<PROVIDER>_API_KEY`. Check it with `POST /providers/configs/{id}/test`. A platform-wide default comes from `CREATOROS_DEFAULT_LLM_PROVIDER` and `CREATOROS_DEFAULT_LLM_MODEL`. Prices: `uv run python -m creatoros.cli list-prices` or `set-price`. Provider notes are in `docs/integrations/`.
 Outside dev/test, set `CREATOROS_DATA_ENCRYPTION_KEYS` to a Fernet key (`python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`).

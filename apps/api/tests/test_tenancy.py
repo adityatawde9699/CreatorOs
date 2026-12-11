@@ -39,6 +39,10 @@ class Case:
 CROSS_TENANT_CASES: list[Case] = [
     Case("GET", "/workspaces/{workspace}"),
     Case("PATCH", "/workspaces/{workspace}", {"name": "pwned"}),
+    Case("GET", "/workspaces/{workspace}/members"),
+    Case("POST", "/workspaces/{workspace}/members", {"email": "mallory@example.com"}),
+    Case("PATCH", "/workspaces/{workspace}/members/{user}", {"role": "viewer"}),
+    Case("DELETE", "/workspaces/{workspace}/members/{user}"),
     Case("POST", "/auth/switch-workspace", {"workspace_id": "{workspace}"}),
     Case("GET", "/files/{file}"),
     Case("GET", "/files/{file}/download"),
@@ -235,7 +239,8 @@ def victim(tenants: tuple[Account, Account]) -> Victim:
             "proposal": str(proposal.id),
             "claim": str(claim.id),
         }
-    ids = {"workspace": alice.workspace_id, "file": file_id, "job": str(job.id)}
+    user = alice.client.get("/me", headers=alice.headers).json()["user"]["id"]
+    ids = {"workspace": alice.workspace_id, "file": file_id, "job": str(job.id), "user": user}
     return Victim(alice, ids | {"config": cfg.json()["id"], "source": source_id} | content_ids)
 
 

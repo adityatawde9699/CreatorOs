@@ -4,7 +4,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -184,3 +184,55 @@ def list_memberships(db: Session, user_id: uuid.UUID) -> list[tuple[Membership, 
         .order_by(Membership.created_at)
     )
     return [(m, w) for m, w in rows]
+
+
+class MemberError(Exception):
+    pass
+
+
+def list_members(db: Session, workspace_id: uuid.UUID) -> list[tuple[Membership, User]]:
+    return list(
+        db.execute(
+            select(Membership, User)
+            .join(User, User.id == Membership.user_id)
+            .where(Membership.workspace_id == workspace_id)
+            .order_by(Membership.created_at)
+        ).tuples()
+    )
+
+
+def add_member(db: Session, workspace_id: uuid.UUID, email: str, role: Role) -> Membership:
+    """Add an existing account to a workspace. The person signs up first; nothing is sent."""
+    user = db.scalar(select(User).where(User.email == normalize_email(email)))
+    if user is None or not user.is_active:
+        raise MemberError("No active account has that email. Ask them to sign up first.")
+    if get_membership(db, user.id, workspace_id) is not None:
+        raise MemberError("They are already a member of this workspace.")
+    membership = Membership(workspace_id=workspace_id, user_id=user.id, role=role)
+    db.add(membership)
+    db.flush()
+    return membership
+
+
+def change_member(
+    db: Session, workspace_id: uuid.UUID, user_id: uuid.UUID, role: Role | None
+) -> Membership | None:
+    """Set a member's role, or remove them (None). A workspace always keeps an owner."""
+    membership = get_membership(db, user_id, workspace_id)
+    if membership is None:
+        raise MemberError("Not a member of this workspace.")
+    if membership.role == Role.OWNER and role != Role.OWNER:
+        owners = db.scalar(
+            select(func.count(Membership.id)).where(
+                Membership.workspace_id == workspace_id, Membership.role == Role.OWNER
+            )
+        )
+        if (owners or 0) <= 1:
+            raise MemberError("A workspace needs at least one owner.")
+    if role is None:
+        db.delete(membership)
+        db.flush()
+        return None
+    membership.role = role
+    db.flush()
+    return membership

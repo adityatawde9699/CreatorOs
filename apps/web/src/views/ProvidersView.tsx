@@ -138,6 +138,7 @@ function AISettingsCard({
           </div>
         ) : null}
         <form
+          method="post"
           className="row"
           style={{ alignItems: "flex-end" }}
           onSubmit={(e) => {
@@ -296,6 +297,7 @@ function ConfigRow({
             {error ? <Notice tone="error">{error}</Notice> : null}
             {newKey !== null ? (
               <form
+                method="post"
                 className="row"
                 style={{ alignItems: "flex-end", marginTop: error ? 8 : 0 }}
                 onSubmit={async (e) => {
@@ -433,7 +435,7 @@ function AddProviderForm({ catalog, onAdded }: { catalog: ProviderOut[]; onAdded
       <div className="card-header">
         <h2 id="add-heading">Add a provider</h2>
       </div>
-      <form className="form" onSubmit={onSubmit}>
+      <form className="form" method="post" onSubmit={onSubmit}>
         <fieldset className="row" style={{ border: 0, padding: 0, margin: 0, gap: 16 }}>
           <legend className="label" style={{ marginBottom: 6 }}>
             Capability
