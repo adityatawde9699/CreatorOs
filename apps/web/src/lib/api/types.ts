@@ -33,4 +33,5 @@ export type ClipOut = Schemas["ClipOut"];
 export type RenderOut = Schemas["RenderOut"];
 export type RenderList = Schemas["RenderList"];
 export type RenderSettings = Schemas["RenderSettings"];
+export type MetadataOut = Schemas["MetadataOut"];
 export type DetectionSettings = Schemas["DetectionSettings"];

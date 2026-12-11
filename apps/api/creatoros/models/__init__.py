@@ -33,10 +33,12 @@ from creatoros.models.media import (
 )
 from creatoros.models.moments import (
     Clip,
+    ClipMetadata,
     ClipRender,
     ClipStatus,
     DetectedMoment,
     DetectionStatus,
+    MetadataStatus,
     MomentDetection,
     RenderStatus,
 )
@@ -89,6 +91,7 @@ TENANT_TABLES = (
     "detected_moment",
     "clip",
     "clip_render",
+    "clip_metadata",
 )
 
 __all__ = [
@@ -106,6 +109,7 @@ __all__ = [
     "ClaimReview",
     "ClaimStatus",
     "Clip",
+    "ClipMetadata",
     "ClipRender",
     "ClipStatus",
     "ContentCorrection",
@@ -126,6 +130,7 @@ __all__ = [
     "MediaDerivative",
     "MediaStatus",
     "Membership",
+    "MetadataStatus",
     "ModelPrice",
     "MomentDetection",
     "ProcessingJob",

@@ -8,6 +8,7 @@ from sqlalchemy.exc import OperationalError
 from creatoros.api import (
     auth,
     claims,
+    clip_metadata,
     content,
     files,
     health,
@@ -49,7 +50,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[get_settings().web_origin],
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
     expose_headers=["Content-Disposition"],  # so downloads keep their file names
     max_age=600,
@@ -70,3 +71,4 @@ app.include_router(media.router)
 app.include_router(transcripts.router)
 app.include_router(moments.router)
 app.include_router(renders.router)
+app.include_router(clip_metadata.router)

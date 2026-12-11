@@ -386,6 +386,7 @@ input[type="url"],
 input[type="number"],
 input[type="month"],
 input[type="search"],
+textarea,
 select {
   font: inherit;
   font-size: 0.92rem;
@@ -397,6 +398,7 @@ select {
   min-width: 0;
 }
 input:disabled,
+textarea:disabled,
 select:disabled {
   opacity: 0.6;
 }
@@ -1139,4 +1141,14 @@ mark {
   aspect-ratio: 9 / 16;
   background: #000;
   border-radius: var(--radius);
+}
+.clip-meta .field-wide {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.clip-meta .field-wide input,
+.clip-meta .field-wide textarea {
+  width: 100%;
 }

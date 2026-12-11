@@ -14,6 +14,7 @@ from creatoros.main import app
 from creatoros.models import (
     TENANT_TABLES,
     Clip,
+    ClipMetadata,
     ClipRender,
     ContentCorrection,
     ContentPlan,
@@ -82,6 +83,9 @@ CROSS_TENANT_CASES: list[Case] = [
     Case("GET", "/clips/{clip}/renders", None),
     Case("GET", "/renders/{render}/url", None),
     Case("DELETE", "/renders/{render}", None),
+    Case("POST", "/clips/{clip}/metadata", None),
+    Case("GET", "/clips/{clip}/metadata", None),
+    Case("PUT", "/clips/{clip}/metadata", {"title": "x", "description": "y", "hashtags": []}),
     Case("GET", "/sources/{source}/chunks"),
     Case("POST", "/sources/{source}/reingest"),
     Case("POST", "/sources/{source}/embed"),
@@ -234,6 +238,16 @@ def victim(tenants: tuple[Account, Account]) -> Victim:
             size_bytes=1,
         )
         db.add(render)
+        db.add(
+            ClipMetadata(
+                workspace_id=media.workspace_id,
+                clip_id=clip.id,
+                status="ready",
+                title="Secret title",
+                description="Secret",
+                hashtags=["Secret"],
+            )
+        )
         db.add(
             MediaDerivative(
                 workspace_id=media.workspace_id,

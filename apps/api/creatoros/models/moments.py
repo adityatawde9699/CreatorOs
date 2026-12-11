@@ -174,3 +174,45 @@ class ClipRender(IdMixin, TimestampMixin, Base):
         ForeignKey("processing_job.id", ondelete="SET NULL")
     )
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class MetadataStatus(StrEnum):
+    QUEUED = "queued"
+    RUNNING = "running"
+    READY = "ready"
+    FAILED = "failed"
+
+
+class ClipMetadata(IdMixin, TimestampMixin, Base):
+    """A clip's title, description and hashtags: an AI draft written from that clip's
+    transcript only (numbers and hashtags checked in code), or the user's own edit."""
+
+    __tablename__ = "clip_metadata"
+    __table_args__ = (
+        CheckConstraint("status in ('queued','running','ready','failed')", name="status_valid"),
+    )
+
+    workspace_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("workspace.id", ondelete="CASCADE"), index=True
+    )
+    clip_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("clip.id", ondelete="CASCADE"), unique=True
+    )
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("user_account.id", ondelete="SET NULL")
+    )
+    status: Mapped[str] = mapped_column(String(16), default=MetadataStatus.QUEUED)
+    title: Mapped[str | None] = mapped_column(String(300))
+    description: Mapped[str | None] = mapped_column(String(1000))
+    hashtags: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    start_seconds: Mapped[float | None] = mapped_column(Float)
+    end_seconds: Mapped[float | None] = mapped_column(Float)
+    provider: Mapped[str | None] = mapped_column(String(64))
+    model: Mapped[str | None] = mapped_column(String(128))
+    prompt_ref: Mapped[str | None] = mapped_column(String(128))
+    edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    error: Mapped[str | None] = mapped_column(String(500))
+    job_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("processing_job.id", ondelete="SET NULL")
+    )
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+import { ClipMetadataEditor } from "@/components/media/ClipMetadataEditor";
 import { Notice, Progress, StatusBadge } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api/client";
 import type { ClipOut, RenderList, RenderOut, RenderSettings } from "@/lib/api/types";
@@ -82,6 +83,7 @@ export function ClipRenders({ clip, isVideo, canWrite }: { clip: ClipOut; isVide
 
   return (
     <div className="renders stack" aria-label="Vertical renders">
+      <ClipMetadataEditor clip={clip} canWrite={canWrite} />
       {canWrite ? (
         <fieldset className="render-form" disabled={busy}>
           <legend>Render 1080×1920 for Shorts, Reels and TikTok</legend>

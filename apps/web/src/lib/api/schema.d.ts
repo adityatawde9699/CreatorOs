@@ -129,6 +129,31 @@ export interface paths {
         patch: operations["update_clip_clips__clip_id__patch"];
         trace?: never;
     };
+    "/clips/{clip_id}/metadata": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Metadata */
+        get: operations["get_metadata_clips__clip_id__metadata_get"];
+        /**
+         * Edit Metadata
+         * @description Save the user's own title, description and hashtags.
+         */
+        put: operations["edit_metadata_clips__clip_id__metadata_put"];
+        /**
+         * Draft Metadata
+         * @description Draft a title, description and hashtags from this clip's transcript only (AI, a job).
+         */
+        post: operations["draft_metadata_clips__clip_id__metadata_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/clips/{clip_id}/renders": {
         parameters: {
             query?: never;
@@ -2237,6 +2262,58 @@ export interface components {
              */
             role: "owner" | "editor" | "viewer";
         };
+        /** MetadataOut */
+        MetadataOut: {
+            /**
+             * Clip Id
+             * Format: uuid
+             */
+            clip_id: string;
+            /** Description */
+            description: string | null;
+            /** Edited At */
+            edited_at: string | null;
+            /** End Seconds */
+            end_seconds: number | null;
+            /** Error */
+            error: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /** Hashtags */
+            hashtags: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Job Id */
+            job_id: string | null;
+            /** Model */
+            model: string | null;
+            /** Prompt Ref */
+            prompt_ref: string | null;
+            /** Provider */
+            provider: string | null;
+            /** Start Seconds */
+            start_seconds: number | null;
+            status: components["schemas"]["MetadataStatus"];
+            /** Title */
+            title: string | null;
+        };
+        /**
+         * MetadataStatus
+         * @enum {string}
+         */
+        MetadataStatus: "queued" | "running" | "ready" | "failed";
+        /** MetadataUpdate */
+        MetadataUpdate: {
+            /** Description */
+            description: string;
+            /** Hashtags */
+            hashtags: string[];
+            /** Title */
+            title: string;
+        };
         /** ModelInfo */
         ModelInfo: {
             /** Model */
@@ -3766,6 +3843,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClipOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_metadata_clips__clip_id__metadata_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetadataOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_metadata_clips__clip_id__metadata_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MetadataUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetadataOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_metadata_clips__clip_id__metadata_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetadataOut"];
                 };
             };
             /** @description Validation Error */
