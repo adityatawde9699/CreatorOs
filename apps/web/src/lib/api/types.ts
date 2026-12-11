@@ -30,4 +30,7 @@ export type SegmentOut = Schemas["SegmentOut"];
 export type MomentsPage = Schemas["MomentsPage"];
 export type MomentOut = Schemas["MomentOut"];
 export type ClipOut = Schemas["ClipOut"];
+export type RenderOut = Schemas["RenderOut"];
+export type RenderList = Schemas["RenderList"];
+export type RenderSettings = Schemas["RenderSettings"];
 export type DetectionSettings = Schemas["DetectionSettings"];

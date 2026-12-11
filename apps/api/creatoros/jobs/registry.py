@@ -63,6 +63,7 @@ def load_handlers() -> None:
         media,
         moments,
         provider_test,
+        render,
         sources,
         transcription,
         verification,

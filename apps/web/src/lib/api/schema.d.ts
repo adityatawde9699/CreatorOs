@@ -129,6 +129,27 @@ export interface paths {
         patch: operations["update_clip_clips__clip_id__patch"];
         trace?: never;
     };
+    "/clips/{clip_id}/renders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Renders */
+        get: operations["list_renders_clips__clip_id__renders_get"];
+        put?: never;
+        /**
+         * Create Render
+         * @description Render the clip as a 1080x1920 MP4 with captions and normalised loudness (a job).
+         */
+        post: operations["create_render_clips__clip_id__renders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/files": {
         parameters: {
             query?: never;
@@ -987,6 +1008,43 @@ export interface paths {
         };
         /** Readiness */
         get: operations["readiness_readyz_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/renders/{render_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Render */
+        delete: operations["delete_render_renders__render_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/renders/{render_id}/url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Render Url
+         * @description A short-lived link to play or download a finished render.
+         */
+        get: operations["render_url_renders__render_id__url_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2668,6 +2726,112 @@ export interface components {
             /** Value */
             value: string;
         };
+        /**
+         * Rect
+         * @description An area of the source frame, as fractions of its width and height.
+         */
+        Rect: {
+            /** H */
+            h: number;
+            /** W */
+            w: number;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /** RenderList */
+        RenderList: {
+            /** Renders */
+            renders: components["schemas"]["RenderOut"][];
+            /** Templates */
+            templates: components["schemas"]["Template"][];
+        };
+        /** RenderOut */
+        RenderOut: {
+            /**
+             * Clip Id
+             * Format: uuid
+             */
+            clip_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** End Seconds */
+            end_seconds: number;
+            /** Error */
+            error: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Job Id */
+            job_id: string | null;
+            /** Meta */
+            meta: {
+                [key: string]: unknown;
+            };
+            settings: components["schemas"]["RenderSettings"];
+            /** Size Bytes */
+            size_bytes: number | null;
+            /** Start Seconds */
+            start_seconds: number;
+            status: components["schemas"]["RenderStatus"];
+        };
+        /** RenderSettings */
+        RenderSettings: {
+            /**
+             * Background
+             * @default #101418
+             */
+            background?: string;
+            bottom?: components["schemas"]["Rect"];
+            /**
+             * Caption Position
+             * @default lower
+             * @enum {string}
+             */
+            caption_position?: "lower" | "center";
+            /**
+             * Captions
+             * @default true
+             */
+            captions?: boolean;
+            /**
+             * Focus X
+             * @default 0.5
+             */
+            focus_x?: number;
+            /**
+             * Template
+             * @default center
+             * @enum {string}
+             */
+            template?: "center" | "blur" | "split" | "audio";
+            top?: components["schemas"]["Rect"];
+            /**
+             * Top Share
+             * @default 0.5
+             */
+            top_share?: number;
+        };
+        /**
+         * RenderStatus
+         * @enum {string}
+         */
+        RenderStatus: "queued" | "rendering" | "ready" | "failed";
+        /** RenderUrl */
+        RenderUrl: {
+            /** Expires In Seconds */
+            expires_in_seconds: number;
+            /** Url */
+            url: string;
+        };
         /** ReviewIn */
         ReviewIn: {
             /**
@@ -2969,6 +3133,13 @@ export interface components {
              * Format: uuid
              */
             workspace_id: string;
+        };
+        /** Template */
+        Template: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
         };
         /** TestStarted */
         TestStarted: {
@@ -3595,6 +3766,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClipOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_renders_clips__clip_id__renders_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RenderList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_render_clips__clip_id__renders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenderSettings"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RenderOut"];
                 };
             };
             /** @description Validation Error */
@@ -5475,6 +5712,66 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    delete_render_renders__render_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                render_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    render_url_renders__render_id__url_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                render_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RenderUrl"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

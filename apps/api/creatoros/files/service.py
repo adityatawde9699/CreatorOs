@@ -13,6 +13,7 @@ from creatoros.db.base import uuid7
 from creatoros.files import policy
 from creatoros.jobs import service as jobs
 from creatoros.models import (
+    ClipRender,
     FilePurpose,
     FileStatus,
     MediaAsset,
@@ -44,6 +45,27 @@ class MultipartUpload:
     part_count: int
 
 
+def storage_used(db: Session, workspace_id: uuid.UUID) -> int:
+    """Bytes the workspace stores: uploads, derived media files and renders."""
+    used = db.scalar(
+        select(func.coalesce(func.sum(StoredFile.size_bytes), 0)).where(
+            StoredFile.workspace_id == workspace_id,
+            StoredFile.status.not_in([FileStatus.REJECTED, FileStatus.ABORTED]),
+        )
+    )
+    derived = db.scalar(
+        select(func.coalesce(func.sum(MediaDerivative.size_bytes), 0)).where(
+            MediaDerivative.workspace_id == workspace_id
+        )
+    )
+    renders = db.scalar(
+        select(func.coalesce(func.sum(ClipRender.size_bytes), 0)).where(
+            ClipRender.workspace_id == workspace_id
+        )
+    )
+    return int(used or 0) + int(derived or 0) + int(renders or 0)
+
+
 def create_upload(
     db: Session,
     *,
@@ -64,18 +86,7 @@ def create_upload(
         raise UploadError("File is empty")
     if size_bytes > policy.max_bytes(purpose):
         raise UploadError(f"File exceeds the {policy.max_bytes(purpose)} byte limit for {purpose}")
-    used = db.scalar(
-        select(func.coalesce(func.sum(StoredFile.size_bytes), 0)).where(
-            StoredFile.workspace_id == workspace_id,
-            StoredFile.status.not_in([FileStatus.REJECTED, FileStatus.ABORTED]),
-        )
-    )
-    derived = db.scalar(
-        select(func.coalesce(func.sum(MediaDerivative.size_bytes), 0)).where(
-            MediaDerivative.workspace_id == workspace_id
-        )
-    )
-    if int(used or 0) + int(derived or 0) + size_bytes > settings.max_workspace_storage_bytes:
+    if storage_used(db, workspace_id) + size_bytes > settings.max_workspace_storage_bytes:
         raise UploadError("Workspace storage limit reached")
 
     file_id = uuid7()

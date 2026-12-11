@@ -14,6 +14,7 @@ from creatoros.main import app
 from creatoros.models import (
     TENANT_TABLES,
     Clip,
+    ClipRender,
     ContentCorrection,
     ContentPlan,
     ContentProject,
@@ -77,6 +78,10 @@ CROSS_TENANT_CASES: list[Case] = [
     Case("GET", "/media/{media}/moments"),
     Case("PATCH", "/clips/{clip}", {"status": "rejected"}),
     Case("POST", "/clips/merge", {"clip_ids": ["{clip}", "{clip}"]}),
+    Case("POST", "/clips/{clip}/renders", {"template": "audio"}),
+    Case("GET", "/clips/{clip}/renders", None),
+    Case("GET", "/renders/{render}/url", None),
+    Case("DELETE", "/renders/{render}", None),
     Case("GET", "/sources/{source}/chunks"),
     Case("POST", "/sources/{source}/reingest"),
     Case("POST", "/sources/{source}/embed"),
@@ -217,6 +222,18 @@ def victim(tenants: tuple[Account, Account]) -> Victim:
             end_seconds=1.0,
         )
         db.add(clip)
+        db.flush()
+        render = ClipRender(
+            workspace_id=media.workspace_id,
+            clip_id=clip.id,
+            asset_id=media.id,
+            status="ready",
+            start_seconds=0.0,
+            end_seconds=1.0,
+            storage_key=f"ws/{alice.workspace_id}/media/{media.id}/renders/x.mp4",
+            size_bytes=1,
+        )
+        db.add(render)
         db.add(
             MediaDerivative(
                 workspace_id=media.workspace_id,
@@ -304,6 +321,7 @@ def victim(tenants: tuple[Account, Account]) -> Victim:
             "dkind": "poster",
             "segment": str(segment.id),
             "clip": str(clip.id),
+            "render": str(render.id),
         }
     user = alice.client.get("/me", headers=alice.headers).json()["user"]["id"]
     ids = {"workspace": alice.workspace_id, "file": file_id, "job": str(job.id), "user": user}

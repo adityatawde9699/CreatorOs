@@ -22,6 +22,8 @@ export function MomentCard({
   onStatus,
   trimming,
   onTrim,
+  rendering,
+  onRender,
   selected,
   onSelect,
   children,
@@ -33,6 +35,8 @@ export function MomentCard({
   onStatus: (clipId: string, status: Status) => Promise<void>;
   trimming: boolean;
   onTrim: () => void;
+  rendering: boolean;
+  onRender: () => void;
   selected: boolean;
   onSelect: (on: boolean) => void;
   children?: React.ReactNode;
@@ -121,6 +125,9 @@ export function MomentCard({
           </label>
           <button type="button" className="btn btn-sm" aria-expanded={trimming} onClick={onTrim}>
             {trimming ? "Close trim" : "Trim"}
+          </button>
+          <button type="button" className="btn btn-sm" aria-expanded={rendering} onClick={onRender}>
+            {rendering ? "Close render" : "Render vertical"}
           </button>
           {ACTIONS.map(([status, label]) => (
             <button

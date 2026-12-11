@@ -1104,3 +1104,39 @@ mark {
   margin: 0;
   line-height: 1.5;
 }
+.renders {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.render-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin: 0;
+}
+.render-form legend {
+  padding: 0 4px;
+  font-weight: 600;
+}
+.render-form p {
+  flex-basis: 100%;
+  margin: 0;
+}
+.render-list {
+  gap: 10px;
+}
+.render-preview {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.render-preview video {
+  width: 216px;
+  aspect-ratio: 9 / 16;
+  background: #000;
+  border-radius: var(--radius);
+}

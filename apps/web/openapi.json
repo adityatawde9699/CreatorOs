@@ -4372,6 +4372,252 @@
         "title": "QuotedNumber",
         "type": "object"
       },
+      "Rect": {
+        "description": "An area of the source frame, as fractions of its width and height.",
+        "properties": {
+          "h": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1.0,
+            "title": "H",
+            "type": "number"
+          },
+          "w": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1.0,
+            "title": "W",
+            "type": "number"
+          },
+          "x": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "w",
+          "h"
+        ],
+        "title": "Rect",
+        "type": "object"
+      },
+      "RenderList": {
+        "properties": {
+          "renders": {
+            "items": {
+              "$ref": "#/components/schemas/RenderOut"
+            },
+            "title": "Renders",
+            "type": "array"
+          },
+          "templates": {
+            "items": {
+              "$ref": "#/components/schemas/Template"
+            },
+            "title": "Templates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "renders",
+          "templates"
+        ],
+        "title": "RenderList",
+        "type": "object"
+      },
+      "RenderOut": {
+        "properties": {
+          "clip_id": {
+            "format": "uuid",
+            "title": "Clip Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "end_seconds": {
+            "title": "End Seconds",
+            "type": "number"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "meta": {
+            "additionalProperties": true,
+            "title": "Meta",
+            "type": "object"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/RenderSettings"
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Bytes"
+          },
+          "start_seconds": {
+            "title": "Start Seconds",
+            "type": "number"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RenderStatus"
+          }
+        },
+        "required": [
+          "id",
+          "clip_id",
+          "status",
+          "error",
+          "settings",
+          "start_seconds",
+          "end_seconds",
+          "size_bytes",
+          "meta",
+          "job_id",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "RenderOut",
+        "type": "object"
+      },
+      "RenderSettings": {
+        "properties": {
+          "background": {
+            "default": "#101418",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "title": "Background",
+            "type": "string"
+          },
+          "bottom": {
+            "$ref": "#/components/schemas/Rect"
+          },
+          "caption_position": {
+            "default": "lower",
+            "enum": [
+              "lower",
+              "center"
+            ],
+            "title": "Caption Position",
+            "type": "string"
+          },
+          "captions": {
+            "default": true,
+            "title": "Captions",
+            "type": "boolean"
+          },
+          "focus_x": {
+            "default": 0.5,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Focus X",
+            "type": "number"
+          },
+          "template": {
+            "default": "center",
+            "enum": [
+              "center",
+              "blur",
+              "split",
+              "audio"
+            ],
+            "title": "Template",
+            "type": "string"
+          },
+          "top": {
+            "$ref": "#/components/schemas/Rect"
+          },
+          "top_share": {
+            "default": 0.5,
+            "maximum": 0.7,
+            "minimum": 0.3,
+            "title": "Top Share",
+            "type": "number"
+          }
+        },
+        "title": "RenderSettings",
+        "type": "object"
+      },
+      "RenderStatus": {
+        "enum": [
+          "queued",
+          "rendering",
+          "ready",
+          "failed"
+        ],
+        "title": "RenderStatus",
+        "type": "string"
+      },
+      "RenderUrl": {
+        "properties": {
+          "expires_in_seconds": {
+            "title": "Expires In Seconds",
+            "type": "integer"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expires_in_seconds"
+        ],
+        "title": "RenderUrl",
+        "type": "object"
+      },
       "ReviewIn": {
         "properties": {
           "note": {
@@ -5191,6 +5437,24 @@
           "workspace_id"
         ],
         "title": "SwitchWorkspaceRequest",
+        "type": "object"
+      },
+      "Template": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "Template",
         "type": "object"
       },
       "TestStarted": {
@@ -6738,6 +7002,111 @@
         "summary": "Update Clip",
         "tags": [
           "moments"
+        ]
+      }
+    },
+    "/clips/{clip_id}/renders": {
+      "get": {
+        "operationId": "list_renders_clips__clip_id__renders_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Clip Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenderList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Renders",
+        "tags": [
+          "renders"
+        ]
+      },
+      "post": {
+        "description": "Render the clip as a 1080x1920 MP4 with captions and normalised loudness (a job).",
+        "operationId": "create_render_clips__clip_id__renders_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Clip Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenderSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Render",
+        "tags": [
+          "renders"
         ]
       }
     },
@@ -9894,6 +10263,96 @@
         "summary": "Readiness",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/renders/{render_id}": {
+      "delete": {
+        "operationId": "delete_render_renders__render_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "render_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Render Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Render",
+        "tags": [
+          "renders"
+        ]
+      }
+    },
+    "/renders/{render_id}/url": {
+      "get": {
+        "description": "A short-lived link to play or download a finished render.",
+        "operationId": "render_url_renders__render_id__url_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "render_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Render Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenderUrl"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Render Url",
+        "tags": [
+          "renders"
         ]
       }
     },

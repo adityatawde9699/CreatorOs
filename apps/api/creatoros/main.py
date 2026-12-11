@@ -15,6 +15,7 @@ from creatoros.api import (
     media,
     moments,
     providers,
+    renders,
     sources,
     transcripts,
     usage,
@@ -68,3 +69,4 @@ app.include_router(verification.router)
 app.include_router(media.router)
 app.include_router(transcripts.router)
 app.include_router(moments.router)
+app.include_router(renders.router)

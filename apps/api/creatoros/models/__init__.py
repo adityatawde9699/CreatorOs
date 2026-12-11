@@ -33,10 +33,12 @@ from creatoros.models.media import (
 )
 from creatoros.models.moments import (
     Clip,
+    ClipRender,
     ClipStatus,
     DetectedMoment,
     DetectionStatus,
     MomentDetection,
+    RenderStatus,
 )
 from creatoros.models.sources import (
     ChunkEmbedding,
@@ -86,6 +88,7 @@ TENANT_TABLES = (
     "moment_detection",
     "detected_moment",
     "clip",
+    "clip_render",
 )
 
 __all__ = [
@@ -103,6 +106,7 @@ __all__ = [
     "ClaimReview",
     "ClaimStatus",
     "Clip",
+    "ClipRender",
     "ClipStatus",
     "ContentCorrection",
     "ContentPlan",
@@ -129,6 +133,7 @@ __all__ = [
     "ProjectSource",
     "ProviderConfig",
     "RefreshToken",
+    "RenderStatus",
     "Role",
     "RunStatus",
     "SourceDocument",

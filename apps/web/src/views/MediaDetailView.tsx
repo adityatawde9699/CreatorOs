@@ -120,7 +120,7 @@ function Player({
   const common = {
     ref: el,
     src: urls.proxy,
-    controlsRef: true,
+    controls: true,
     preload: "metadata" as const,
     onTimeUpdate: () => {
       const now = el.current?.currentTime ?? 0;
@@ -269,6 +269,7 @@ export function MediaDetailView() {
           onPlayRange={(a, b) => controlsRef.current.playRange(a, b)}
           peaks={peaks}
           duration={m.duration_seconds ?? 0}
+          isVideo={m.kind === "video"}
         />
       ) : null}
 

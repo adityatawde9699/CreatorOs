@@ -4,6 +4,7 @@ from enum import StrEnum
 from typing import Any
 
 from sqlalchemy import (
+    BigInteger,
     CheckConstraint,
     DateTime,
     Float,
@@ -129,3 +130,47 @@ class Clip(IdMixin, TimestampMixin, Base):
     status_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Set when the user trims or merges it: such a clip is kept when moments are detected again.
     adjusted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class RenderStatus(StrEnum):
+    QUEUED = "queued"
+    RENDERING = "rendering"
+    READY = "ready"
+    FAILED = "failed"
+
+
+class ClipRender(IdMixin, TimestampMixin, Base):
+    """A vertical MP4 made from a clip. Keeps the span and settings it was made with, so it
+    stays explainable after the clip is trimmed again. `meta` holds what ffprobe and the
+    loudness check confirmed about the file."""
+
+    __tablename__ = "clip_render"
+    __table_args__ = (
+        CheckConstraint("status in ('queued','rendering','ready','failed')", name="status_valid"),
+        CheckConstraint("end_seconds > start_seconds", name="span_positive"),
+    )
+
+    workspace_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("workspace.id", ondelete="CASCADE"), index=True
+    )
+    clip_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("clip.id", ondelete="CASCADE"), index=True
+    )
+    asset_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("media_asset.id", ondelete="CASCADE"), index=True
+    )
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("user_account.id", ondelete="SET NULL")
+    )
+    status: Mapped[str] = mapped_column(String(16), default=RenderStatus.QUEUED)
+    settings: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    start_seconds: Mapped[float] = mapped_column(Float)
+    end_seconds: Mapped[float] = mapped_column(Float)
+    storage_key: Mapped[str | None] = mapped_column(String(255), unique=True)
+    size_bytes: Mapped[int | None] = mapped_column(BigInteger)
+    meta: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    error: Mapped[str | None] = mapped_column(String(500))
+    job_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("processing_job.id", ondelete="SET NULL")
+    )
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

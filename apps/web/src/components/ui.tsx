@@ -35,6 +35,7 @@ const TONES: Record<string, string> = {
   aborted: "warn",
   ready: "ok",
   processing: "info",
+  rendering: "info",
   needs_ocr: "warn",
 };
 

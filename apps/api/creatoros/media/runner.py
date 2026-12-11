@@ -1,12 +1,19 @@
 """Run FFmpeg with progress, cancellation and a time limit."""
 
 import logging
+import re
 import subprocess
 import tempfile
 import time
 from collections.abc import Callable
 
 log = logging.getLogger(__name__)
+_URL = re.compile(r"\b(?:https?|s3)://\S+")
+
+
+def redact(text: str) -> str:
+    """Remove URLs (signed links carry credentials) from FFmpeg output before it's logged."""
+    return _URL.sub("<url>", text)
 
 
 class FFmpegError(Exception):
@@ -44,6 +51,6 @@ def run(
             raise
         if code != 0:
             err.seek(0)
-            tail = err.read()[-2000:].decode("utf-8", "replace")
+            tail = redact(err.read()[-2000:].decode("utf-8", "replace"))
             log.warning("ffmpeg failed", extra={"returncode": code, "stderr_tail": tail})
             raise FFmpegError(f"FFmpeg could not process the file (exit code {code}).")

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+import { ClipRenders } from "@/components/media/ClipRenders";
 import { ClipTrimmer } from "@/components/media/ClipTrimmer";
 import { MomentCard } from "@/components/media/MomentCard";
 import { Notice, Progress, StatusBadge } from "@/components/ui";
@@ -25,6 +26,7 @@ export function MomentsPanel({
   onPlayRange,
   peaks,
   duration,
+  isVideo,
 }: {
   mediaId: string;
   time: number;
@@ -33,6 +35,7 @@ export function MomentsPanel({
   onPlayRange: (start: number, end: number) => void;
   peaks: Peaks | null;
   duration: number;
+  isVideo: boolean;
 }) {
   const path = useMemo(() => ({ media_id: mediaId }), [mediaId]);
   const loaded = useLoad<MomentsPage | null>(async () => {
@@ -48,6 +51,7 @@ export function MomentsPanel({
   const [keywords, setKeywords] = useState<string | null>(null);
   const [hideRejected, setHideRejected] = useState(false);
   const [trimming, setTrimming] = useState<string | null>(null);
+  const [rendering, setRendering] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const running = page && (page.status === "queued" || page.status === "running");
@@ -337,6 +341,8 @@ export function MomentsPanel({
                     onStatus={setStatus}
                     trimming={trimming === m.clip?.id}
                     onTrim={() => setTrimming(trimming === m.clip?.id ? null : (m.clip?.id ?? null))}
+                    rendering={rendering === m.clip?.id}
+                    onRender={() => setRendering(rendering === m.clip?.id ? null : (m.clip?.id ?? null))}
                     selected={!!m.clip && selected.has(m.clip.id)}
                     onSelect={(on) => m.clip && select(m.clip.id, on)}
                   >
@@ -352,6 +358,9 @@ export function MomentsPanel({
                         onSave={(s, e) => trim(m.clip!.id, s, e)}
                         onClose={() => setTrimming(null)}
                       />
+                    ) : null}
+                    {m.clip && rendering === m.clip.id ? (
+                      <ClipRenders clip={m.clip} isVideo={isVideo} canWrite={canWrite} />
                     ) : null}
                   </MomentCard>
                 ))}
