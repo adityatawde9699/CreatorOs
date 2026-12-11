@@ -60,6 +60,7 @@ def load_handlers() -> None:
         diagnostics,
         evaluation,
         inspect_file,
+        media,
         provider_test,
         sources,
         verification,

@@ -18,6 +18,8 @@ from creatoros.models import (
     ContentProject,
     CorrectionProposal,
     GeneratedContent,
+    MediaAsset,
+    MediaDerivative,
     ProcessingJob,
     ProviderConfig,
     SourceDocument,
@@ -58,6 +60,12 @@ CROSS_TENANT_CASES: list[Case] = [
     Case("DELETE", "/providers/configs/{config}"),
     Case("POST", "/providers/configs/{config}/test"),
     Case("GET", "/sources/{source}"),
+    Case("POST", "/media", {"file_id": "{file}"}),
+    Case("GET", "/media/{media}"),
+    Case("PATCH", "/media/{media}", {"title": "pwned"}),
+    Case("POST", "/media/{media}/reprocess"),
+    Case("DELETE", "/media/{media}"),
+    Case("GET", "/media/{media}/derivatives/{dkind}"),
     Case("GET", "/sources/{source}/chunks"),
     Case("POST", "/sources/{source}/reingest"),
     Case("POST", "/sources/{source}/embed"),
@@ -166,6 +174,27 @@ def victim(tenants: tuple[Account, Account]) -> Victim:
         )
         db.add(source)
         db.flush()
+        media = MediaAsset(
+            workspace_id=uuid.UUID(alice.workspace_id),
+            file_id=uuid.UUID(file_id),
+            title="Secret interview",
+            status="ready",
+            kind="video",
+            warnings=[],
+        )
+        db.add(media)
+        db.flush()
+        db.add(
+            MediaDerivative(
+                workspace_id=media.workspace_id,
+                asset_id=media.id,
+                kind="poster",
+                storage_key=f"ws/{alice.workspace_id}/media/{media.id}/poster.jpg",
+                content_type="image/jpeg",
+                size_bytes=1,
+                meta={},
+            )
+        )
         project = ContentProject(workspace_id=uuid.UUID(alice.workspace_id), title="Secret plan")
         db.add(project)
         db.flush()
@@ -238,6 +267,8 @@ def victim(tenants: tuple[Account, Account]) -> Victim:
             "correction": str(fix.id),
             "proposal": str(proposal.id),
             "claim": str(claim.id),
+            "media": str(media.id),
+            "dkind": "poster",
         }
     user = alice.client.get("/me", headers=alice.headers).json()["user"]["id"]
     ids = {"workspace": alice.workspace_id, "file": file_id, "job": str(job.id), "user": user}
@@ -263,6 +294,8 @@ def _state(victim: Victim) -> tuple[object, ...]:
         job = db.get(ProcessingJob, uuid.UUID(victim.ids["job"]))
         cfg = db.get(ProviderConfig, uuid.UUID(victim.ids["config"]))
         source = db.get(SourceDocument, uuid.UUID(victim.ids["source"]))
+        media = db.get(MediaAsset, uuid.UUID(victim.ids["media"]))
+        assert media is not None
         assert file is not None and job is not None and cfg is not None and source is not None
         jobs = db.scalar(select(func.count()).select_from(ProcessingJob))
         return (
@@ -276,6 +309,9 @@ def _state(victim: Victim) -> tuple[object, ...]:
             source.status,
             source.updated_at,
             source.embed_job_id,
+            media.title,
+            media.status,
+            media.updated_at,
             jobs,
         )
 

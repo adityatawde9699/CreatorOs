@@ -45,6 +45,10 @@ def object_key(workspace_id: uuid.UUID, file_id: uuid.UUID) -> str:
     return f"ws/{workspace_id}/files/{file_id}/original"
 
 
+def derived_key(workspace_id: uuid.UUID, asset_id: uuid.UUID, name: str) -> str:
+    return f"ws/{workspace_id}/media/{asset_id}/{name}"
+
+
 def ensure_bucket() -> None:
     """Create the bucket if missing and allow browser uploads from the web origin."""
     s3 = client()
@@ -132,16 +136,28 @@ def iter_object(key: str, chunk_size: int = 8 * 1024 * 1024) -> Iterator[bytes]:
         body.close()
 
 
-def presign_get(key: str, filename: str) -> str:
+def put_file(key: str, path: str, content_type: str) -> None:
+    """Upload a local file (multipart for large files)."""
+    client().upload_file(path, bucket(), key, ExtraArgs={"ContentType": content_type})
+
+
+def download_file(key: str, path: str) -> None:
+    client().download_file(bucket(), key, path)
+
+
+def presign_get(
+    key: str, filename: str, *, inline: bool = False, expires_in: int | None = None
+) -> str:
     safe = filename.replace('"', "")
+    disposition = "inline" if inline else "attachment"
     url: str = presign_client().generate_presigned_url(
         "get_object",
         Params={
             "Bucket": bucket(),
             "Key": key,
-            "ResponseContentDisposition": f'attachment; filename="{safe}"',
+            "ResponseContentDisposition": f'{disposition}; filename="{safe}"',
         },
-        ExpiresIn=get_settings().download_ttl_seconds,
+        ExpiresIn=expires_in or get_settings().download_ttl_seconds,
     )
     return url
 

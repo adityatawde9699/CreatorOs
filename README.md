@@ -56,6 +56,9 @@ In the Verification card, **In the draft** marks each sentence by its worst verd
 ### Evaluation
 `uv run python -m creatoros.eval run` compares direct generation (A), retrieval-augmented generation (B) and the full pipeline (C) on open-access papers; people label the claims in the app, and `... eval report` writes Markdown and CSV with paired bootstrap intervals, annotator agreement and verifier accuracy. See `docs/eval.md`.
 
+### Media
+Upload video (MP4, MOV, MKV, WebM) or audio (MP3, WAV, M4A), up to 4 hours. ffprobe reads it and rejects files that aren't really media; the original is never changed. A `media.ingest` job makes a 720p H.264/AAC playback copy (AAC for audio), a 16 kHz mono WAV for speech, waveform peaks and a thumbnail grid and poster, checks each with ffprobe and stores it next to the original. Derived files count toward the workspace storage limit. The media page plays the copy with a seekable waveform and thumbnails. Processing uses the system FFmpeg; Ubuntu's build includes GPL components such as libx264, which matters if you redistribute it.
+
 ### Workspace members
 Owners add people who already have an account, by email, as editor or viewer (Settings → Workspace). Nothing is sent to them; removal takes effect on their next request, and a workspace always keeps an owner.
 

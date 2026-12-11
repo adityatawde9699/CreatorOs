@@ -18,6 +18,7 @@ const NAV = [
     links: [
       { href: "/projects", label: "Projects" },
       { href: "/sources", label: "Sources" },
+      { href: "/media", label: "Media" },
       { href: "/files", label: "Files" },
       { href: "/jobs", label: "Jobs" },
     ],

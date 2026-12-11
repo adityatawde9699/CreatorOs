@@ -22,6 +22,7 @@ from creatoros.models.content import (
 from creatoros.models.files import FilePurpose, FileStatus, StoredFile
 from creatoros.models.identity import Membership, RefreshToken, Role, User, Workspace
 from creatoros.models.jobs import JobStatus, ProcessingJob
+from creatoros.models.media import DerivativeKind, MediaAsset, MediaDerivative, MediaStatus
 from creatoros.models.sources import (
     ChunkEmbedding,
     EvidenceChunk,
@@ -63,6 +64,8 @@ TENANT_TABLES = (
     "content_correction",
     "correction_proposal",
     "claim_review",
+    "media_asset",
+    "media_derivative",
 )
 
 __all__ = [
@@ -83,6 +86,7 @@ __all__ = [
     "ContentPlan",
     "ContentProject",
     "CorrectionProposal",
+    "DerivativeKind",
     "EvidenceChunk",
     "ExtractedClaim",
     "ExtractionStatus",
@@ -90,6 +94,9 @@ __all__ = [
     "FileStatus",
     "GeneratedContent",
     "JobStatus",
+    "MediaAsset",
+    "MediaDerivative",
+    "MediaStatus",
     "Membership",
     "ModelPrice",
     "ProcessingJob",

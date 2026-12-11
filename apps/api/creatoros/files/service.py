@@ -12,7 +12,14 @@ from creatoros.config import get_settings
 from creatoros.db.base import uuid7
 from creatoros.files import policy
 from creatoros.jobs import service as jobs
-from creatoros.models import FilePurpose, FileStatus, SourceDocument, StoredFile
+from creatoros.models import (
+    FilePurpose,
+    FileStatus,
+    MediaAsset,
+    MediaDerivative,
+    SourceDocument,
+    StoredFile,
+)
 
 MAX_PARTS = 10_000  # S3 limit
 
@@ -63,7 +70,12 @@ def create_upload(
             StoredFile.status.not_in([FileStatus.REJECTED, FileStatus.ABORTED]),
         )
     )
-    if int(used or 0) + size_bytes > settings.max_workspace_storage_bytes:
+    derived = db.scalar(
+        select(func.coalesce(func.sum(MediaDerivative.size_bytes), 0)).where(
+            MediaDerivative.workspace_id == workspace_id
+        )
+    )
+    if int(used or 0) + int(derived or 0) + size_bytes > settings.max_workspace_storage_bytes:
         raise UploadError("Workspace storage limit reached")
 
     file_id = uuid7()
@@ -156,6 +168,8 @@ def delete(db: Session, file: StoredFile, user_id: uuid.UUID) -> None:
     """Delete stored bytes and the record. Only call on an explicit user request."""
     if db.scalar(select(SourceDocument.id).where(SourceDocument.file_id == file.id).limit(1)):
         raise FileInUseError("This file is used by a source. Remove the source first.")
+    if db.scalar(select(MediaAsset.id).where(MediaAsset.file_id == file.id).limit(1)):
+        raise FileInUseError("This file is used by a media item. Remove the media item first.")
     if file.multipart_upload_id:
         storage.abort_multipart(file.storage_key, file.multipart_upload_id)
     storage.delete(file.storage_key)

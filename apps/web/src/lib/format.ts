@@ -42,3 +42,14 @@ export function formatPages(start: number | null | undefined, end: number | null
   if (start == null) return "";
   return end != null && end !== start ? `pp. ${start}–${end}` : `p. ${start}`;
 }
+
+/** Seconds as "1:02:03" or "2:03"; tenths when asked, for trimming. */
+export function formatClock(seconds: number | null | undefined, tenths = false): string {
+  if (seconds == null || !Number.isFinite(seconds)) return "—";
+  const whole = Math.floor(seconds);
+  const h = Math.floor(whole / 3600);
+  const m = Math.floor((whole % 3600) / 60);
+  const s = whole % 60;
+  const ss = String(s).padStart(2, "0") + (tenths ? `.${Math.floor((seconds - whole) * 10)}` : "");
+  return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+}

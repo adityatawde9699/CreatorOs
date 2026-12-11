@@ -37,9 +37,12 @@ class Settings(BaseSettings):
     multipart_min_part_bytes: int = 16 * 1024 * 1024
     presign_ttl_seconds: int = 3600
     download_ttl_seconds: int = 300
+    # The player fetches byte ranges for as long as someone watches, so playback links live longer.
+    playback_ttl_seconds: int = 3 * 3600
     max_document_bytes: int = 200 * 1024 * 1024
     max_image_bytes: int = 25 * 1024 * 1024
     max_media_bytes: int = 20 * 1024 * 1024 * 1024
+    max_media_duration_seconds: int = 4 * 3600
     max_workspace_storage_bytes: int = 100 * 1024 * 1024 * 1024
 
     # Jobs

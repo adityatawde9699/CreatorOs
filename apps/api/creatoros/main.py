@@ -12,6 +12,7 @@ from creatoros.api import (
     files,
     health,
     jobs,
+    media,
     providers,
     sources,
     usage,
@@ -61,3 +62,4 @@ app.include_router(sources.router)
 app.include_router(claims.router)
 app.include_router(content.router)
 app.include_router(verification.router)
+app.include_router(media.router)

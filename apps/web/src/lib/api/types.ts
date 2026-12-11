@@ -22,3 +22,5 @@ export type PassageOut = Schemas["PassageOut"];
 export type ClaimsPage = Schemas["ClaimsPage"];
 export type ClaimOut = Schemas["ClaimOut"];
 export type ExtractionOut = Schemas["ExtractionOut"];
+export type MediaOut = Schemas["MediaOut"];
+export type MediaDetail = Schemas["MediaDetail"];
