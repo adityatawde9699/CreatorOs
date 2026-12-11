@@ -136,6 +136,8 @@ def correct(
         if len(cleaned) > MAX_SEGMENT_TEXT:
             raise MediaError(f"A segment can be at most {MAX_SEGMENT_TEXT} characters.")
         if cleaned != seg.text:
+            if seg.original_text is None:
+                seg.original_text = seg.text
             words = logic.realign(seg.words, cleaned)
             t.word_count += len(words) - len(seg.words)
             seg.words, seg.text = words, logic.join(words)

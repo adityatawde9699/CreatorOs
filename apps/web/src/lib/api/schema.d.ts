@@ -544,6 +544,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/media/{media_id}/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Media Stats
+         * @description Word error rate against your corrections, clip decisions, render speed, AI cost and
+         *     time to approved clips for one item. Counted in code from stored rows.
+         */
+        get: operations["media_stats_media__media_id__stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/media/{media_id}/transcript": {
         parameters: {
             query?: never;
@@ -1487,6 +1508,32 @@ export interface components {
             /** Title */
             title: string | null;
         };
+        /** ClipStats */
+        ClipStats: {
+            /** Acceptance Rate */
+            acceptance_rate: number | null;
+            /**
+             * Adjusted
+             * @default 0
+             */
+            adjusted: number;
+            /** By Status */
+            by_status: {
+                [key: string]: number;
+            };
+            /**
+             * Decided
+             * @default 0
+             */
+            decided: number;
+            /** Rejection Rate */
+            rejection_rate: number | null;
+            /**
+             * Total
+             * @default 0
+             */
+            total: number;
+        };
         /**
          * ClipStatus
          * @enum {string}
@@ -1758,6 +1805,26 @@ export interface components {
             corrections: components["schemas"]["CorrectionOut"][];
             /** Proposals */
             proposals: components["schemas"]["ProposalOut"][];
+        };
+        /** CostStats */
+        CostStats: {
+            /**
+             * Ai Calls
+             * @default 0
+             */
+            ai_calls: number;
+            /**
+             * Ai Cost Usd
+             * @default 0
+             */
+            ai_cost_usd: string;
+            /** Per Approved Clip Usd */
+            per_approved_clip_usd: string | null;
+            /**
+             * Unpriced Calls
+             * @default 0
+             */
+            unpriced_calls: number;
         };
         /** DecisionIn */
         DecisionIn: {
@@ -2215,6 +2282,14 @@ export interface components {
             warnings: string[];
             /** Width */
             width: number | null;
+        };
+        /** MediaStats */
+        MediaStats: {
+            clips: components["schemas"]["ClipStats"];
+            cost: components["schemas"]["CostStats"];
+            renders: components["schemas"]["RenderStats"];
+            timing: components["schemas"]["TimingStats"];
+            transcript: components["schemas"]["TranscriptStats"];
         };
         /** MediaUpdate */
         MediaUpdate: {
@@ -2897,6 +2972,31 @@ export interface components {
              */
             top_share?: number;
         };
+        /** RenderStats */
+        RenderStats: {
+            /**
+             * Failed
+             * @default 0
+             */
+            failed: number;
+            /**
+             * Output Seconds
+             * @default 0
+             */
+            output_seconds: number;
+            /**
+             * Ready
+             * @default 0
+             */
+            ready: number;
+            /**
+             * Render Seconds
+             * @default 0
+             */
+            render_seconds: number;
+            /** Seconds Per Output Minute */
+            seconds_per_output_minute: number | null;
+        };
         /**
          * RenderStatus
          * @enum {string}
@@ -3226,6 +3326,20 @@ export interface components {
              */
             job_id: string;
         };
+        /** TimingStats */
+        TimingStats: {
+            /** Added At */
+            added_at: string | null;
+            /**
+             * Approved
+             * @default 0
+             */
+            approved: number;
+            /** To Approved Seconds */
+            to_approved_seconds: {
+                [key: string]: number;
+            };
+        };
         /** TokenResponse */
         TokenResponse: {
             /** Access Token */
@@ -3332,6 +3446,53 @@ export interface components {
             status: string;
             /** Word Count */
             word_count: number;
+        };
+        /** TranscriptStats */
+        TranscriptStats: {
+            /**
+             * Deletions
+             * @default 0
+             */
+            deletions: number;
+            /**
+             * Edited Reference Words
+             * @default 0
+             */
+            edited_reference_words: number;
+            /**
+             * Edited Segments
+             * @default 0
+             */
+            edited_segments: number;
+            /** Edited Wer */
+            edited_wer: number | null;
+            /**
+             * Insertions
+             * @default 0
+             */
+            insertions: number;
+            /**
+             * Reference Words
+             * @default 0
+             */
+            reference_words: number;
+            /**
+             * Segments
+             * @default 0
+             */
+            segments: number;
+            /**
+             * Substitutions
+             * @default 0
+             */
+            substitutions: number;
+            /**
+             * Untracked Edits
+             * @default 0
+             */
+            untracked_edits: number;
+            /** Wer */
+            wer: number | null;
         };
         /** UploadCreate */
         UploadCreate: {
@@ -4771,6 +4932,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MediaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    media_stats_media__media_id__stats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaStats"];
                 };
             };
             /** @description Validation Error */

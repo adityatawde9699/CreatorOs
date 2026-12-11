@@ -84,6 +84,7 @@ CROSS_TENANT_CASES: list[Case] = [
     Case("GET", "/renders/{render}/url", None),
     Case("DELETE", "/renders/{render}", None),
     Case("POST", "/clips/{clip}/metadata", None),
+    Case("GET", "/media/{media}/stats", None),
     Case("GET", "/clips/{clip}/metadata", None),
     Case("PUT", "/clips/{clip}/metadata", {"title": "x", "description": "y", "hashtags": []}),
     Case("GET", "/sources/{source}/chunks"),

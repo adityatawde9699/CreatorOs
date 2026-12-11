@@ -4,6 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { useAuth } from "@/components/AuthContext";
+import { MediaStatsPanel } from "@/components/media/MediaStatsPanel";
 import { MomentsPanel } from "@/components/media/MomentsPanel";
 import { Thumbnails } from "@/components/media/Thumbnails";
 import { TranscriptPanel } from "@/components/media/TranscriptPanel";
@@ -272,6 +273,7 @@ export function MediaDetailView() {
           isVideo={m.kind === "video"}
         />
       ) : null}
+      {m.status === "ready" ? <MediaStatsPanel mediaId={m.id} /> : null}
 
       <section className="card stack" aria-labelledby="facts-heading">
         <div className="card-header">

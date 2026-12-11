@@ -160,3 +160,5 @@ class TranscriptSegment(IdMixin, Base):
     text: Mapped[str] = mapped_column(Text)
     words: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
     edited: Mapped[bool] = mapped_column(default=False)
+    # The model's text before the first person's edit, kept for word error rate (2f).
+    original_text: Mapped[str | None] = mapped_column(Text)

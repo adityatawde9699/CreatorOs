@@ -523,6 +523,64 @@
         "title": "ClipOut",
         "type": "object"
       },
+      "ClipStats": {
+        "properties": {
+          "acceptance_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acceptance Rate"
+          },
+          "adjusted": {
+            "default": 0,
+            "title": "Adjusted",
+            "type": "integer"
+          },
+          "by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Status",
+            "type": "object"
+          },
+          "decided": {
+            "default": 0,
+            "title": "Decided",
+            "type": "integer"
+          },
+          "rejection_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Rate"
+          },
+          "total": {
+            "default": 0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "by_status",
+          "decided",
+          "acceptance_rate",
+          "rejection_rate",
+          "adjusted"
+        ],
+        "title": "ClipStats",
+        "type": "object"
+      },
       "ClipStatus": {
         "enum": [
           "candidate",
@@ -1342,6 +1400,44 @@
           "proposals"
         ],
         "title": "CorrectionPage",
+        "type": "object"
+      },
+      "CostStats": {
+        "properties": {
+          "ai_calls": {
+            "default": 0,
+            "title": "Ai Calls",
+            "type": "integer"
+          },
+          "ai_cost_usd": {
+            "default": "0",
+            "title": "Ai Cost Usd",
+            "type": "string"
+          },
+          "per_approved_clip_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Per Approved Clip Usd"
+          },
+          "unpriced_calls": {
+            "default": 0,
+            "title": "Unpriced Calls",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ai_calls",
+          "unpriced_calls",
+          "ai_cost_usd",
+          "per_approved_clip_usd"
+        ],
+        "title": "CostStats",
         "type": "object"
       },
       "DecisionIn": {
@@ -2778,6 +2874,34 @@
           "ready_at"
         ],
         "title": "MediaOut",
+        "type": "object"
+      },
+      "MediaStats": {
+        "properties": {
+          "clips": {
+            "$ref": "#/components/schemas/ClipStats"
+          },
+          "cost": {
+            "$ref": "#/components/schemas/CostStats"
+          },
+          "renders": {
+            "$ref": "#/components/schemas/RenderStats"
+          },
+          "timing": {
+            "$ref": "#/components/schemas/TimingStats"
+          },
+          "transcript": {
+            "$ref": "#/components/schemas/TranscriptStats"
+          }
+        },
+        "required": [
+          "transcript",
+          "clips",
+          "renders",
+          "cost",
+          "timing"
+        ],
+        "title": "MediaStats",
         "type": "object"
       },
       "MediaUpdate": {
@@ -4800,6 +4924,50 @@
         "title": "RenderSettings",
         "type": "object"
       },
+      "RenderStats": {
+        "properties": {
+          "failed": {
+            "default": 0,
+            "title": "Failed",
+            "type": "integer"
+          },
+          "output_seconds": {
+            "default": 0.0,
+            "title": "Output Seconds",
+            "type": "number"
+          },
+          "ready": {
+            "default": 0,
+            "title": "Ready",
+            "type": "integer"
+          },
+          "render_seconds": {
+            "default": 0.0,
+            "title": "Render Seconds",
+            "type": "number"
+          },
+          "seconds_per_output_minute": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds Per Output Minute"
+          }
+        },
+        "required": [
+          "ready",
+          "failed",
+          "output_seconds",
+          "render_seconds",
+          "seconds_per_output_minute"
+        ],
+        "title": "RenderStats",
+        "type": "object"
+      },
       "RenderStatus": {
         "enum": [
           "queued",
@@ -5681,6 +5849,41 @@
         "title": "TestStarted",
         "type": "object"
       },
+      "TimingStats": {
+        "properties": {
+          "added_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Added At"
+          },
+          "approved": {
+            "default": 0,
+            "title": "Approved",
+            "type": "integer"
+          },
+          "to_approved_seconds": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "To Approved Seconds",
+            "type": "object"
+          }
+        },
+        "required": [
+          "added_at",
+          "approved",
+          "to_approved_seconds"
+        ],
+        "title": "TimingStats",
+        "type": "object"
+      },
       "TokenResponse": {
         "properties": {
           "access_token": {
@@ -6082,6 +6285,86 @@
           "segments"
         ],
         "title": "TranscriptPage",
+        "type": "object"
+      },
+      "TranscriptStats": {
+        "properties": {
+          "deletions": {
+            "default": 0,
+            "title": "Deletions",
+            "type": "integer"
+          },
+          "edited_reference_words": {
+            "default": 0,
+            "title": "Edited Reference Words",
+            "type": "integer"
+          },
+          "edited_segments": {
+            "default": 0,
+            "title": "Edited Segments",
+            "type": "integer"
+          },
+          "edited_wer": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited Wer"
+          },
+          "insertions": {
+            "default": 0,
+            "title": "Insertions",
+            "type": "integer"
+          },
+          "reference_words": {
+            "default": 0,
+            "title": "Reference Words",
+            "type": "integer"
+          },
+          "segments": {
+            "default": 0,
+            "title": "Segments",
+            "type": "integer"
+          },
+          "substitutions": {
+            "default": 0,
+            "title": "Substitutions",
+            "type": "integer"
+          },
+          "untracked_edits": {
+            "default": 0,
+            "title": "Untracked Edits",
+            "type": "integer"
+          },
+          "wer": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wer"
+          }
+        },
+        "required": [
+          "segments",
+          "edited_segments",
+          "untracked_edits",
+          "reference_words",
+          "substitutions",
+          "deletions",
+          "insertions",
+          "wer",
+          "edited_reference_words",
+          "edited_wer"
+        ],
+        "title": "TranscriptStats",
         "type": "object"
       },
       "UploadCreate": {
@@ -8720,6 +9003,55 @@
           }
         ],
         "summary": "Reprocess Media",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/media/{media_id}/stats": {
+      "get": {
+        "description": "Word error rate against your corrections, clip decisions, render speed, AI cost and\ntime to approved clips for one item. Counted in code from stored rows.",
+        "operationId": "media_stats_media__media_id__stats_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "media_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Media Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaStats"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Media Stats",
         "tags": [
           "media"
         ]

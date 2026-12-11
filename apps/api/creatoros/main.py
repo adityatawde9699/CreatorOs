@@ -14,6 +14,7 @@ from creatoros.api import (
     health,
     jobs,
     media,
+    media_stats,
     moments,
     providers,
     renders,
@@ -68,6 +69,7 @@ app.include_router(claims.router)
 app.include_router(content.router)
 app.include_router(verification.router)
 app.include_router(media.router)
+app.include_router(media_stats.router)
 app.include_router(transcripts.router)
 app.include_router(moments.router)
 app.include_router(renders.router)

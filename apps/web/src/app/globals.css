@@ -1152,3 +1152,20 @@ mark {
 .clip-meta .field-wide textarea {
   width: 100%;
 }
+.stats-list {
+  display: grid;
+  grid-template-columns: minmax(160px, 220px) 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+.stats-list dt {
+  font-weight: 600;
+}
+.stats-list dd {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .stats-list {
+    grid-template-columns: 1fr;
+  }
+}

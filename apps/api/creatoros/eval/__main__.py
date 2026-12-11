@@ -1,4 +1,4 @@
-"""python -m creatoros.eval run|report — see docs/eval.md."""
+"""python -m creatoros.eval run|report|moments — see docs/eval.md."""
 
 import argparse
 import os
@@ -21,6 +21,13 @@ def main() -> None:
     run.add_argument("--out", type=Path, help="default: runs/<time> next to the manifest")
     report = sub.add_parser("report", help="write report.md and CSVs from a run and its labels")
     report.add_argument("--results", type=Path, required=True, help="a run's results.json")
+    mom = sub.add_parser("moments", help="score detected moments against human-marked ones")
+    mom.add_argument("--marked", type=Path, required=True, help="the annotator's JSON file")
+    mom.add_argument(
+        "--email",
+        required=True,
+        help="an account in the item's workspace ($CREATOROS_EVAL_PASSWORD)",
+    )
     args = parser.parse_args()
 
     # Jobs run inline in this process; set before anything imports the Celery app.
@@ -31,6 +38,8 @@ def main() -> None:
 
     if args.command == "run":
         run_command(args)
+    elif args.command == "moments":
+        moments_command(args)
     else:
         report_command(args)
 
@@ -69,6 +78,37 @@ def report_command(args: argparse.Namespace) -> None:
         set_tenant(db, uuid.UUID(results["workspace_id"]))
         report.write(db, results, args.results.parent)
     print(f"Report: {args.results.parent / 'report.md'}")
+
+
+def moments_command(args: argparse.Namespace) -> None:
+    import json
+
+    from fastapi.testclient import TestClient
+
+    from creatoros.eval import moments
+    from creatoros.main import app
+
+    password = os.environ.get("CREATOROS_EVAL_PASSWORD")
+    if not password:
+        sys.exit("Set CREATOROS_EVAL_PASSWORD to the account's password.")
+    media_id, marked, meta = moments.load_marked(args.marked)
+    with TestClient(app) as client:
+        login = client.post("/auth/login", json={"email": args.email, "password": password})
+        if login.status_code != 200:
+            sys.exit("Could not sign in with that email and password.")
+        h = {"Authorization": f"Bearer {login.json()['access_token']}"}
+        page = client.get(f"/media/{media_id}/moments", headers=h)
+        item = client.get(f"/media/{media_id}", headers=h)
+    if page.status_code != 200 or page.json().get("status") != "ready":
+        sys.exit("That item has no finished moment detection in this account's workspace.")
+    detected = moments.detected_spans(page.json())
+    meta = {**meta, "media_id": media_id, "title": item.json().get("title", media_id)}
+    result = moments.score(detected, marked)
+    out = args.marked.with_suffix(".scores.json")
+    out.write_text(json.dumps({"media_id": media_id, **result}, indent=1))
+    report = args.marked.with_suffix(".scores.md")
+    report.write_text(moments.markdown(result, meta))
+    print(f"Scores: {out}\nReport: {report}")
 
 
 if __name__ == "__main__":
