@@ -50,16 +50,23 @@ function describeDerived(meta: Record<string, unknown>): string {
   return parts.join(" · ");
 }
 
+interface Controls {
+  seek: (seconds: number) => void;
+  playRange: (start: number, end: number) => void;
+}
+
 function Player({
   media,
   time,
   onTime,
-  seekRef,
+  controlsRef,
+  onPeaks,
 }: {
   media: MediaDetail;
   time: number;
   onTime: (seconds: number) => void;
-  seekRef: React.MutableRefObject<(seconds: number) => void>;
+  controlsRef: React.MutableRefObject<Controls>;
+  onPeaks: (peaks: Peaks | null) => void;
 }) {
   const el = useRef<HTMLVideoElement & HTMLAudioElement>(null);
   const [urls, setUrls] = useState<{ proxy: string | null; sprite: string | null; peaks: Peaks | null } | null>(null);
@@ -76,32 +83,53 @@ function Player({
         media.derivatives.some((d) => d.kind === "waveform") ? derivedUrl(media.id, "waveform") : Promise.resolve(null),
       ]);
       const peaks = waveUrl ? ((await (await fetch(waveUrl)).json()) as Peaks) : null;
-      if (live) setUrls({ proxy, sprite: spriteUrl, peaks });
+      if (live) {
+        setUrls({ proxy, sprite: spriteUrl, peaks });
+        onPeaks(peaks);
+      }
     })();
     return () => {
       live = false;
     };
-  }, [media.id, media.derivatives, sprite]);
+  }, [media.id, media.derivatives, sprite, onPeaks]);
+  const stopAt = useRef<number | null>(null);
 
   function seek(seconds: number) {
     if (el.current) el.current.currentTime = seconds;
     setTime(seconds);
   }
   useEffect(() => {
-    seekRef.current = (seconds: number) => {
-      if (el.current) el.current.currentTime = seconds;
-      onTime(seconds);
+    controlsRef.current = {
+      seek: (seconds: number) => {
+        stopAt.current = null;
+        if (el.current) el.current.currentTime = seconds;
+        onTime(seconds);
+      },
+      playRange: (start: number, end: number) => {
+        if (!el.current) return;
+        el.current.currentTime = start;
+        stopAt.current = end;
+        onTime(start);
+        void el.current.play();
+      },
     };
-  }, [seekRef, onTime]);
+  }, [controlsRef, onTime]);
 
   if (!urls) return <p className="muted">Loading the player…</p>;
   if (!urls.proxy) return <Notice tone="error">The playback copy is missing. Reprocess this item.</Notice>;
   const common = {
     ref: el,
     src: urls.proxy,
-    controls: true,
+    controlsRef: true,
     preload: "metadata" as const,
-    onTimeUpdate: () => setTime(el.current?.currentTime ?? 0),
+    onTimeUpdate: () => {
+      const now = el.current?.currentTime ?? 0;
+      if (stopAt.current !== null && now >= stopAt.current) {
+        stopAt.current = null;
+        el.current?.pause();
+      }
+      setTime(now);
+    },
     onSeeked: () => setTime(el.current?.currentTime ?? 0),
   };
   return (
@@ -144,7 +172,8 @@ export function MediaDetailView() {
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [time, setTime] = useState(0);
-  const seekRef = useRef<(seconds: number) => void>(() => undefined);
+  const controlsRef = useRef<Controls>({ seek: () => undefined, playRange: () => undefined });
+  const [peaks, setPeaks] = useState<Peaks | null>(null);
 
   async function rename(event: React.FormEvent) {
     event.preventDefault();
@@ -227,12 +256,20 @@ export function MediaDetailView() {
           <Progress value={job?.progress ?? 0} label="Processing" />
         </section>
       ) : null}
-      {m.status === "ready" ? <Player media={m} time={time} onTime={setTime} seekRef={seekRef} /> : null}
+      {m.status === "ready" ? <Player media={m} time={time} onTime={setTime} controlsRef={controlsRef} onPeaks={setPeaks} /> : null}
       {m.status === "ready" ? (
-        <TranscriptPanel mediaId={m.id} time={time} canWrite={canWrite} onSeek={(s) => seekRef.current(s)} />
+        <TranscriptPanel mediaId={m.id} time={time} canWrite={canWrite} onSeek={(s) => controlsRef.current.seek(s)} />
       ) : null}
       {m.status === "ready" ? (
-        <MomentsPanel mediaId={m.id} time={time} canWrite={canWrite} onSeek={(s) => seekRef.current(s)} />
+        <MomentsPanel
+          mediaId={m.id}
+          time={time}
+          canWrite={canWrite}
+          onSeek={(s) => controlsRef.current.seek(s)}
+          onPlayRange={(a, b) => controlsRef.current.playRange(a, b)}
+          peaks={peaks}
+          duration={m.duration_seconds ?? 0}
+        />
       ) : null}
 
       <section className="card stack" aria-labelledby="facts-heading">

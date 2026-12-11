@@ -76,6 +76,7 @@ CROSS_TENANT_CASES: list[Case] = [
     Case("POST", "/media/{media}/moments", {}),
     Case("GET", "/media/{media}/moments"),
     Case("PATCH", "/clips/{clip}", {"status": "rejected"}),
+    Case("POST", "/clips/merge", {"clip_ids": ["{clip}", "{clip}"]}),
     Case("GET", "/sources/{source}/chunks"),
     Case("POST", "/sources/{source}/reingest"),
     Case("POST", "/sources/{source}/embed"),

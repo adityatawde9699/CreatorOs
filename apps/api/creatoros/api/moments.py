@@ -1,9 +1,9 @@
 import uuid
 from datetime import datetime
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, Self
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, model_validator
 
 from creatoros.ai.catalog import get_spec
 from creatoros.api.common import get_owned
@@ -38,6 +38,7 @@ class ClipOut(BaseModel):
     end_seconds: float
     title: str | None
     status_changed_at: datetime | None
+    adjusted_at: datetime | None  # trimmed or merged by a person
 
 
 class MomentOut(BaseModel):
@@ -74,11 +75,25 @@ class DetectionOut(BaseModel):
 
 class MomentsPage(DetectionOut):
     moments: list[MomentOut]
-    earlier_clips: list[ClipOut]  # kept from an earlier run, with no matching moment now
+    # Clips with no moment in this run: kept from an earlier run, or merged from such clips.
+    other_clips: list[ClipOut]
 
 
 class ClipUpdate(BaseModel):
-    status: ClipStatus
+    status: ClipStatus | None = None
+    # A new span; both edges snap to the nearest word boundaries.
+    start_seconds: float | None = Field(default=None, ge=0)
+    end_seconds: float | None = Field(default=None, ge=0)
+
+    @model_validator(mode="after")
+    def _span(self) -> Self:
+        if (self.start_seconds is None) != (self.end_seconds is None):
+            raise ValueError("Give both start_seconds and end_seconds to trim a clip.")
+        return self
+
+
+class ClipMerge(BaseModel):
+    clip_ids: list[uuid.UUID] = Field(min_length=2, max_length=10)
 
 
 def _clip(c: Clip) -> ClipOut:
@@ -90,6 +105,7 @@ def _clip(c: Clip) -> ClipOut:
         end_seconds=c.end_seconds,
         title=c.title,
         status_changed_at=c.status_changed_at,
+        adjusted_at=c.adjusted_at,
     )
 
 
@@ -162,13 +178,31 @@ def get_moments(media_id: uuid.UUID, principal: CurrentPrincipal, db: TenantDb) 
         d,
         MomentsPage,
         moments=[_moment(m, by_moment.get(m.id)) for m in service.moments(db, d.id)],
-        earlier_clips=[_clip(c) for c in every if c.moment_id is None],
+        other_clips=[_clip(c) for c in every if c.moment_id is None],
     )
     return page
 
 
 @router.patch("/clips/{clip_id}")
 def update_clip(clip_id: uuid.UUID, body: ClipUpdate, principal: Writer, db: TenantDb) -> ClipOut:
-    """Favourite, reject, approve, or return a clip to the candidates."""
+    """Favourite, reject, approve or reset a clip, and/or trim it (edges snap to words)."""
     clip = get_owned(db, Clip, clip_id, principal)
-    return _clip(service.set_status(db, clip, body.status, principal.user_id))
+    if body.start_seconds is not None and body.end_seconds is not None:
+        try:
+            clip = service.trim(db, clip, body.start_seconds, body.end_seconds, principal.user_id)
+        except MediaError as exc:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from None
+    if body.status is not None:
+        clip = service.set_status(db, clip, body.status, principal.user_id)
+    return _clip(clip)
+
+
+@router.post("/clips/merge", status_code=status.HTTP_201_CREATED)
+def merge_clips(body: ClipMerge, principal: Writer, db: TenantDb) -> ClipOut:
+    """Join clips of one media item into one that covers them all; the originals go."""
+    clips = [get_owned(db, Clip, i, principal) for i in dict.fromkeys(body.clip_ids)]
+    try:
+        merged = service.merge(db, clips, principal.user_id)
+    except MediaError as exc:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from None
+    return _clip(merged)

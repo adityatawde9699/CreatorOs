@@ -1079,3 +1079,28 @@ mark {
   flex-direction: column;
   gap: 4px;
 }
+.trimmer {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.zoomwave {
+  width: 100%;
+  height: 96px;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  --clip-shade: var(--accent-soft);
+}
+.zoomwave-dragging {
+  cursor: ew-resize;
+}
+.trimmer-controls {
+  gap: 16px;
+}
+.trimmer-words {
+  margin: 0;
+  line-height: 1.5;
+}

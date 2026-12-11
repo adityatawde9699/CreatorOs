@@ -425,8 +425,39 @@
         "title": "ClaimsPage",
         "type": "object"
       },
+      "ClipMerge": {
+        "properties": {
+          "clip_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 2,
+            "title": "Clip Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "clip_ids"
+        ],
+        "title": "ClipMerge",
+        "type": "object"
+      },
       "ClipOut": {
         "properties": {
+          "adjusted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjusted At"
+          },
           "end_seconds": {
             "title": "End Seconds",
             "type": "number"
@@ -486,7 +517,8 @@
           "start_seconds",
           "end_seconds",
           "title",
-          "status_changed_at"
+          "status_changed_at",
+          "adjusted_at"
         ],
         "title": "ClipOut",
         "type": "object"
@@ -503,13 +535,41 @@
       },
       "ClipUpdate": {
         "properties": {
+          "end_seconds": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Seconds"
+          },
+          "start_seconds": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Seconds"
+          },
           "status": {
-            "$ref": "#/components/schemas/ClipStatus"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClipStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
-        "required": [
-          "status"
-        ],
         "title": "ClipUpdate",
         "type": "object"
       },
@@ -2950,13 +3010,6 @@
             ],
             "title": "Data Destination"
           },
-          "earlier_clips": {
-            "items": {
-              "$ref": "#/components/schemas/ClipOut"
-            },
-            "title": "Earlier Clips",
-            "type": "array"
-          },
           "error": {
             "anyOf": [
               {
@@ -3017,6 +3070,13 @@
               "$ref": "#/components/schemas/MomentOut"
             },
             "title": "Moments",
+            "type": "array"
+          },
+          "other_clips": {
+            "items": {
+              "$ref": "#/components/schemas/ClipOut"
+            },
+            "title": "Other Clips",
             "type": "array"
           },
           "prompt_ref": {
@@ -3084,7 +3144,7 @@
           "created_at",
           "finished_at",
           "moments",
-          "earlier_clips"
+          "other_clips"
         ],
         "title": "MomentsPage",
         "type": "object"
@@ -6575,9 +6635,56 @@
         ]
       }
     },
+    "/clips/merge": {
+      "post": {
+        "description": "Join clips of one media item into one that covers them all; the originals go.",
+        "operationId": "merge_clips_clips_merge_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClipMerge"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClipOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Merge Clips",
+        "tags": [
+          "moments"
+        ]
+      }
+    },
     "/clips/{clip_id}": {
       "patch": {
-        "description": "Favourite, reject, approve, or return a clip to the candidates.",
+        "description": "Favourite, reject, approve or reset a clip, and/or trim it (edges snap to words).",
         "operationId": "update_clip_clips__clip_id__patch",
         "parameters": [
           {

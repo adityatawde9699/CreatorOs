@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+import { ClipTrimmer } from "@/components/media/ClipTrimmer";
 import { MomentCard } from "@/components/media/MomentCard";
 import { Notice, Progress, StatusBadge } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api/client";
 import type { ClipOut, DetectionSettings, MomentsPage } from "@/lib/api/types";
 import { formatClock, formatDate, formatInt } from "@/lib/format";
 import { TERMINAL, useJobStream } from "@/lib/jobs";
-import { mediaStatusLabel } from "@/lib/media";
+import { mediaStatusLabel, type Waveform as Peaks } from "@/lib/media";
 import { bySignalOrder, CLIP_STATUS_LABEL, SIGNAL_LABEL } from "@/lib/moments";
 import { useLoad } from "@/lib/useLoad";
 
@@ -21,11 +22,17 @@ export function MomentsPanel({
   time,
   canWrite,
   onSeek,
+  onPlayRange,
+  peaks,
+  duration,
 }: {
   mediaId: string;
   time: number;
   canWrite: boolean;
   onSeek: (seconds: number) => void;
+  onPlayRange: (start: number, end: number) => void;
+  peaks: Peaks | null;
+  duration: number;
 }) {
   const path = useMemo(() => ({ media_id: mediaId }), [mediaId]);
   const loaded = useLoad<MomentsPage | null>(async () => {
@@ -40,6 +47,8 @@ export function MomentsPanel({
   const [draft, setDraft] = useState<DetectionSettings | null>(null);
   const [keywords, setKeywords] = useState<string | null>(null);
   const [hideRejected, setHideRejected] = useState(false);
+  const [trimming, setTrimming] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const running = page && (page.status === "queued" || page.status === "running");
   const job = useJobStream(running ? page.job_id : null);
@@ -81,6 +90,37 @@ export function MomentsPanel({
     });
     if (!data) setError(errorMessage(err, "Could not update the clip."));
     await load();
+  }
+
+  async function trim(clipId: string, start: number, end: number): Promise<string | null> {
+    const { data, error: err } = await api.PATCH("/clips/{clip_id}", {
+      params: { path: { clip_id: clipId } },
+      body: { start_seconds: start, end_seconds: end },
+    });
+    if (!data) return errorMessage(err, "Could not trim the clip.");
+    await load();
+    setTrimming(null);
+    return null;
+  }
+
+  async function mergeSelected() {
+    setError(null);
+    const { data, error: err } = await api.POST("/clips/merge", { body: { clip_ids: [...selected] } });
+    if (!data) {
+      setError(errorMessage(err, "Could not merge the clips."));
+      return;
+    }
+    setSelected(new Set());
+    await load();
+  }
+
+  function select(clipId: string, on: boolean) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(clipId);
+      else next.delete(clipId);
+      return next;
+    });
   }
 
   const moments = page?.status === "ready" ? page.moments : [];
@@ -198,7 +238,9 @@ export function MomentsPanel({
           {page ? "Find moments again" : "Find moments"}
         </button>
         {page ? (
-          <span className="subtle">Favourited, approved and rejected clips are kept; other candidates are replaced.</span>
+          <span className="subtle">
+            Clips you favourited, approved, rejected, trimmed or merged are kept; other candidates are replaced.
+          </span>
         ) : null}
       </div>
     </form>
@@ -264,6 +306,21 @@ export function MomentsPanel({
                     .map(([s, n]) => `${n} ${CLIP_STATUS_LABEL[s].toLowerCase()}`)
                     .join(" · ")}
                 </span>
+                {selected.size > 0 ? (
+                  <span className="row">
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-primary"
+                      disabled={selected.size < 2}
+                      onClick={() => void mergeSelected()}
+                    >
+                      Merge {selected.size} clips
+                    </button>
+                    <button type="button" className="btn btn-sm btn-ghost" onClick={() => setSelected(new Set())}>
+                      Clear selection
+                    </button>
+                  </span>
+                ) : null}
                 <label className="check" style={{ marginLeft: "auto" }}>
                   <input type="checkbox" checked={hideRejected} onChange={(e) => setHideRejected(e.target.checked)} />
                   Hide rejected
@@ -278,16 +335,35 @@ export function MomentsPanel({
                     canWrite={canWrite}
                     onSeek={onSeek}
                     onStatus={setStatus}
-                  />
+                    trimming={trimming === m.clip?.id}
+                    onTrim={() => setTrimming(trimming === m.clip?.id ? null : (m.clip?.id ?? null))}
+                    selected={!!m.clip && selected.has(m.clip.id)}
+                    onSelect={(on) => m.clip && select(m.clip.id, on)}
+                  >
+                    {m.clip && trimming === m.clip.id ? (
+                      <ClipTrimmer
+                        mediaId={mediaId}
+                        clip={m.clip}
+                        peaks={peaks}
+                        duration={duration}
+                        time={time}
+                        onSeek={onSeek}
+                        onPlayRange={onPlayRange}
+                        onSave={(s, e) => trim(m.clip!.id, s, e)}
+                        onClose={() => setTrimming(null)}
+                      />
+                    ) : null}
+                  </MomentCard>
                 ))}
               </ol>
             </>
           )}
-          {page.earlier_clips.length > 0 ? (
+          {page.other_clips.length > 0 ? (
             <div className="stack">
-              <h3>Kept from earlier runs</h3>
+              <h3>Other clips</h3>
+              <p className="subtle">Kept from earlier runs, or merged from such clips.</p>
               <ul className="plain-list">
-                {page.earlier_clips.map((c) => (
+                {page.other_clips.map((c) => (
                   <li key={c.id} className="row">
                     <button type="button" className="btn btn-sm" onClick={() => onSeek(c.start_seconds)}>
                       ▶ {formatClock(c.start_seconds)}–{formatClock(c.end_seconds)}

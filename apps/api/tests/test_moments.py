@@ -26,7 +26,7 @@ from creatoros.ai.types import (
 from creatoros.db.session import get_sessionmaker, set_tenant
 from creatoros.main import app
 from creatoros.models import UsageRecord
-from creatoros.moments import content, features, scoring, topics
+from creatoros.moments import content, features, review, scoring, topics
 from creatoros.moments.settings import DetectionSettings
 from tests.helpers import Account, signup, upload
 
@@ -357,7 +357,7 @@ def test_detect_rank_explain_and_keep_user_choices(model: Model, tmp_path: Path)
     }  # fmt: skip
     assert again["signals"]["keywords"]["state"] == "unavailable"
     kept = [x["clip"] for x in again["moments"] if x["clip"] and x["clip"]["id"] == clip]
-    assert kept or [c for c in again["earlier_clips"] if c["id"] == clip]
+    assert kept or [c for c in again["other_clips"] if c["id"] == clip]
     assert all(x["title"] is None for x in again["moments"])  # no model, no AI titles
     assert len(model.requests) == 1
 
@@ -368,3 +368,96 @@ def test_detect_rank_explain_and_keep_user_choices(model: Model, tmp_path: Path)
         ).status_code
         == 404
     )
+
+
+def test_trimmed_edges_snap_to_words_and_keep_out_of_neighbours() -> None:
+    words = [
+        review.Word(1.0, 1.4),
+        review.Word(1.5, 2.0),
+        review.Word(3.0, 3.5),
+        review.Word(3.6, 4.0),
+    ]
+    # 1.45 is nearest the start of the second word; 3.2 nearest the end of the third
+    assert review.snap(words, 1.45, 3.2, 10.0) == (1.4, 3.6)  # stops at both neighbours
+    assert review.snap(words, 2.6, 9.0, 10.0) == (2.75, 4.4)  # lead-in fits in the pause
+    assert review.snap(words, 0.0, 0.2, 10.0)[0] == 0.75  # end never before start
+    assert review.snap([], 2.0, 50.0, 10.0) == (2.0, 10.0)  # no words: just kept in range
+    assert review.check_length(0, 0.5) and review.check_length(0, 700)
+    assert review.check_length(0, 30) is None
+
+
+def test_trim_merge_and_keep_adjusted_clips(model: Model, tmp_path: Path) -> None:
+    acct = signup(TestClient(app), "editor@example.com")
+    h = acct.headers
+    m = setup(acct, tmp_path)
+    assert acct.client.post(f"/media/{m['id']}/transcript", json={}, headers=h).status_code == 202
+    url = f"/media/{m['id']}/moments"
+    assert acct.client.post(url, json={"use_ai": False}, headers=h).status_code == 202
+    page = acct.client.get(url, headers=h).json()
+    clips = [x["clip"] for x in page["moments"]]
+    assert len(clips) >= 2
+    a = clips[0]
+
+    # Trimming snaps both edges to words: 30.5 is nearest the start of "Why", 47.9 the end of
+    # "it."; then the usual lead-in and tail are added inside the pauses.
+    r = acct.client.patch(
+        f"/clips/{a['id']}", json={"start_seconds": 30.5, "end_seconds": 47.9}, headers=h
+    )
+    assert r.status_code == 200, r.text
+    t = r.json()
+    assert (t["start_seconds"], t["end_seconds"]) == (30.15, 48.37)
+    assert t["adjusted_at"] and t["status"] == "candidate"
+    bad = acct.client.patch(
+        f"/clips/{a['id']}", json={"start_seconds": 31.0, "end_seconds": 31.2}, headers=h
+    )
+    assert bad.status_code == 400 and "at least" in bad.json()["detail"]
+    half = acct.client.patch(f"/clips/{a['id']}", json={"start_seconds": 31.0}, headers=h)
+    assert half.status_code == 422
+    both = acct.client.patch(
+        f"/clips/{a['id']}",
+        json={"start_seconds": 30.4, "end_seconds": 48.0, "status": "favourite"},
+        headers=h,
+    )
+    assert both.json()["status"] == "favourite"
+
+    # Merging two clips makes one covering both, keeping the better-ranked moment.
+    b = clips[1]
+    r = acct.client.post("/clips/merge", json={"clip_ids": [b["id"], a["id"]]}, headers=h)
+    assert r.status_code == 201, r.text
+    merged = r.json()
+    assert merged["start_seconds"] == min(both.json()["start_seconds"], b["start_seconds"])
+    assert merged["end_seconds"] == max(both.json()["end_seconds"], b["end_seconds"])
+    assert merged["moment_id"] == page["moments"][0]["id"]
+    after = acct.client.get(url, headers=h).json()
+    ids = {x["clip"]["id"] for x in after["moments"] if x["clip"]}
+    assert merged["id"] in ids and a["id"] not in ids and b["id"] not in ids
+    assert (
+        acct.client.post("/clips/merge", json={"clip_ids": [merged["id"]]}, headers=h).status_code
+        == 422
+    )
+
+    # An adjusted clip survives detecting again, even as a candidate.
+    assert acct.client.post(url, json={"use_ai": False}, headers=h).status_code == 202
+    again = acct.client.get(url, headers=h).json()
+    every = [x["clip"] for x in again["moments"] if x["clip"]] + again["other_clips"]
+    assert merged["id"] in {c["id"] for c in every}
+
+    # Clips from two different items can't be merged.
+    m2 = setup_second(acct, tmp_path)
+    assert acct.client.post(f"/media/{m2}/transcript", json={}, headers=h).status_code == 202
+    assert (
+        acct.client.post(f"/media/{m2}/moments", json={"use_ai": False}, headers=h).status_code
+        == 202
+    )
+    other = acct.client.get(f"/media/{m2}/moments", headers=h).json()["moments"][0]["clip"]
+    r = acct.client.post("/clips/merge", json={"clip_ids": [merged["id"], other["id"]]}, headers=h)
+    assert r.status_code == 400 and "same media item" in r.json()["detail"]
+
+
+def setup_second(acct: Account, tmp_path: Path) -> str:
+    wav = tmp_path / "second.wav"
+    _noise(wav, seconds=80, burst=(10, 11))
+    file = upload(acct, "second.wav", wav.read_bytes(), purpose="media")
+    r = acct.client.post("/media", json={"file_id": file["id"]}, headers=acct.headers)
+    media_id: str = r.json()["id"]
+    return media_id

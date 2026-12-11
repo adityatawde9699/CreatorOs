@@ -20,16 +20,29 @@ export function MomentCard({
   canWrite,
   onSeek,
   onStatus,
+  trimming,
+  onTrim,
+  selected,
+  onSelect,
+  children,
 }: {
   moment: MomentOut;
   playing: boolean;
   canWrite: boolean;
   onSeek: (seconds: number) => void;
   onStatus: (clipId: string, status: Status) => Promise<void>;
+  trimming: boolean;
+  onTrim: () => void;
+  selected: boolean;
+  onSelect: (on: boolean) => void;
+  children?: React.ReactNode;
 }) {
   const [busy, setBusy] = useState(false);
   const clip = moment.clip;
-  const length = moment.end_seconds - moment.start_seconds;
+  const start = clip?.start_seconds ?? moment.start_seconds;
+  const end = clip?.end_seconds ?? moment.end_seconds;
+  const length = end - start;
+  const moved = clip && (clip.start_seconds !== moment.start_seconds || clip.end_seconds !== moment.end_seconds);
   const signals = bySignalOrder(Object.entries(moment.signals));
 
   async function set(status: Status) {
@@ -46,10 +59,13 @@ export function MomentCard({
     >
       <div className="moment-head">
         <span className="moment-rank">#{moment.rank}</span>
-        <button type="button" className="btn btn-sm" onClick={() => onSeek(moment.start_seconds)}>
-          ▶ {formatClock(moment.start_seconds)}–{formatClock(moment.end_seconds)}
+        <button type="button" className="btn btn-sm" onClick={() => onSeek(start)}>
+          ▶ {formatClock(start)}–{formatClock(end)}
         </button>
-        <span className="subtle">{Math.round(length)} s</span>
+        <span className="subtle">
+          {Math.round(length)} s
+          {moved ? ` · ${clip.adjusted_at ? "adjusted" : "kept"}; detected as ${formatClock(moment.start_seconds)}–${formatClock(moment.end_seconds)}` : ""}
+        </span>
         <span className="moment-score" title="Weighted sum of the signals below">
           Score {Math.round(moment.score * 100)} / 100
         </span>
@@ -99,6 +115,13 @@ export function MomentCard({
       </details>
       {canWrite && clip ? (
         <div className="row" role="group" aria-label={`Decide on moment ${moment.rank}`}>
+          <label className="check">
+            <input type="checkbox" checked={selected} onChange={(e) => onSelect(e.target.checked)} />
+            Select to merge
+          </label>
+          <button type="button" className="btn btn-sm" aria-expanded={trimming} onClick={onTrim}>
+            {trimming ? "Close trim" : "Trim"}
+          </button>
           {ACTIONS.map(([status, label]) => (
             <button
               key={status}
@@ -113,6 +136,7 @@ export function MomentCard({
           ))}
         </div>
       ) : null}
+      {children}
     </li>
   );
 }

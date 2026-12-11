@@ -89,6 +89,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/clips/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Merge Clips
+         * @description Join clips of one media item into one that covers them all; the originals go.
+         */
+        post: operations["merge_clips_clips_merge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/clips/{clip_id}": {
         parameters: {
             query?: never;
@@ -104,7 +124,7 @@ export interface paths {
         head?: never;
         /**
          * Update Clip
-         * @description Favourite, reject, approve, or return a clip to the candidates.
+         * @description Favourite, reject, approve or reset a clip, and/or trim it (edges snap to words).
          */
         patch: operations["update_clip_clips__clip_id__patch"];
         trace?: never;
@@ -1358,8 +1378,15 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** ClipMerge */
+        ClipMerge: {
+            /** Clip Ids */
+            clip_ids: string[];
+        };
         /** ClipOut */
         ClipOut: {
+            /** Adjusted At */
+            adjusted_at: string | null;
             /** End Seconds */
             end_seconds: number;
             /**
@@ -1384,7 +1411,11 @@ export interface components {
         ClipStatus: "candidate" | "favourite" | "rejected" | "approved";
         /** ClipUpdate */
         ClipUpdate: {
-            status: components["schemas"]["ClipStatus"];
+            /** End Seconds */
+            end_seconds?: number | null;
+            /** Start Seconds */
+            start_seconds?: number | null;
+            status?: components["schemas"]["ClipStatus"] | null;
         };
         /** ComparedDraft */
         ComparedDraft: {
@@ -2197,8 +2228,6 @@ export interface components {
             created_at: string;
             /** Data Destination */
             data_destination: string | null;
-            /** Earlier Clips */
-            earlier_clips: components["schemas"]["ClipOut"][];
             /** Error */
             error: string | null;
             /** Finished At */
@@ -2216,6 +2245,8 @@ export interface components {
             moment_count: number;
             /** Moments */
             moments: components["schemas"]["MomentOut"][];
+            /** Other Clips */
+            other_clips: components["schemas"]["ClipOut"][];
             /** Prompt Ref */
             prompt_ref: string | null;
             /** Provider */
@@ -3496,6 +3527,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    merge_clips_clips_merge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClipMerge"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClipOut"];
                 };
             };
             /** @description Validation Error */

@@ -127,3 +127,5 @@ class Clip(IdMixin, TimestampMixin, Base):
     end_seconds: Mapped[float] = mapped_column(Float)
     title: Mapped[str | None] = mapped_column(String(200))
     status_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Set when the user trims or merges it: such a clip is kept when moments are detected again.
+    adjusted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
