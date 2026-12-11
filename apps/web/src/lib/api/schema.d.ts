@@ -623,6 +623,32 @@ export interface paths {
         patch: operations["edit_segment_media__media_id__transcript_segments__segment_id__patch"];
         trace?: never;
     };
+    "/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Profiles
+         * @description The workspace's creator, brand and audience profiles, each value with its provenance.
+         */
+        get: operations["get_profiles_profiles_get"];
+        /**
+         * Update Profile
+         * @description Set or clear fields of one profile. People may mark values as their own statement
+         *     (`user_provided`) or as a guess (`hypothesis`); `observed` and `measured` come only from
+         *     computed data.
+         */
+        put: operations["update_profile_profiles_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects": {
         parameters: {
             query?: never;
@@ -1366,6 +1392,28 @@ export interface components {
             /** Monthly Ai Budget Usd */
             monthly_ai_budget_usd?: number | string | null;
         };
+        /** AttributeIn */
+        AttributeIn: {
+            /** Note */
+            note?: string | null;
+            /** @default user_provided */
+            provenance?: components["schemas"]["Provenance"];
+            /** Value */
+            value: string | string[];
+        };
+        /** AttributeOut */
+        AttributeOut: {
+            /** Note */
+            note: string | null;
+            provenance: components["schemas"]["Provenance"];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Value */
+            value: unknown;
+        };
         /** CheckOut */
         CheckOut: {
             /** Detail */
@@ -2033,6 +2081,27 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** FieldOut */
+        FieldOut: {
+            attribute: components["schemas"]["AttributeOut"] | null;
+            /** Choices */
+            choices: string[];
+            /** Help */
+            help: string;
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "text" | "long_text" | "list" | "choice" | "choices" | "colours" | "image";
+            /** Label */
+            label: string;
+            /** Max Chars */
+            max_chars: number;
+            /** Max Items */
+            max_items: number;
+        };
         /** FileOut */
         FileOut: {
             /** Completed At */
@@ -2561,6 +2630,37 @@ export interface components {
             /** Text */
             text?: string | null;
         };
+        /** ProfileOut */
+        ProfileOut: {
+            /** Fields */
+            fields: components["schemas"]["FieldOut"][];
+            /** Help */
+            help: string;
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "creator" | "brand" | "audience";
+            /** Name */
+            name: string;
+        };
+        /** ProfileUpdate */
+        ProfileUpdate: {
+            /** Attributes */
+            attributes: {
+                [key: string]: components["schemas"]["AttributeIn"] | null;
+            };
+            /**
+             * Profile
+             * @enum {string}
+             */
+            profile: "creator" | "brand" | "audience";
+        };
+        /** ProfilesOut */
+        ProfilesOut: {
+            /** Profiles */
+            profiles: components["schemas"]["ProfileOut"][];
+        };
         /** ProjectClaimOut */
         ProjectClaimOut: {
             /** Chunk Id */
@@ -2762,6 +2862,11 @@ export interface components {
             /** Sentence Start */
             sentence_start: number;
         };
+        /**
+         * Provenance
+         * @enum {string}
+         */
+        Provenance: "user_provided" | "observed" | "measured" | "hypothesis";
         /** ProviderConfigCreate */
         ProviderConfigCreate: {
             /** Api Key */
@@ -5101,6 +5206,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SegmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_profiles_profiles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfilesOut"];
+                };
+            };
+        };
+    };
+    update_profile_profiles_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfilesOut"];
                 };
             };
             /** @description Validation Error */

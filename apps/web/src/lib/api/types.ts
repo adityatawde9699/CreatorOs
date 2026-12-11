@@ -36,3 +36,6 @@ export type RenderSettings = Schemas["RenderSettings"];
 export type MetadataOut = Schemas["MetadataOut"];
 export type MediaStats = Schemas["MediaStats"];
 export type DetectionSettings = Schemas["DetectionSettings"];
+export type ProfilesOut = Schemas["ProfilesOut"];
+export type ProfileOut = Schemas["ProfileOut"];
+export type ProfileFieldOut = Schemas["FieldOut"];

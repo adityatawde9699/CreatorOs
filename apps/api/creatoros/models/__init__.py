@@ -42,6 +42,7 @@ from creatoros.models.moments import (
     MomentDetection,
     RenderStatus,
 )
+from creatoros.models.profiles import ProfileAttribute, Provenance
 from creatoros.models.sources import (
     ChunkEmbedding,
     EvidenceChunk,
@@ -61,6 +62,7 @@ from creatoros.models.verification import (
 
 # Tables isolated per workspace by Postgres row-level security (see the RLS migration).
 TENANT_TABLES = (
+    "profile_attribute",
     "processing_job",
     "usage_record",
     "provider_config",
@@ -134,8 +136,10 @@ __all__ = [
     "ModelPrice",
     "MomentDetection",
     "ProcessingJob",
+    "ProfileAttribute",
     "ProjectClaim",
     "ProjectSource",
+    "Provenance",
     "ProviderConfig",
     "RefreshToken",
     "RenderStatus",

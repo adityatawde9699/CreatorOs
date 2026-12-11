@@ -68,6 +68,79 @@
         "title": "AISettingsUpdate",
         "type": "object"
       },
+      "AttributeIn": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance",
+            "default": "user_provided"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "title": "AttributeIn",
+        "type": "object"
+      },
+      "AttributeOut": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value"
+          }
+        },
+        "required": [
+          "value",
+          "provenance",
+          "note",
+          "updated_at"
+        ],
+        "title": "AttributeOut",
+        "type": "object"
+      },
       "CheckOut": {
         "properties": {
           "detail": {
@@ -2037,6 +2110,72 @@
         "title": "ExtractionOut",
         "type": "object"
       },
+      "FieldOut": {
+        "properties": {
+          "attribute": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttributeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "choices": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "help": {
+            "title": "Help",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "text",
+              "long_text",
+              "list",
+              "choice",
+              "choices",
+              "colours",
+              "image"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "max_chars": {
+            "title": "Max Chars",
+            "type": "integer"
+          },
+          "max_items": {
+            "title": "Max Items",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "kind",
+          "help",
+          "max_chars",
+          "max_items",
+          "choices",
+          "attribute"
+        ],
+        "title": "FieldOut",
+        "type": "object"
+      },
       "FileOut": {
         "properties": {
           "completed_at": {
@@ -3801,6 +3940,93 @@
         "title": "Problem",
         "type": "object"
       },
+      "ProfileOut": {
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldOut"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "help": {
+            "title": "Help",
+            "type": "string"
+          },
+          "id": {
+            "enum": [
+              "creator",
+              "brand",
+              "audience"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "help",
+          "fields"
+        ],
+        "title": "ProfileOut",
+        "type": "object"
+      },
+      "ProfileUpdate": {
+        "properties": {
+          "attributes": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AttributeIn"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxProperties": 20,
+            "minProperties": 1,
+            "title": "Attributes",
+            "type": "object"
+          },
+          "profile": {
+            "enum": [
+              "creator",
+              "brand",
+              "audience"
+            ],
+            "title": "Profile",
+            "type": "string"
+          }
+        },
+        "required": [
+          "profile",
+          "attributes"
+        ],
+        "title": "ProfileUpdate",
+        "type": "object"
+      },
+      "ProfilesOut": {
+        "properties": {
+          "profiles": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileOut"
+            },
+            "title": "Profiles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "profiles"
+        ],
+        "title": "ProfilesOut",
+        "type": "object"
+      },
       "ProjectClaimOut": {
         "properties": {
           "chunk_id": {
@@ -4330,6 +4556,16 @@
         ],
         "title": "ProposalOut",
         "type": "object"
+      },
+      "Provenance": {
+        "enum": [
+          "user_provided",
+          "observed",
+          "measured",
+          "hypothesis"
+        ],
+        "title": "Provenance",
+        "type": "string"
       },
       "ProviderConfigCreate": {
         "properties": {
@@ -9313,6 +9549,78 @@
         "summary": "Edit Segment",
         "tags": [
           "transcripts"
+        ]
+      }
+    },
+    "/profiles": {
+      "get": {
+        "description": "The workspace's creator, brand and audience profiles, each value with its provenance.",
+        "operationId": "get_profiles_profiles_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfilesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Profiles",
+        "tags": [
+          "profiles"
+        ]
+      },
+      "put": {
+        "description": "Set or clear fields of one profile. People may mark values as their own statement\n(`user_provided`) or as a guess (`hypothesis`); `observed` and `measured` come only from\ncomputed data.",
+        "operationId": "update_profile_profiles_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfilesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Profile",
+        "tags": [
+          "profiles"
         ]
       }
     },

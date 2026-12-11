@@ -51,6 +51,7 @@ CROSS_TENANT_CASES: list[Case] = [
     Case("PATCH", "/workspaces/{workspace}/members/{user}", {"role": "viewer"}),
     Case("DELETE", "/workspaces/{workspace}/members/{user}"),
     Case("POST", "/auth/switch-workspace", {"workspace_id": "{workspace}"}),
+    Case("PUT", "/profiles", {"profile": "brand", "attributes": {"logo": {"value": "{file}"}}}),
     Case("GET", "/files/{file}"),
     Case("GET", "/files/{file}/download"),
     Case("POST", "/files/{file}/parts", {"part_numbers": [1]}),

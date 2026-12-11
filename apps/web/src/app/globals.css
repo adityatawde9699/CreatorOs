@@ -1169,3 +1169,30 @@ mark {
     grid-template-columns: 1fr;
   }
 }
+.profile-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 18px;
+}
+.profile-field-head {
+  justify-content: space-between;
+}
+.profile-meta {
+  gap: 8px 16px;
+  flex-wrap: wrap;
+}
+.profile-meta input[type="text"] {
+  flex: 1 1 240px;
+}
+.profile-choices {
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+}
