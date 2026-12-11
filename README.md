@@ -62,6 +62,9 @@ Upload video (MP4, MOV, MKV, WebM) or audio (MP3, WAV, M4A), up to 4 hours. ffpr
 ### Transcripts
 A media item's speech is transcribed by the workspace's transcription provider (Settings → AI providers). Today that is Whisper running on your own server through [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (MIT): audio never leaves the machine, the GPU is used when available, and the model is downloaded once on first use. Install it with `uv sync --extra transcription` (`make setup` does this). Transcripts keep word timings; words are grouped into segments in code, click any word to jump there, and corrections keep the timing of the words you didn't change. Export SRT, WebVTT or text. Speaker labels aren't detected yet; you can add them by editing.
 
+### Moments
+Once an item has a transcript, **Find moments** ranks stretches that could stand alone as short clips. Each candidate is a run of whole sentences between the shortest and longest length you choose, and its score is a weighted sum of signals measured in code: a question followed by a real answer, a pause or a change of pace, a loudness spike against the speaker's last 30 seconds (measured with FFmpeg's EBU R128 filter, and only counted after a few seconds of setup), your keywords (exact and near matches), and, if AI is on, topic changes from the embedding model and a content rating from the language model (labelled as an AI estimate). Loudness alone never makes a moment. Every moment shows each signal's value, weight, contribution and reason. Each moment starts as a candidate clip you can favourite, approve or reject; finding moments again keeps the clips you decided on. Laughter and applause aren't detected yet.
+
 ### Workspace members
 Owners add people who already have an account, by email, as editor or viewer (Settings → Workspace). Nothing is sent to them; removal takes effect on their next request, and a workspace always keeps an owner.
 

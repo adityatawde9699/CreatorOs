@@ -61,6 +61,7 @@ def load_handlers() -> None:
         evaluation,
         inspect_file,
         media,
+        moments,
         provider_test,
         sources,
         transcription,

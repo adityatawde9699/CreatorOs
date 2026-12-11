@@ -4,6 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { useAuth } from "@/components/AuthContext";
+import { MomentsPanel } from "@/components/media/MomentsPanel";
 import { Thumbnails } from "@/components/media/Thumbnails";
 import { TranscriptPanel } from "@/components/media/TranscriptPanel";
 import { Waveform } from "@/components/media/Waveform";
@@ -229,6 +230,9 @@ export function MediaDetailView() {
       {m.status === "ready" ? <Player media={m} time={time} onTime={setTime} seekRef={seekRef} /> : null}
       {m.status === "ready" ? (
         <TranscriptPanel mediaId={m.id} time={time} canWrite={canWrite} onSeek={(s) => seekRef.current(s)} />
+      ) : null}
+      {m.status === "ready" ? (
+        <MomentsPanel mediaId={m.id} time={time} canWrite={canWrite} onSeek={(s) => seekRef.current(s)} />
       ) : null}
 
       <section className="card stack" aria-labelledby="facts-heading">

@@ -3,6 +3,7 @@ import type { MediaOut } from "./api/types";
 export const MEDIA_STATUS_LABEL: Record<string, string> = {
   queued: "Queued",
   processing: "Processing",
+  running: "Running",
   ready: "Ready",
   failed: "Failed",
 };

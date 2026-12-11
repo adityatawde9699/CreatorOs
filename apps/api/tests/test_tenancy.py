@@ -13,6 +13,7 @@ from creatoros.db.session import get_sessionmaker, set_tenant
 from creatoros.main import app
 from creatoros.models import (
     TENANT_TABLES,
+    Clip,
     ContentCorrection,
     ContentPlan,
     ContentProject,
@@ -72,6 +73,9 @@ CROSS_TENANT_CASES: list[Case] = [
     Case("GET", "/media/{media}/transcript"),
     Case("GET", "/media/{media}/transcript/export"),
     Case("PATCH", "/media/{media}/transcript/segments/{segment}", {"text": "pwned"}),
+    Case("POST", "/media/{media}/moments", {}),
+    Case("GET", "/media/{media}/moments"),
+    Case("PATCH", "/clips/{clip}", {"status": "rejected"}),
     Case("GET", "/sources/{source}/chunks"),
     Case("POST", "/sources/{source}/reingest"),
     Case("POST", "/sources/{source}/embed"),
@@ -205,6 +209,13 @@ def victim(tenants: tuple[Account, Account]) -> Victim:
             words=[{"w": "secret", "s": 0.0, "e": 1.0, "p": 0.9}],
         )
         db.add(segment)
+        clip = Clip(
+            workspace_id=media.workspace_id,
+            asset_id=media.id,
+            start_seconds=0.0,
+            end_seconds=1.0,
+        )
+        db.add(clip)
         db.add(
             MediaDerivative(
                 workspace_id=media.workspace_id,
@@ -291,6 +302,7 @@ def victim(tenants: tuple[Account, Account]) -> Victim:
             "media": str(media.id),
             "dkind": "poster",
             "segment": str(segment.id),
+            "clip": str(clip.id),
         }
     user = alice.client.get("/me", headers=alice.headers).json()["user"]["id"]
     ids = {"workspace": alice.workspace_id, "file": file_id, "job": str(job.id), "user": user}
@@ -336,6 +348,7 @@ def _state(victim: Victim) -> tuple[object, ...]:
             media.updated_at,
             db.scalar(select(TranscriptSegment.text)),
             db.scalar(select(Transcript.updated_at)),
+            db.scalar(select(Clip.status)),
             jobs,
         )
 

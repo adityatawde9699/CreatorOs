@@ -89,6 +89,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/clips/{clip_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Clip
+         * @description Favourite, reject, approve, or return a clip to the candidates.
+         */
+        patch: operations["update_clip_clips__clip_id__patch"];
+        trace?: never;
+    };
     "/files": {
         parameters: {
             query?: never;
@@ -408,6 +428,30 @@ export interface paths {
         get: operations["derivative_url_media__media_id__derivatives__kind__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/media/{media_id}/moments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Moments
+         * @description The latest detection run with its ranked moments and each moment's clip.
+         */
+        get: operations["get_moments_media__media_id__moments_get"];
+        put?: never;
+        /**
+         * Detect
+         * @description Find and rank clip-worthy moments in the item's transcript and audio (a job).
+         */
+        post: operations["detect_media__media_id__moments_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1314,6 +1358,34 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** ClipOut */
+        ClipOut: {
+            /** End Seconds */
+            end_seconds: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Moment Id */
+            moment_id: string | null;
+            /** Start Seconds */
+            start_seconds: number;
+            status: components["schemas"]["ClipStatus"];
+            /** Status Changed At */
+            status_changed_at: string | null;
+            /** Title */
+            title: string | null;
+        };
+        /**
+         * ClipStatus
+         * @enum {string}
+         */
+        ClipStatus: "candidate" | "favourite" | "rejected" | "approved";
+        /** ClipUpdate */
+        ClipUpdate: {
+            status: components["schemas"]["ClipStatus"];
+        };
         /** ComparedDraft */
         ComparedDraft: {
             /**
@@ -1602,6 +1674,82 @@ export interface components {
             expires_in_seconds: number;
             /** Url */
             url: string;
+        };
+        /** DetectionOut */
+        DetectionOut: {
+            /** Candidate Count */
+            candidate_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Destination */
+            data_destination: string | null;
+            /** Error */
+            error: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Job Id */
+            job_id: string | null;
+            /** Model */
+            model: string | null;
+            /** Moment Count */
+            moment_count: number;
+            /** Prompt Ref */
+            prompt_ref: string | null;
+            /** Provider */
+            provider: string | null;
+            /** Provider Name */
+            provider_name: string | null;
+            settings: components["schemas"]["DetectionSettings"];
+            /** Signals */
+            signals: {
+                [key: string]: components["schemas"]["SignalState"];
+            };
+            /** Status */
+            status: string;
+        };
+        /** DetectionSettings */
+        DetectionSettings: {
+            /**
+             * Energy Threshold Db
+             * @default 13
+             */
+            energy_threshold_db?: number;
+            /** Keywords */
+            keywords?: string[];
+            /**
+             * Max Moments
+             * @default 15
+             */
+            max_moments?: number;
+            /**
+             * Max Seconds
+             * @default 60
+             */
+            max_seconds?: number;
+            /**
+             * Min Seconds
+             * @default 15
+             */
+            min_seconds?: number;
+            /**
+             * Setup Seconds
+             * @default 3
+             */
+            setup_seconds?: number;
+            /**
+             * Use Ai
+             * @default true
+             */
+            use_ai?: boolean;
+            weights?: components["schemas"]["Weights"];
         };
         /** DownloadOut */
         DownloadOut: {
@@ -2008,6 +2156,79 @@ export interface components {
             provider: string;
             /** Provider Name */
             provider_name: string;
+        };
+        /** MomentOut */
+        MomentOut: {
+            /** Category */
+            category: string | null;
+            clip: components["schemas"]["ClipOut"] | null;
+            /** End Seconds */
+            end_seconds: number;
+            /** Excerpt */
+            excerpt: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Rank */
+            rank: number;
+            /** Reason */
+            reason: string | null;
+            /** Score */
+            score: number;
+            /** Signals */
+            signals: {
+                [key: string]: components["schemas"]["SignalScore"];
+            };
+            /** Start Seconds */
+            start_seconds: number;
+            /** Title */
+            title: string | null;
+        };
+        /** MomentsPage */
+        MomentsPage: {
+            /** Candidate Count */
+            candidate_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Destination */
+            data_destination: string | null;
+            /** Earlier Clips */
+            earlier_clips: components["schemas"]["ClipOut"][];
+            /** Error */
+            error: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Job Id */
+            job_id: string | null;
+            /** Model */
+            model: string | null;
+            /** Moment Count */
+            moment_count: number;
+            /** Moments */
+            moments: components["schemas"]["MomentOut"][];
+            /** Prompt Ref */
+            prompt_ref: string | null;
+            /** Provider */
+            provider: string | null;
+            /** Provider Name */
+            provider_name: string | null;
+            settings: components["schemas"]["DetectionSettings"];
+            /** Signals */
+            signals: {
+                [key: string]: components["schemas"]["SignalState"];
+            };
+            /** Status */
+            status: string;
         };
         /** PartUrl */
         PartUrl: {
@@ -2561,6 +2782,29 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** SignalScore */
+        SignalScore: {
+            /** Contribution */
+            contribution: number;
+            /** Detail */
+            detail: string;
+            /** Value */
+            value: number;
+            /** Weight */
+            weight: number;
+        };
+        /** SignalState */
+        SignalState: {
+            /** Note */
+            note: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "used" | "unavailable";
+            /** Weight */
+            weight?: number | null;
+        };
         /** SignupRequest */
         SignupRequest: {
             /** Display Name */
@@ -3026,6 +3270,39 @@ export interface components {
             /** Verdict */
             verdict: string;
         };
+        /** Weights */
+        Weights: {
+            /**
+             * Content
+             * @default 0.35
+             */
+            content?: number;
+            /**
+             * Emphasis
+             * @default 0.1
+             */
+            emphasis?: number;
+            /**
+             * Energy
+             * @default 0.1
+             */
+            energy?: number;
+            /**
+             * Keywords
+             * @default 0.2
+             */
+            keywords?: number;
+            /**
+             * Qa
+             * @default 0.15
+             */
+            qa?: number;
+            /**
+             * Topic
+             * @default 0.1
+             */
+            topic?: number;
+        };
         /** WordOut */
         WordOut: {
             /** E */
@@ -3219,6 +3496,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_clip_clips__clip_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClipUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClipOut"];
                 };
             };
             /** @description Validation Error */
@@ -3887,6 +4199,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DerivativeUrl"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_moments_media__media_id__moments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MomentsPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    detect_media__media_id__moments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DetectionSettings"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetectionOut"];
                 };
             };
             /** @description Validation Error */

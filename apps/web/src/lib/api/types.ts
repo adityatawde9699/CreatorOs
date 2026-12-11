@@ -27,3 +27,7 @@ export type MediaDetail = Schemas["MediaDetail"];
 export type TranscriptPage = Schemas["TranscriptPage"];
 export type TranscriptOut = Schemas["TranscriptOut"];
 export type SegmentOut = Schemas["SegmentOut"];
+export type MomentsPage = Schemas["MomentsPage"];
+export type MomentOut = Schemas["MomentOut"];
+export type ClipOut = Schemas["ClipOut"];
+export type DetectionSettings = Schemas["DetectionSettings"];

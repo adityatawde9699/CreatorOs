@@ -31,6 +31,13 @@ from creatoros.models.media import (
     TranscriptSegment,
     TranscriptStatus,
 )
+from creatoros.models.moments import (
+    Clip,
+    ClipStatus,
+    DetectedMoment,
+    DetectionStatus,
+    MomentDetection,
+)
 from creatoros.models.sources import (
     ChunkEmbedding,
     EvidenceChunk,
@@ -76,6 +83,9 @@ TENANT_TABLES = (
     "media_derivative",
     "transcript",
     "transcript_segment",
+    "moment_detection",
+    "detected_moment",
+    "clip",
 )
 
 __all__ = [
@@ -92,11 +102,15 @@ __all__ = [
     "ClaimExtraction",
     "ClaimReview",
     "ClaimStatus",
+    "Clip",
+    "ClipStatus",
     "ContentCorrection",
     "ContentPlan",
     "ContentProject",
     "CorrectionProposal",
     "DerivativeKind",
+    "DetectedMoment",
+    "DetectionStatus",
     "EvidenceChunk",
     "ExtractedClaim",
     "ExtractionStatus",
@@ -109,6 +123,7 @@ __all__ = [
     "MediaStatus",
     "Membership",
     "ModelPrice",
+    "MomentDetection",
     "ProcessingJob",
     "ProjectClaim",
     "ProjectSource",

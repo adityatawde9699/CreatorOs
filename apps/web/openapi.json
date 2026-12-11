@@ -425,6 +425,94 @@
         "title": "ClaimsPage",
         "type": "object"
       },
+      "ClipOut": {
+        "properties": {
+          "end_seconds": {
+            "title": "End Seconds",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "moment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moment Id"
+          },
+          "start_seconds": {
+            "title": "Start Seconds",
+            "type": "number"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ClipStatus"
+          },
+          "status_changed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Changed At"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "id",
+          "moment_id",
+          "status",
+          "start_seconds",
+          "end_seconds",
+          "title",
+          "status_changed_at"
+        ],
+        "title": "ClipOut",
+        "type": "object"
+      },
+      "ClipStatus": {
+        "enum": [
+          "candidate",
+          "favourite",
+          "rejected",
+          "approved"
+        ],
+        "title": "ClipStatus",
+        "type": "string"
+      },
+      "ClipUpdate": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/ClipStatus"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "ClipUpdate",
+        "type": "object"
+      },
       "ComparedDraft": {
         "properties": {
           "content_id": {
@@ -1264,6 +1352,208 @@
           "expires_in_seconds"
         ],
         "title": "DerivativeUrl",
+        "type": "object"
+      },
+      "DetectionOut": {
+        "properties": {
+          "candidate_count": {
+            "title": "Candidate Count",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_destination": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Destination"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "moment_count": {
+            "title": "Moment Count",
+            "type": "integer"
+          },
+          "prompt_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Ref"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "provider_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Name"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/DetectionSettings"
+          },
+          "signals": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SignalState"
+            },
+            "title": "Signals",
+            "type": "object"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "error",
+          "settings",
+          "signals",
+          "candidate_count",
+          "moment_count",
+          "provider",
+          "provider_name",
+          "data_destination",
+          "model",
+          "prompt_ref",
+          "job_id",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "DetectionOut",
+        "type": "object"
+      },
+      "DetectionSettings": {
+        "properties": {
+          "energy_threshold_db": {
+            "default": 13,
+            "maximum": 30.0,
+            "minimum": 3.0,
+            "title": "Energy Threshold Db",
+            "type": "number"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Keywords",
+            "type": "array"
+          },
+          "max_moments": {
+            "default": 15,
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Max Moments",
+            "type": "integer"
+          },
+          "max_seconds": {
+            "default": 60,
+            "maximum": 600.0,
+            "minimum": 10.0,
+            "title": "Max Seconds",
+            "type": "number"
+          },
+          "min_seconds": {
+            "default": 15,
+            "maximum": 300.0,
+            "minimum": 5.0,
+            "title": "Min Seconds",
+            "type": "number"
+          },
+          "setup_seconds": {
+            "default": 3,
+            "maximum": 15.0,
+            "minimum": 0.0,
+            "title": "Setup Seconds",
+            "type": "number"
+          },
+          "use_ai": {
+            "default": true,
+            "title": "Use Ai",
+            "type": "boolean"
+          },
+          "weights": {
+            "$ref": "#/components/schemas/Weights"
+          }
+        },
+        "title": "DetectionSettings",
         "type": "object"
       },
       "DownloadOut": {
@@ -2542,6 +2832,261 @@
           "model"
         ],
         "title": "ModelInfo",
+        "type": "object"
+      },
+      "MomentOut": {
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "clip": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClipOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "end_seconds": {
+            "title": "End Seconds",
+            "type": "number"
+          },
+          "excerpt": {
+            "title": "Excerpt",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "signals": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SignalScore"
+            },
+            "title": "Signals",
+            "type": "object"
+          },
+          "start_seconds": {
+            "title": "Start Seconds",
+            "type": "number"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "id",
+          "rank",
+          "start_seconds",
+          "end_seconds",
+          "score",
+          "signals",
+          "excerpt",
+          "title",
+          "category",
+          "reason",
+          "clip"
+        ],
+        "title": "MomentOut",
+        "type": "object"
+      },
+      "MomentsPage": {
+        "properties": {
+          "candidate_count": {
+            "title": "Candidate Count",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_destination": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Destination"
+          },
+          "earlier_clips": {
+            "items": {
+              "$ref": "#/components/schemas/ClipOut"
+            },
+            "title": "Earlier Clips",
+            "type": "array"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "moment_count": {
+            "title": "Moment Count",
+            "type": "integer"
+          },
+          "moments": {
+            "items": {
+              "$ref": "#/components/schemas/MomentOut"
+            },
+            "title": "Moments",
+            "type": "array"
+          },
+          "prompt_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Ref"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "provider_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Name"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/DetectionSettings"
+          },
+          "signals": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SignalState"
+            },
+            "title": "Signals",
+            "type": "object"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "error",
+          "settings",
+          "signals",
+          "candidate_count",
+          "moment_count",
+          "provider",
+          "provider_name",
+          "data_destination",
+          "model",
+          "prompt_ref",
+          "job_id",
+          "created_at",
+          "finished_at",
+          "moments",
+          "earlier_clips"
+        ],
+        "title": "MomentsPage",
         "type": "object"
       },
       "PartUrl": {
@@ -4175,6 +4720,67 @@
         "title": "SentenceOut",
         "type": "object"
       },
+      "SignalScore": {
+        "properties": {
+          "contribution": {
+            "title": "Contribution",
+            "type": "number"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          },
+          "weight": {
+            "title": "Weight",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "weight",
+          "contribution",
+          "detail"
+        ],
+        "title": "SignalScore",
+        "type": "object"
+      },
+      "SignalState": {
+        "properties": {
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "used",
+              "unavailable"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight"
+          }
+        },
+        "required": [
+          "state",
+          "note"
+        ],
+        "title": "SignalState",
+        "type": "object"
+      },
       "SignupRequest": {
         "properties": {
           "display_name": {
@@ -5595,6 +6201,54 @@
         "title": "VerifiedClaimOut",
         "type": "object"
       },
+      "Weights": {
+        "properties": {
+          "content": {
+            "default": 0.35,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Content",
+            "type": "number"
+          },
+          "emphasis": {
+            "default": 0.1,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Emphasis",
+            "type": "number"
+          },
+          "energy": {
+            "default": 0.1,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Energy",
+            "type": "number"
+          },
+          "keywords": {
+            "default": 0.2,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Keywords",
+            "type": "number"
+          },
+          "qa": {
+            "default": 0.15,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Qa",
+            "type": "number"
+          },
+          "topic": {
+            "default": 0.1,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Topic",
+            "type": "number"
+          }
+        },
+        "title": "Weights",
+        "type": "object"
+      },
       "WordOut": {
         "properties": {
           "e": {
@@ -5918,6 +6572,65 @@
         "summary": "Switch Workspace",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/clips/{clip_id}": {
+      "patch": {
+        "description": "Favourite, reject, approve, or return a clip to the candidates.",
+        "operationId": "update_clip_clips__clip_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clip_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Clip Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClipUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClipOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Clip",
+        "tags": [
+          "moments"
         ]
       }
     },
@@ -7016,6 +7729,112 @@
         "summary": "Derivative Url",
         "tags": [
           "media"
+        ]
+      }
+    },
+    "/media/{media_id}/moments": {
+      "get": {
+        "description": "The latest detection run with its ranked moments and each moment's clip.",
+        "operationId": "get_moments_media__media_id__moments_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "media_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Media Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MomentsPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Moments",
+        "tags": [
+          "moments"
+        ]
+      },
+      "post": {
+        "description": "Find and rank clip-worthy moments in the item's transcript and audio (a job).",
+        "operationId": "detect_media__media_id__moments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "media_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Media Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DetectionSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Detect",
+        "tags": [
+          "moments"
         ]
       }
     },
