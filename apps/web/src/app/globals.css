@@ -385,6 +385,7 @@ input[type="password"],
 input[type="url"],
 input[type="number"],
 input[type="month"],
+input[type="date"],
 input[type="search"],
 textarea,
 select {
@@ -1195,4 +1196,43 @@ mark {
   height: 22px;
   border-radius: 6px;
   border: 1px solid var(--border-strong);
+}
+.import-mapper {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin: 0;
+}
+.import-mapper legend {
+  padding: 0 4px;
+}
+.import-mapper h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.mapper-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px 16px;
+}
+.sample-table th,
+.sample-table td {
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.import-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+td.num,
+th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+table caption {
+  text-align: left;
+  padding-bottom: 6px;
 }

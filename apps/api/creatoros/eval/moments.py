@@ -99,7 +99,11 @@ def markdown(result: dict[str, Any], meta: dict[str, Any]) -> str:
             f"{r['matched']} | {_pct(r['precision'])} | {_pct(r['recall'])} | {_pct(r['f1'])} | "
             f"{_num(r['mean_iou'])} |"
         )
-    lines += ["", f"With only {result['rows'][0]['marked']} marked moments, treat these as "
-              "indicative: one match more or less moves recall by "
-              f"{1 / result['rows'][0]['marked']:.0%}.", ""]  # fmt: skip
+    lines += [
+        "",
+        f"With only {result['rows'][0]['marked']} marked moments, treat these as "
+        "indicative: one match more or less moves recall by "
+        f"{1 / result['rows'][0]['marked']:.0%}.",
+        "",
+    ]
     return "\n".join(lines)

@@ -13,9 +13,26 @@ MIN_SENTENCE_SECONDS = 2.0  # don't end a segment on a full stop before this muc
 _SENTENCE_END = re.compile(r"[.!?…][\"')\]]*$")
 # Titles and abbreviations that end in a full stop without ending the sentence.
 _ABBREVIATIONS = {
-    "mr.", "mrs.", "ms.", "dr.", "prof.", "st.", "sr.", "jr.", "vs.", "etc.", "e.g.", "i.e.",
-    "mt.", "no.", "approx.", "dept.", "inc.", "ltd.", "co.",
-}  # fmt: skip
+    "mr.",
+    "mrs.",
+    "ms.",
+    "dr.",
+    "prof.",
+    "st.",
+    "sr.",
+    "jr.",
+    "vs.",
+    "etc.",
+    "e.g.",
+    "i.e.",
+    "mt.",
+    "no.",
+    "approx.",
+    "dept.",
+    "inc.",
+    "ltd.",
+    "co.",
+}
 
 
 def _ends_sentence(word: str) -> bool:

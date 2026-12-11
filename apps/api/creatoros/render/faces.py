@@ -44,10 +44,29 @@ def sample_size(width: int, height: int) -> tuple[int, int]:
 def sample_command(src: str, start: float, duration: float, size: tuple[int, int]) -> list[str]:
     """Raw BGR frames, SAMPLE_FPS per second, scaled to `size`, on stdout."""
     w, h = size
-    return ["ffmpeg", "-hide_banner", "-nostdin", "-loglevel", "error",
-            "-ss", f"{start:.3f}", "-t", f"{duration:.3f}", "-i", src, "-map", "0:v:0", "-an",
-            "-vf", f"fps={SAMPLE_FPS},scale={w}:{h}", "-pix_fmt", "bgr24", "-f", "rawvideo",
-            "pipe:1"]  # fmt: skip
+    return [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-loglevel",
+        "error",
+        "-ss",
+        f"{start:.3f}",
+        "-t",
+        f"{duration:.3f}",
+        "-i",
+        src,
+        "-map",
+        "0:v:0",
+        "-an",
+        "-vf",
+        f"fps={SAMPLE_FPS},scale={w}:{h}",
+        "-pix_fmt",
+        "bgr24",
+        "-f",
+        "rawvideo",
+        "pipe:1",
+    ]
 
 
 def frames(cmd: list[str], size: tuple[int, int], timeout: float) -> Iterator[np.ndarray]:

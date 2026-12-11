@@ -122,10 +122,22 @@ def measure_command(src: str, start: float, duration: float, gain_db: float) -> 
     """Loudness of the clip's audio after `level_chain(gain_db)`: an ebur128 summary on stderr.
     Audio only, so it runs many times faster than real time."""
     return [
-        "ffmpeg", "-hide_banner", "-nostdin", "-nostats", "-loglevel", "info",
-        *_seek(src, start, duration), "-map", "0:a:0", "-vn",
-        "-af", f"{level_chain(gain_db)},ebur128=peak=true", "-f", "null", "-",
-    ]  # fmt: skip
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-nostats",
+        "-loglevel",
+        "info",
+        *_seek(src, start, duration),
+        "-map",
+        "0:a:0",
+        "-vn",
+        "-af",
+        f"{level_chain(gain_db)},ebur128=peak=true",
+        "-f",
+        "null",
+        "-",
+    ]
 
 
 def next_gain(gain_db: float, measured_lufs: float) -> float | None:
@@ -151,21 +163,68 @@ def render_command(
 ) -> list[str]:
     """The render: 1080x1920 H.264 High + AAC 48 kHz stereo, +faststart, progress on stdout."""
     return [
-        *_BASE, "-progress", "pipe:1", "-nostats",
+        *_BASE,
+        "-progress",
+        "pipe:1",
+        "-nostats",
         *_seek(src, start, duration),
-        "-filter_complex", filter_graph(s, ass_path, gain_db, face),
-        "-map", "[vout]", "-map", "[aout]",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-profile:v", "high",
-        "-pix_fmt", "yuv420p", "-r", str(FPS), "-g", str(FPS * 2),
-        "-c:a", "aac", "-b:a", "160k", "-ar", str(AUDIO_RATE), "-ac", "2",
-        "-t", _num(duration), "-movflags", "+faststart", "-f", "mp4", dst,
-    ]  # fmt: skip
+        "-filter_complex",
+        filter_graph(s, ass_path, gain_db, face),
+        "-map",
+        "[vout]",
+        "-map",
+        "[aout]",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "medium",
+        "-crf",
+        "20",
+        "-profile:v",
+        "high",
+        "-pix_fmt",
+        "yuv420p",
+        "-r",
+        str(FPS),
+        "-g",
+        str(FPS * 2),
+        "-c:a",
+        "aac",
+        "-b:a",
+        "160k",
+        "-ar",
+        str(AUDIO_RATE),
+        "-ac",
+        "2",
+        "-t",
+        _num(duration),
+        "-movflags",
+        "+faststart",
+        "-f",
+        "mp4",
+        dst,
+    ]
 
 
 def loudness_command(path: str) -> list[str]:
     """Integrated loudness and true peak of a finished render (ebur128 summary on stderr)."""
-    return ["ffmpeg", "-hide_banner", "-nostdin", "-nostats", "-loglevel", "info", "-i", path,
-            "-map", "0:a:0", "-af", "ebur128=peak=true", "-f", "null", "-"]  # fmt: skip
+    return [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-nostats",
+        "-loglevel",
+        "info",
+        "-i",
+        path,
+        "-map",
+        "0:a:0",
+        "-af",
+        "ebur128=peak=true",
+        "-f",
+        "null",
+        "-",
+    ]
 
 
 def parse_ebur128(stderr: str) -> tuple[float, float]:

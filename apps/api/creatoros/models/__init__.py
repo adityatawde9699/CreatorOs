@@ -1,5 +1,13 @@
 from creatoros.models.ai import AIResponseCache, ModelPrice
 from creatoros.models.audit import AuditLog
+from creatoros.models.channels import (
+    Channel,
+    ChannelImport,
+    ImportStatus,
+    MetricSource,
+    PerformanceSnapshot,
+    Video,
+)
 from creatoros.models.claims import (
     CLAIM_TYPES,
     ClaimExtraction,
@@ -62,6 +70,10 @@ from creatoros.models.verification import (
 
 # Tables isolated per workspace by Postgres row-level security (see the RLS migration).
 TENANT_TABLES = (
+    "channel",
+    "channel_video",
+    "channel_import",
+    "performance_snapshot",
     "profile_attribute",
     "processing_job",
     "usage_record",
@@ -106,6 +118,8 @@ __all__ = [
     "VERDICTS",
     "AIResponseCache",
     "AuditLog",
+    "Channel",
+    "ChannelImport",
     "ChunkEmbedding",
     "ClaimExtraction",
     "ClaimReview",
@@ -127,14 +141,17 @@ __all__ = [
     "FilePurpose",
     "FileStatus",
     "GeneratedContent",
+    "ImportStatus",
     "JobStatus",
     "MediaAsset",
     "MediaDerivative",
     "MediaStatus",
     "Membership",
     "MetadataStatus",
+    "MetricSource",
     "ModelPrice",
     "MomentDetection",
+    "PerformanceSnapshot",
     "ProcessingJob",
     "ProfileAttribute",
     "ProjectClaim",
@@ -156,5 +173,6 @@ __all__ = [
     "User",
     "VerificationRun",
     "VerifiedClaim",
+    "Video",
     "Workspace",
 ]

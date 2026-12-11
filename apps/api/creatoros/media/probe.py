@@ -35,9 +35,15 @@ class Probe:
 
 def run_ffprobe(path: str) -> dict[str, Any]:
     cmd = [
-        "ffprobe", "-v", "error", "-print_format", "json",
-        "-show_format", "-show_streams", path,
-    ]  # fmt: skip
+        "ffprobe",
+        "-v",
+        "error",
+        "-print_format",
+        "json",
+        "-show_format",
+        "-show_streams",
+        path,
+    ]
     try:
         out = subprocess.run(  # noqa: S603 -- argument list, no shell; path is ours
             cmd, capture_output=True, timeout=PROBE_TIMEOUT_SECONDS, check=False, text=True
@@ -79,10 +85,22 @@ def _rotation(stream: dict[str, Any]) -> int:
 def _trim(data: dict[str, Any]) -> dict[str, Any]:
     """Keep what's useful for support and later steps; drop tags that may hold personal data."""
     keep_stream = (
-        "index", "codec_type", "codec_name", "profile", "width", "height", "pix_fmt",
-        "r_frame_rate", "avg_frame_rate", "sample_rate", "channels", "channel_layout",
-        "bit_rate", "duration", "disposition",
-    )  # fmt: skip
+        "index",
+        "codec_type",
+        "codec_name",
+        "profile",
+        "width",
+        "height",
+        "pix_fmt",
+        "r_frame_rate",
+        "avg_frame_rate",
+        "sample_rate",
+        "channels",
+        "channel_layout",
+        "bit_rate",
+        "duration",
+        "disposition",
+    )
     fmt = data.get("format") or {}
     return {
         "format": {k: fmt.get(k) for k in ("format_name", "duration", "bit_rate", "nb_streams")},
@@ -95,14 +113,18 @@ def interpret(data: dict[str, Any], *, max_duration_seconds: float) -> Probe:
     streams = data.get("streams") or []
     fmt = data.get("format") or {}
     video = [
-        s for s in streams
+        s
+        for s in streams
         if s.get("codec_type") == "video" and not (s.get("disposition") or {}).get(_COVER_ART)
-    ]  # fmt: skip
+    ]
     audio = [s for s in streams if s.get("codec_type") == "audio"]
     if not video and not audio:
         raise ProbeError("The file has no video or audio stream.")
-    durations = [float(x) for x in [fmt.get("duration")] + [s.get("duration") for s in streams]
-                 if x not in (None, "N/A")]  # fmt: skip
+    durations = [
+        float(x)
+        for x in [fmt.get("duration")] + [s.get("duration") for s in streams]
+        if x not in (None, "N/A")
+    ]
     duration = max(durations) if durations else 0.0
     if duration <= 0:
         raise ProbeError("The file's duration could not be read.")

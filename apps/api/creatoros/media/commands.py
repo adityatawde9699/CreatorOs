@@ -18,8 +18,17 @@ SPRITE_LONG_SIDE = 160
 POSTER_LONG_SIDE = 640
 WAV_RATE = 16_000
 
-_BASE = ["ffmpeg", "-hide_banner", "-nostdin", "-y", "-loglevel", "error",
-         "-progress", "pipe:1", "-nostats"]  # fmt: skip
+_BASE = [
+    "ffmpeg",
+    "-hide_banner",
+    "-nostdin",
+    "-y",
+    "-loglevel",
+    "error",
+    "-progress",
+    "pipe:1",
+    "-nostats",
+]
 
 
 def _even(n: float) -> int:
@@ -41,25 +50,80 @@ def fit_long(width: int, height: int, *, long_side: int) -> tuple[int, int]:
 def proxy(src: str, dst: str, p: Probe) -> list[str]:
     """Browser playback copy: 720p H.264 + AAC MP4 (or AAC M4A for audio), fast start."""
     if p.kind == "audio":
-        return [*_BASE, "-i", src, "-map", "0:a:0", "-vn", "-c:a", "aac", "-b:a", "128k",
-                "-movflags", "+faststart", "-f", "mp4", dst]  # fmt: skip
+        return [
+            *_BASE,
+            "-i",
+            src,
+            "-map",
+            "0:a:0",
+            "-vn",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "128k",
+            "-movflags",
+            "+faststart",
+            "-f",
+            "mp4",
+            dst,
+        ]
     assert p.width and p.height
     w, h = fit(p.width, p.height, short_side=PROXY_SHORT_SIDE)
     return [
-        *_BASE, "-i", src, "-map", "0:v:0", "-map", "0:a:0?",
-        "-vf", f"scale={w}:{h}:flags=bicubic,setsar=1",
-        "-fpsmax", str(PROXY_MAX_FPS),
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-pix_fmt", "yuv420p",
-        "-force_key_frames", f"expr:gte(t,n_forced*{KEYFRAME_SECONDS})",
-        "-c:a", "aac", "-b:a", "128k", "-ac", "2",
-        "-movflags", "+faststart", "-f", "mp4", dst,
-    ]  # fmt: skip
+        *_BASE,
+        "-i",
+        src,
+        "-map",
+        "0:v:0",
+        "-map",
+        "0:a:0?",
+        "-vf",
+        f"scale={w}:{h}:flags=bicubic,setsar=1",
+        "-fpsmax",
+        str(PROXY_MAX_FPS),
+        "-c:v",
+        "libx264",
+        "-preset",
+        "veryfast",
+        "-crf",
+        "26",
+        "-pix_fmt",
+        "yuv420p",
+        "-force_key_frames",
+        f"expr:gte(t,n_forced*{KEYFRAME_SECONDS})",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "128k",
+        "-ac",
+        "2",
+        "-movflags",
+        "+faststart",
+        "-f",
+        "mp4",
+        dst,
+    ]
 
 
 def wav(src: str, dst: str) -> list[str]:
     """16 kHz mono 16-bit PCM: what speech models and the audio signals read."""
-    return [*_BASE, "-i", src, "-map", "0:a:0", "-vn", "-ac", "1", "-ar", str(WAV_RATE),
-            "-c:a", "pcm_s16le", "-f", "wav", dst]  # fmt: skip
+    return [
+        *_BASE,
+        "-i",
+        src,
+        "-map",
+        "0:a:0",
+        "-vn",
+        "-ac",
+        "1",
+        "-ar",
+        str(WAV_RATE),
+        "-c:a",
+        "pcm_s16le",
+        "-f",
+        "wav",
+        dst,
+    ]
 
 
 @dataclass(frozen=True)
@@ -86,8 +150,24 @@ def sprite(src: str, dst: str, layout: SpriteLayout) -> list[str]:
     vf = f"fps=1/{l.interval:g},scale={l.cell_width}:{l.cell_height},tile={l.columns}x{l.rows}"
     # Decoding only keyframes is much faster; the proxy has one every KEYFRAME_SECONDS.
     skip = ["-skip_frame", "nokey"] if l.interval >= KEYFRAME_SECONDS else []
-    return [*_BASE, *skip, "-i", src, "-map", "0:v:0", "-an",
-            "-vf", vf, "-frames:v", "1", "-q:v", "4", "-f", "image2", dst]  # fmt: skip
+    return [
+        *_BASE,
+        *skip,
+        "-i",
+        src,
+        "-map",
+        "0:v:0",
+        "-an",
+        "-vf",
+        vf,
+        "-frames:v",
+        "1",
+        "-q:v",
+        "4",
+        "-f",
+        "image2",
+        dst,
+    ]
 
 
 def poster_time(duration: float) -> float:
@@ -97,6 +177,22 @@ def poster_time(duration: float) -> float:
 def poster(src: str, dst: str, p: Probe) -> list[str]:
     assert p.width and p.height
     w, h = fit_long(p.width, p.height, long_side=min(POSTER_LONG_SIDE, max(p.width, p.height)))
-    return [*_BASE, "-ss", f"{poster_time(p.duration_seconds):g}", "-i", src, "-map", "0:v:0",
-            "-an", "-vf", f"scale={w}:{h}", "-frames:v", "1", "-q:v", "3",
-            "-f", "image2", dst]  # fmt: skip
+    return [
+        *_BASE,
+        "-ss",
+        f"{poster_time(p.duration_seconds):g}",
+        "-i",
+        src,
+        "-map",
+        "0:v:0",
+        "-an",
+        "-vf",
+        f"scale={w}:{h}",
+        "-frames:v",
+        "1",
+        "-q:v",
+        "3",
+        "-f",
+        "image2",
+        dst,
+    ]

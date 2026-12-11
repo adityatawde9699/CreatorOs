@@ -107,8 +107,10 @@ def _verify(kind: str, path: str, src: Probe, extra: dict[str, Any]) -> dict[str
     a = codecs.get("audio") or {}
     if kind == DerivativeKind.AUDIO:
         if (a.get("codec_name"), int(a.get("sample_rate") or 0), a.get("channels")) != (
-            "pcm_s16le", commands.WAV_RATE, 1,
-        ):  # fmt: skip
+            "pcm_s16le",
+            commands.WAV_RATE,
+            1,
+        ):
             raise VerifyError("The audio file is not 16 kHz mono PCM.")
         return {"duration_seconds": duration, "sample_rate": commands.WAV_RATE, "channels": 1}
     # proxy

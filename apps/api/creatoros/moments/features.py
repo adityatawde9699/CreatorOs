@@ -67,10 +67,19 @@ def sentences(rows: Sequence[Any]) -> list[Sentence]:
 
 def loudness_command(wav_path: str) -> list[str]:
     return [
-        "ffmpeg", "-hide_banner", "-nostats", "-loglevel", "error", "-i", wav_path,
-        "-af", "ebur128=metadata=1,ametadata=mode=print:key=lavfi.r128.M:file=-",
-        "-f", "null", "-",
-    ]  # fmt: skip
+        "ffmpeg",
+        "-hide_banner",
+        "-nostats",
+        "-loglevel",
+        "error",
+        "-i",
+        wav_path,
+        "-af",
+        "ebur128=metadata=1,ametadata=mode=print:key=lavfi.r128.M:file=-",
+        "-f",
+        "null",
+        "-",
+    ]
 
 
 def parse_loudness(lines: Sequence[str]) -> list[float]:

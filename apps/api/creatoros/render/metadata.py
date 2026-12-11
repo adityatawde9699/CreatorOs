@@ -15,8 +15,23 @@ TITLE_CHARS = 100
 DESCRIPTION_CHARS = 300
 MAX_HASHTAGS = 5
 MAX_OUTPUT_TOKENS = 600
-GENERIC_TAGS = {"viral", "fyp", "foryou", "foryoupage", "trending", "explore", "shorts", "reels",
-                "tiktok", "video", "clip", "podcast", "subscribe", "follow", "like"}  # fmt: skip
+GENERIC_TAGS = {
+    "viral",
+    "fyp",
+    "foryou",
+    "foryoupage",
+    "trending",
+    "explore",
+    "shorts",
+    "reels",
+    "tiktok",
+    "video",
+    "clip",
+    "podcast",
+    "subscribe",
+    "follow",
+    "like",
+}
 
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 _WORD = re.compile(r"[^\W_]+", re.UNICODE)

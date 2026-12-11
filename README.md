@@ -72,6 +72,9 @@ Above the render options, **Write an AI draft** suggests a title, a short descri
 ### Profile
 The Profile page holds the creator, brand and audience profiles. Every value records where it came from: stated by you, marked as a guess, or (later) measured from your data. Guesses are labelled as such everywhere. The brand logo is chosen from checked images under Files.
 
+### Channel
+The Channel page imports CSV files exported from YouTube Studio (Analytics → Advanced mode → Export current view). You map the file's columns to metrics (YouTube doesn't document its column names, so suggestions are shown for review), state the period a file of totals covers, and import. Every value is labelled with the file it came from. Summaries show the median and the middle half of videos with the number of videos, and nothing below 5 videos. With daily files and publish dates, videos are also compared over their first 7 and 28 days.
+
 ### Workspace members
 Owners add people who already have an account, by email, as editor or viewer (Settings → Workspace). Nothing is sent to them; removal takes effect on their next request, and a workspace always keeps an owner.
 

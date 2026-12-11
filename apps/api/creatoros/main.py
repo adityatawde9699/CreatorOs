@@ -7,6 +7,7 @@ from sqlalchemy.exc import OperationalError
 
 from creatoros.api import (
     auth,
+    channel,
     claims,
     clip_metadata,
     content,
@@ -76,3 +77,4 @@ app.include_router(moments.router)
 app.include_router(renders.router)
 app.include_router(clip_metadata.router)
 app.include_router(profiles.router)
+app.include_router(channel.router)

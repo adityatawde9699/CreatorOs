@@ -126,8 +126,9 @@ def store(db: Session, d: MomentDetection, found: Sequence[DetectedMoment]) -> N
     for m in found:
         db.add(m)
         db.flush()
-        similar = [(_iou(c.start_seconds, c.end_seconds, m.start_seconds, m.end_seconds), c)
-                   for c in kept]  # fmt: skip
+        similar = [
+            (_iou(c.start_seconds, c.end_seconds, m.start_seconds, m.end_seconds), c) for c in kept
+        ]
         best = max(similar, key=lambda pair: pair[0], default=None)
         match = best[1] if best and best[0] >= RELINK_IOU else None
         if match is not None:

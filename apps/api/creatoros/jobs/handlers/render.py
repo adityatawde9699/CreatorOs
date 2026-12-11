@@ -74,9 +74,12 @@ def _face_path(
     sample = faces.sample_size(*size)
     detect = faces.Detector(sample)
     try:
-        found = [detect.sample(f) for f in faces.frames(
-            faces.sample_command(src, start, length, sample), sample, timeout=30
-        )]  # fmt: skip
+        found = [
+            detect.sample(f)
+            for f in faces.frames(
+                faces.sample_command(src, start, length, sample), sample, timeout=30
+            )
+        ]
     except OSError as exc:
         raise JobError(f"Frames couldn't be read for face tracking: {exc}.") from None
     path = faces.camera_path(

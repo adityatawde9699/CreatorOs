@@ -17,6 +17,7 @@ const NAV = [
     heading: "Workspace",
     links: [
       { href: "/profile", label: "Profile" },
+      { href: "/channel", label: "Channel" },
       { href: "/projects", label: "Projects" },
       { href: "/sources", label: "Sources" },
       { href: "/media", label: "Media" },

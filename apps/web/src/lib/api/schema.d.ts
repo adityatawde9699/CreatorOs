@@ -89,6 +89,88 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/channel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Channel Overview
+         * @description The channel's videos, imported files and summary numbers (medians, IQR, n).
+         */
+        get: operations["channel_overview_channel_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/channel/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Import
+         * @description Upload an exported CSV (e.g. YouTube Studio → Advanced mode → Export). Nothing is
+         *     imported until the columns are mapped.
+         */
+        post: operations["upload_import_channel_imports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/channel/imports/{import_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Import */
+        get: operations["get_import_channel_imports__import_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Import
+         * @description Delete an imported file and every value it brought in.
+         */
+        delete: operations["delete_import_channel_imports__import_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/channel/imports/{import_id}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply Import
+         * @description Import the file with this column mapping. Re-applying replaces this file's values.
+         */
+        post: operations["apply_import_channel_imports__import_id__apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/clips/merge": {
         parameters: {
             query?: never;
@@ -1392,6 +1474,16 @@ export interface components {
             /** Monthly Ai Budget Usd */
             monthly_ai_budget_usd?: number | string | null;
         };
+        /** AgeOut */
+        AgeOut: {
+            /** Age Days */
+            age_days: number;
+            /** Metric */
+            metric: string;
+            spread: components["schemas"]["SpreadOut"];
+            /** Videos With Daily */
+            videos_with_daily: number;
+        };
         /** AttributeIn */
         AttributeIn: {
             /** Note */
@@ -1413,6 +1505,23 @@ export interface components {
             updated_at: string;
             /** Value */
             value: unknown;
+        };
+        /** ChannelOut */
+        ChannelOut: {
+            /** Connected */
+            connected: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Platform
+             * @constant
+             */
+            platform: "youtube";
+            /** Title */
+            title: string;
         };
         /** CheckOut */
         CheckOut: {
@@ -2159,6 +2268,68 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** ImportApply */
+        ImportApply: {
+            mapping: components["schemas"]["MappingIn"];
+            /** Period End */
+            period_end?: string | null;
+            /** Period Start */
+            period_start?: string | null;
+        };
+        /** ImportCreate */
+        ImportCreate: {
+            /** Content */
+            content: string;
+            /** Filename */
+            filename: string;
+        };
+        /** ImportOut */
+        ImportOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Filename */
+            filename: string;
+            /** Headers */
+            headers: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Imported At */
+            imported_at: string | null;
+            /** Mapping */
+            mapping: {
+                [key: string]: string;
+            };
+            /** Period End */
+            period_end: string | null;
+            /** Period Start */
+            period_start: string | null;
+            /** Row Count */
+            row_count: number;
+            /** Sample */
+            sample: string[][];
+            /** Skipped */
+            skipped: {
+                [key: string]: number | string;
+            }[];
+            /** Skipped Count */
+            skipped_count: number;
+            status: components["schemas"]["ImportStatus"];
+            /** Values Imported */
+            values_imported: number;
+            /** Videos Matched */
+            videos_matched: number;
+        };
+        /**
+         * ImportStatus
+         * @enum {string}
+         */
+        ImportStatus: "mapping" | "imported";
         /** JobOut */
         JobOut: {
             /** Cancel Requested */
@@ -2222,6 +2393,23 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** MappingIn */
+        MappingIn: {
+            /** Date */
+            date?: string | null;
+            /** Duration */
+            duration?: string | null;
+            /** Metrics */
+            metrics?: {
+                [key: string]: string;
+            };
+            /** Published */
+            published?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Video Id */
+            video_id?: string | null;
         };
         /** MeResponse */
         MeResponse: {
@@ -2458,6 +2646,25 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** MetricOut */
+        MetricOut: {
+            /** Additive */
+            additive: boolean;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "count" | "hours" | "seconds" | "percent";
+        };
+        /**
+         * MetricSource
+         * @enum {string}
+         */
+        MetricSource: "api" | "user_import";
         /** ModelInfo */
         ModelInfo: {
             /** Model */
@@ -2539,6 +2746,22 @@ export interface components {
             };
             /** Status */
             status: string;
+        };
+        /** OverviewOut */
+        OverviewOut: {
+            /** Ages */
+            ages: components["schemas"]["AgeOut"][];
+            channel: components["schemas"]["ChannelOut"] | null;
+            /** Imports */
+            imports: components["schemas"]["ImportOut"][];
+            /** Metrics */
+            metrics: components["schemas"]["MetricOut"][];
+            /** Min N */
+            min_n: number;
+            /** Totals */
+            totals: components["schemas"]["TotalsOut"][];
+            /** Videos */
+            videos: components["schemas"]["VideoOut"][];
         };
         /** PartUrl */
         PartUrl: {
@@ -3408,6 +3631,19 @@ export interface components {
             /** Warnings */
             warnings: string[];
         };
+        /** SpreadOut */
+        SpreadOut: {
+            /** Enough */
+            enough: boolean;
+            /** Median */
+            median: number | null;
+            /** N */
+            n: number;
+            /** P25 */
+            p25: number | null;
+            /** P75 */
+            p75: number | null;
+        };
         /** SwitchWorkspaceRequest */
         SwitchWorkspaceRequest: {
             /**
@@ -3463,6 +3699,23 @@ export interface components {
              * Format: uuid
              */
             workspace_id: string;
+        };
+        /** TotalsOut */
+        TotalsOut: {
+            /** Metric */
+            metric: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            source: components["schemas"]["MetricSource"];
+            spread: components["schemas"]["SpreadOut"];
         };
         /** TranscribeIn */
         TranscribeIn: {
@@ -3726,6 +3979,26 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** ValueOut */
+        ValueOut: {
+            /** Filename */
+            filename: string | null;
+            /** Metric */
+            metric: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            source: components["schemas"]["MetricSource"];
+            /** Value */
+            value: number;
+        };
         /** VerificationPage */
         VerificationPage: {
             /** Claims */
@@ -3814,6 +4087,30 @@ export interface components {
             text: string;
             /** Verdict */
             verdict: string;
+        };
+        /** VideoOut */
+        VideoOut: {
+            /** At Age */
+            at_age: {
+                [key: string]: number;
+            };
+            /** Daily Days */
+            daily_days: number;
+            /** Duration Seconds */
+            duration_seconds: number | null;
+            /** External Id */
+            external_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Published At */
+            published_at: string | null;
+            /** Title */
+            title: string | null;
+            /** Totals */
+            totals: components["schemas"]["ValueOut"][];
         };
         /** Weights */
         Weights: {
@@ -4041,6 +4338,154 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    channel_overview_channel_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverviewOut"];
+                };
+            };
+        };
+    };
+    upload_import_channel_imports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_import_channel_imports__import_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_import_channel_imports__import_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_import_channel_imports__import_id__apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportApply"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportOut"];
                 };
             };
             /** @description Validation Error */

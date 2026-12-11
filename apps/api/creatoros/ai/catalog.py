@@ -35,8 +35,14 @@ LLM_EMBED = frozenset({"llm", "embedding"})
 TRANSCRIBE = frozenset({"transcription"})
 # Whisper sizes the local provider can load (see providers/local_whisper.py for their repos).
 WHISPER_MODELS = (
-    "tiny", "base", "small", "medium", "large-v3", "large-v3-turbo", "distil-large-v3",
-)  # fmt: skip
+    "tiny",
+    "base",
+    "small",
+    "medium",
+    "large-v3",
+    "large-v3-turbo",
+    "distil-large-v3",
+)
 
 _SPECS = [
     ProviderSpec(

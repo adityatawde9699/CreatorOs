@@ -68,6 +68,33 @@
         "title": "AISettingsUpdate",
         "type": "object"
       },
+      "AgeOut": {
+        "properties": {
+          "age_days": {
+            "title": "Age Days",
+            "type": "integer"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "spread": {
+            "$ref": "#/components/schemas/SpreadOut"
+          },
+          "videos_with_daily": {
+            "title": "Videos With Daily",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "metric",
+          "age_days",
+          "spread",
+          "videos_with_daily"
+        ],
+        "title": "AgeOut",
+        "type": "object"
+      },
       "AttributeIn": {
         "properties": {
           "note": {
@@ -139,6 +166,36 @@
           "updated_at"
         ],
         "title": "AttributeOut",
+        "type": "object"
+      },
+      "ChannelOut": {
+        "properties": {
+          "connected": {
+            "title": "Connected",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "platform": {
+            "const": "youtube",
+            "title": "Platform",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "title",
+          "connected"
+        ],
+        "title": "ChannelOut",
         "type": "object"
       },
       "CheckOut": {
@@ -2339,6 +2396,205 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "ImportApply": {
+        "properties": {
+          "mapping": {
+            "$ref": "#/components/schemas/MappingIn"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          }
+        },
+        "required": [
+          "mapping"
+        ],
+        "title": "ImportApply",
+        "type": "object"
+      },
+      "ImportCreate": {
+        "properties": {
+          "content": {
+            "maxLength": 2000000,
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          },
+          "filename": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          }
+        },
+        "required": [
+          "filename",
+          "content"
+        ],
+        "title": "ImportCreate",
+        "type": "object"
+      },
+      "ImportOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "headers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Headers",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "imported_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imported At"
+          },
+          "mapping": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Mapping",
+            "type": "object"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "row_count": {
+            "title": "Row Count",
+            "type": "integer"
+          },
+          "sample": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Sample",
+            "type": "array"
+          },
+          "skipped": {
+            "items": {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            "title": "Skipped",
+            "type": "array"
+          },
+          "skipped_count": {
+            "title": "Skipped Count",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ImportStatus"
+          },
+          "values_imported": {
+            "title": "Values Imported",
+            "type": "integer"
+          },
+          "videos_matched": {
+            "title": "Videos Matched",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "filename",
+          "status",
+          "headers",
+          "row_count",
+          "mapping",
+          "period_start",
+          "period_end",
+          "videos_matched",
+          "values_imported",
+          "skipped",
+          "skipped_count",
+          "created_at",
+          "imported_at",
+          "sample"
+        ],
+        "title": "ImportOut",
+        "type": "object"
+      },
+      "ImportStatus": {
+        "enum": [
+          "mapping",
+          "imported"
+        ],
+        "title": "ImportStatus",
+        "type": "string"
+      },
       "JobOut": {
         "properties": {
           "cancel_requested": {
@@ -2527,6 +2783,75 @@
           "password"
         ],
         "title": "LoginRequest",
+        "type": "object"
+      },
+      "MappingIn": {
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "maxProperties": 11,
+            "title": "Metrics",
+            "type": "object"
+          },
+          "published": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "video_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Id"
+          }
+        },
+        "title": "MappingIn",
         "type": "object"
       },
       "MeResponse": {
@@ -3344,6 +3669,48 @@
         "title": "MetadataUpdate",
         "type": "object"
       },
+      "MetricOut": {
+        "properties": {
+          "additive": {
+            "title": "Additive",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "count",
+              "hours",
+              "seconds",
+              "percent"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "unit",
+          "additive"
+        ],
+        "title": "MetricOut",
+        "type": "object"
+      },
+      "MetricSource": {
+        "enum": [
+          "api",
+          "user_import"
+        ],
+        "title": "MetricSource",
+        "type": "string"
+      },
       "ModelInfo": {
         "properties": {
           "model": {
@@ -3620,6 +3987,70 @@
           "other_clips"
         ],
         "title": "MomentsPage",
+        "type": "object"
+      },
+      "OverviewOut": {
+        "properties": {
+          "ages": {
+            "items": {
+              "$ref": "#/components/schemas/AgeOut"
+            },
+            "title": "Ages",
+            "type": "array"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChannelOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "imports": {
+            "items": {
+              "$ref": "#/components/schemas/ImportOut"
+            },
+            "title": "Imports",
+            "type": "array"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/MetricOut"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "min_n": {
+            "title": "Min N",
+            "type": "integer"
+          },
+          "totals": {
+            "items": {
+              "$ref": "#/components/schemas/TotalsOut"
+            },
+            "title": "Totals",
+            "type": "array"
+          },
+          "videos": {
+            "items": {
+              "$ref": "#/components/schemas/VideoOut"
+            },
+            "title": "Videos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "channel",
+          "metrics",
+          "min_n",
+          "imports",
+          "videos",
+          "totals",
+          "ages"
+        ],
+        "title": "OverviewOut",
         "type": "object"
       },
       "PartUrl": {
@@ -6040,6 +6471,60 @@
         "title": "SourceOut",
         "type": "object"
       },
+      "SpreadOut": {
+        "properties": {
+          "enough": {
+            "title": "Enough",
+            "type": "boolean"
+          },
+          "median": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "p25": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P25"
+          },
+          "p75": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P75"
+          }
+        },
+        "required": [
+          "n",
+          "median",
+          "p25",
+          "p75",
+          "enough"
+        ],
+        "title": "SpreadOut",
+        "type": "object"
+      },
       "SwitchWorkspaceRequest": {
         "properties": {
           "workspace_id": {
@@ -6153,6 +6638,39 @@
           "role"
         ],
         "title": "TokenResponse",
+        "type": "object"
+      },
+      "TotalsOut": {
+        "properties": {
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/MetricSource"
+          },
+          "spread": {
+            "$ref": "#/components/schemas/SpreadOut"
+          }
+        },
+        "required": [
+          "metric",
+          "period_start",
+          "period_end",
+          "source",
+          "spread"
+        ],
+        "title": "TotalsOut",
         "type": "object"
       },
       "TranscribeIn": {
@@ -6959,6 +7477,52 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "ValueOut": {
+        "properties": {
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/MetricSource"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "metric",
+          "value",
+          "period_start",
+          "period_end",
+          "source",
+          "filename"
+        ],
+        "title": "ValueOut",
+        "type": "object"
+      },
       "VerificationPage": {
         "properties": {
           "claims": {
@@ -7253,6 +7817,90 @@
           "reviews"
         ],
         "title": "VerifiedClaimOut",
+        "type": "object"
+      },
+      "VideoOut": {
+        "properties": {
+          "at_age": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "At Age",
+            "type": "object"
+          },
+          "daily_days": {
+            "title": "Daily Days",
+            "type": "integer"
+          },
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Seconds"
+          },
+          "external_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "totals": {
+            "items": {
+              "$ref": "#/components/schemas/ValueOut"
+            },
+            "title": "Totals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "external_id",
+          "title",
+          "published_at",
+          "duration_seconds",
+          "totals",
+          "daily_days",
+          "at_age"
+        ],
+        "title": "VideoOut",
         "type": "object"
       },
       "Weights": {
@@ -7626,6 +8274,227 @@
         "summary": "Switch Workspace",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/channel": {
+      "get": {
+        "description": "The channel's videos, imported files and summary numbers (medians, IQR, n).",
+        "operationId": "channel_overview_channel_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Channel Overview",
+        "tags": [
+          "channel"
+        ]
+      }
+    },
+    "/channel/imports": {
+      "post": {
+        "description": "Upload an exported CSV (e.g. YouTube Studio \u2192 Advanced mode \u2192 Export). Nothing is\nimported until the columns are mapped.",
+        "operationId": "upload_import_channel_imports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload Import",
+        "tags": [
+          "channel"
+        ]
+      }
+    },
+    "/channel/imports/{import_id}": {
+      "delete": {
+        "description": "Delete an imported file and every value it brought in.",
+        "operationId": "delete_import_channel_imports__import_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "import_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Import Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Import",
+        "tags": [
+          "channel"
+        ]
+      },
+      "get": {
+        "operationId": "get_import_channel_imports__import_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "import_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Import Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Import",
+        "tags": [
+          "channel"
+        ]
+      }
+    },
+    "/channel/imports/{import_id}/apply": {
+      "post": {
+        "description": "Import the file with this column mapping. Re-applying replaces this file's values.",
+        "operationId": "apply_import_channel_imports__import_id__apply_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "import_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Import Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportApply"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Apply Import",
+        "tags": [
+          "channel"
         ]
       }
     },

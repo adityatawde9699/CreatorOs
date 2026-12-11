@@ -39,3 +39,7 @@ export type DetectionSettings = Schemas["DetectionSettings"];
 export type ProfilesOut = Schemas["ProfilesOut"];
 export type ProfileOut = Schemas["ProfileOut"];
 export type ProfileFieldOut = Schemas["FieldOut"];
+export type ChannelOverview = Schemas["OverviewOut"];
+export type ChannelImportOut = Schemas["ImportOut"];
+export type ChannelMetric = Schemas["MetricOut"];
+export type ChannelSpread = Schemas["SpreadOut"];

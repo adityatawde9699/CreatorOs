@@ -13,6 +13,7 @@ from creatoros.db.session import get_sessionmaker, set_tenant
 from creatoros.main import app
 from creatoros.models import (
     TENANT_TABLES,
+    ChannelImport,
     Clip,
     ClipMetadata,
     ClipRender,
@@ -23,6 +24,7 @@ from creatoros.models import (
     GeneratedContent,
     MediaAsset,
     MediaDerivative,
+    PerformanceSnapshot,
     ProcessingJob,
     ProviderConfig,
     SourceDocument,
@@ -52,6 +54,17 @@ CROSS_TENANT_CASES: list[Case] = [
     Case("DELETE", "/workspaces/{workspace}/members/{user}"),
     Case("POST", "/auth/switch-workspace", {"workspace_id": "{workspace}"}),
     Case("PUT", "/profiles", {"profile": "brand", "attributes": {"logo": {"value": "{file}"}}}),
+    Case("GET", "/channel/imports/{import}"),
+    Case(
+        "POST",
+        "/channel/imports/{import}/apply",
+        {
+            "mapping": {"video_id": "Video", "metrics": {"views": "Views"}},
+            "period_start": "2026-01-01",
+            "period_end": "2026-01-31",
+        },
+    ),
+    Case("DELETE", "/channel/imports/{import}"),
     Case("GET", "/files/{file}"),
     Case("GET", "/files/{file}/download"),
     Case("POST", "/files/{file}/parts", {"part_numbers": [1]}),
@@ -340,6 +353,13 @@ def victim(tenants: tuple[Account, Account]) -> Victim:
             "render": str(render.id),
         }
     user = alice.client.get("/me", headers=alice.headers).json()["user"]["id"]
+    imp = alice.client.post(
+        "/channel/imports",
+        headers=alice.headers,
+        json={"filename": "a.csv", "content": "Video,Views\nabc,10\n"},
+    )
+    assert imp.status_code == 201, imp.text
+    content_ids["import"] = imp.json()["id"]
     ids = {"workspace": alice.workspace_id, "file": file_id, "job": str(job.id), "user": user}
     return Victim(alice, ids | {"config": cfg.json()["id"], "source": source_id} | content_ids)
 
@@ -385,6 +405,8 @@ def _state(victim: Victim) -> tuple[object, ...]:
             db.scalar(select(Transcript.updated_at)),
             db.scalar(select(Clip.status)),
             jobs,
+            db.scalar(select(ChannelImport.status)),
+            db.scalar(select(func.count()).select_from(PerformanceSnapshot)),
         )
 
 
