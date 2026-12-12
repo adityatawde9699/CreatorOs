@@ -53,3 +53,10 @@ export function formatClock(seconds: number | null | undefined, tenths = false):
   const ss = String(s).padStart(2, "0") + (tenths ? `.${Math.floor((seconds - whole) * 10)}` : "");
   return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
 }
+
+/** A calendar date ("2026-11-01") as a local date, without a time or a timezone shift. */
+export function formatDay(day: string | null | undefined): string {
+  if (!day) return "—";
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+}

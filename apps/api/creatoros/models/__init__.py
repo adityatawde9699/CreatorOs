@@ -1,3 +1,4 @@
+from creatoros.models.abtests import AbTest
 from creatoros.models.ai import AIResponseCache, ModelPrice
 from creatoros.models.audit import AuditLog
 from creatoros.models.channels import (
@@ -72,6 +73,7 @@ from creatoros.models.verification import (
 
 # Tables isolated per workspace by Postgres row-level security (see the RLS migration).
 TENANT_TABLES = (
+    "ab_test",
     "thumbnail_frame_set",
     "thumbnail_frame",
     "thumbnail",
@@ -124,6 +126,7 @@ __all__ = [
     "TONES",
     "VERDICTS",
     "AIResponseCache",
+    "AbTest",
     "AuditLog",
     "Channel",
     "ChannelImport",

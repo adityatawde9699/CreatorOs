@@ -1,6 +1,6 @@
 import uuid
-from datetime import datetime
-from typing import Annotated
+from datetime import UTC, date, datetime
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
@@ -9,8 +9,8 @@ from creatoros import storage
 from creatoros.api.common import get_owned
 from creatoros.auth.deps import WRITE_ROLES, CurrentPrincipal, Principal, TenantDb, require_role
 from creatoros.media.service import MediaError
-from creatoros.models import ContentPackage, MediaAsset, SuggestionStatus, Thumbnail
-from creatoros.packaging import limits, service
+from creatoros.models import AbTest, ContentPackage, MediaAsset, SuggestionStatus, Thumbnail
+from creatoros.packaging import abtests, limits, service
 
 router = APIRouter(tags=["packages"])
 Writer = Annotated[Principal, Depends(require_role(*WRITE_ROLES))]
@@ -220,3 +220,114 @@ def choose_package(package_id: uuid.UUID, principal: Writer, db: TenantDb) -> Pa
 @router.delete("/packages/{package_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_package(package_id: uuid.UUID, principal: Writer, db: TenantDb) -> None:
     service.remove(db, get_owned(db, ContentPackage, package_id, principal), principal.user_id)
+
+
+# ---------- A/B test records ----------
+
+
+class AbTestIn(BaseModel):
+    kind: Literal["title", "thumbnail", "both"]
+    package_ids: list[uuid.UUID] = Field(min_length=2, max_length=3)
+    started_on: date
+    ended_on: date | None = None
+    outcome: Literal["winner", "performed_same", "inconclusive"] | None = None
+    winner: int | None = Field(default=None, ge=0, le=2)
+    watch_time_shares: list[float] | None = Field(default=None, max_length=3)
+    notes: str | None = Field(default=None, max_length=1000)
+
+
+class AbVariantOut(_Out):
+    package_id: uuid.UUID
+    name: str
+    title: str  # as it was when the test was recorded
+    thumbnail_id: uuid.UUID | None
+
+
+class AbTestOut(_Out):
+    id: uuid.UUID
+    kind: Literal["title", "thumbnail", "both"]
+    variants: list[AbVariantOut]
+    started_on: date
+    ended_on: date | None
+    days: int  # so far, or in total once ended
+    outcome: Literal["winner", "performed_same", "inconclusive"] | None
+    winner: int | None
+    watch_time_shares: list[float] | None  # % per option, as YouTube Studio showed them
+    notes: str | None
+    source: Literal["user_import"]  # always entered by the user; the API doesn't expose tests
+
+
+class AbTestList(_Out):
+    tests: list[AbTestOut]
+    max_days: int
+
+
+def _ab_out(t: AbTest) -> AbTestOut:
+    end = t.ended_on or datetime.now(UTC).date()
+    return AbTestOut(
+        id=t.id,
+        kind=t.kind,  # type: ignore[arg-type]
+        variants=[AbVariantOut(**v) for v in t.variants],
+        started_on=t.started_on,
+        ended_on=t.ended_on,
+        days=(end - t.started_on).days + 1,
+        outcome=t.outcome,  # type: ignore[arg-type]
+        winner=t.winner,
+        watch_time_shares=t.watch_time_shares,
+        notes=t.notes,
+        source="user_import",
+    )
+
+
+@router.get("/media/{media_id}/ab-tests")
+def list_ab_tests(media_id: uuid.UUID, principal: CurrentPrincipal, db: TenantDb) -> AbTestList:
+    asset = get_owned(db, MediaAsset, media_id, principal)
+    return AbTestList(
+        tests=[_ab_out(t) for t in abtests.tests(db, asset.id)], max_days=abtests.MAX_DAYS
+    )
+
+
+def _ab_save(
+    db: TenantDb, principal: Principal, asset: MediaAsset, body: AbTestIn, test: AbTest | None
+) -> AbTestOut:
+    try:
+        t = abtests.save(
+            db,
+            asset,
+            principal.user_id,
+            test=test,
+            kind=body.kind,
+            package_ids=body.package_ids,
+            started_on=body.started_on,
+            ended_on=body.ended_on,
+            outcome=body.outcome,
+            winner=body.winner,
+            shares=body.watch_time_shares,
+            notes=body.notes,
+        )
+    except LookupError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Package not found.") from None
+    except MediaError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from None
+    return _ab_out(t)
+
+
+@router.post("/media/{media_id}/ab-tests", status_code=status.HTTP_201_CREATED)
+def create_ab_test(
+    media_id: uuid.UUID, body: AbTestIn, principal: Writer, db: TenantDb
+) -> AbTestOut:
+    """Record a test run in YouTube Studio; add its outcome when Studio shows one."""
+    return _ab_save(db, principal, get_owned(db, MediaAsset, media_id, principal), body, None)
+
+
+@router.put("/ab-tests/{test_id}")
+def update_ab_test(
+    test_id: uuid.UUID, body: AbTestIn, principal: Writer, db: TenantDb
+) -> AbTestOut:
+    t = get_owned(db, AbTest, test_id, principal)
+    return _ab_save(db, principal, db.get_one(MediaAsset, t.asset_id), body, t)
+
+
+@router.delete("/ab-tests/{test_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_ab_test(test_id: uuid.UUID, principal: Writer, db: TenantDb) -> None:
+    abtests.remove(db, get_owned(db, AbTest, test_id, principal), principal.user_id)

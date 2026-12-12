@@ -3,6 +3,7 @@
 import { Check, Quote } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
+import { AbTests } from "@/components/media/AbTests";
 import { PackageEditor, type PackageDraft } from "@/components/media/PackageEditor";
 import { ConfirmDialog, Notice, Progress, TestStrip } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api/client";
@@ -263,6 +264,7 @@ export function PackagesPanel({ mediaId, canWrite }: { mediaId: string; canWrite
       ) : s?.status !== "ready" && !editing ? (
         <p className="muted">No packages yet. Draft options with AI from the transcript, or write one yourself.</p>
       ) : null}
+      <AbTests mediaId={mediaId} packages={packages} canWrite={canWrite} />
       <ConfirmDialog
         open={toDelete !== null}
         title="Delete this package?"

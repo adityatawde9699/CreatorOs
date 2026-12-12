@@ -4,6 +4,24 @@
  */
 
 export interface paths {
+    "/ab-tests/{test_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Ab Test */
+        put: operations["update_ab_test_ab_tests__test_id__put"];
+        post?: never;
+        /** Delete Ab Test */
+        delete: operations["delete_ab_test_ab_tests__test_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/login": {
         parameters: {
             query?: never;
@@ -622,6 +640,27 @@ export interface paths {
         head?: never;
         /** Rename Media */
         patch: operations["rename_media_media__media_id__patch"];
+        trace?: never;
+    };
+    "/media/{media_id}/ab-tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Ab Tests */
+        get: operations["list_ab_tests_media__media_id__ab_tests_get"];
+        put?: never;
+        /**
+         * Create Ab Test
+         * @description Record a test run in YouTube Studio; add its outcome when Studio shows one.
+         */
+        post: operations["create_ab_test_media__media_id__ab_tests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/media/{media_id}/derivatives/{kind}": {
@@ -1676,6 +1715,89 @@ export interface components {
             clear_budget?: boolean;
             /** Monthly Ai Budget Usd */
             monthly_ai_budget_usd?: number | string | null;
+        };
+        /** AbTestIn */
+        AbTestIn: {
+            /** Ended On */
+            ended_on?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "title" | "thumbnail" | "both";
+            /** Notes */
+            notes?: string | null;
+            /** Outcome */
+            outcome?: ("winner" | "performed_same" | "inconclusive") | null;
+            /** Package Ids */
+            package_ids: string[];
+            /**
+             * Started On
+             * Format: date
+             */
+            started_on: string;
+            /** Watch Time Shares */
+            watch_time_shares?: number[] | null;
+            /** Winner */
+            winner?: number | null;
+        };
+        /** AbTestList */
+        AbTestList: {
+            /** Max Days */
+            max_days: number;
+            /** Tests */
+            tests: components["schemas"]["AbTestOut"][];
+        };
+        /** AbTestOut */
+        AbTestOut: {
+            /** Days */
+            days: number;
+            /** Ended On */
+            ended_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "title" | "thumbnail" | "both";
+            /** Notes */
+            notes: string | null;
+            /** Outcome */
+            outcome: ("winner" | "performed_same" | "inconclusive") | null;
+            /**
+             * Source
+             * @constant
+             */
+            source: "user_import";
+            /**
+             * Started On
+             * Format: date
+             */
+            started_on: string;
+            /** Variants */
+            variants: components["schemas"]["AbVariantOut"][];
+            /** Watch Time Shares */
+            watch_time_shares: number[] | null;
+            /** Winner */
+            winner: number | null;
+        };
+        /** AbVariantOut */
+        AbVariantOut: {
+            /** Name */
+            name: string;
+            /**
+             * Package Id
+             * Format: uuid
+             */
+            package_id: string;
+            /** Thumbnail Id */
+            thumbnail_id: string | null;
+            /** Title */
+            title: string;
         };
         /** AgeOut */
         AgeOut: {
@@ -4749,6 +4871,70 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    update_ab_test_ab_tests__test_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                test_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AbTestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AbTestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_ab_test_ab_tests__test_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                test_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     login_auth_login_post: {
         parameters: {
             query?: never;
@@ -6000,6 +6186,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MediaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ab_tests_media__media_id__ab_tests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AbTestList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_ab_test_media__media_id__ab_tests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AbTestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AbTestOut"];
                 };
             };
             /** @description Validation Error */

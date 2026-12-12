@@ -143,3 +143,22 @@ From the Data API `videos` resource (developers.google.com/youtube/v3/docs/video
   tags and 2 extra characters for each tag that contains a space (it counts as quoted). Tags over
   100 characters, single-character ASCII/Latin-1 tags and duplicates are silently dropped.
 These are API limits; the Studio UI may differ. Packages are validated against them.
+
+## A/B tests of titles and thumbnails (read 2026-12-12)
+
+From YouTube Help, "A/B test titles & thumbnails" (support.google.com/youtube/answer/13861714):
+- Up to 3 titles and/or thumbnails per test (title only, thumbnail only, or both); desktop
+  YouTube Studio only; advanced features required. Not available for Shorts, scheduled lives,
+  premieres (until they end), made-for-kids, mature or private videos.
+- A test "should be completed within two weeks"; changing the title or thumbnail during a
+  test stops it. A small control group may see only the default.
+- The winner is chosen by **watch time** ("we optimize tests for overall watch time over
+  other metrics, like click-through-rate"), reported as watch time share. Outcomes: Winner,
+  Performed same (pick the one you prefer), Inconclusive (the first option uploaded stays).
+- Results appear only in Studio (the video's Details page or Analytics > Reach). The Data API
+  v3 has no resource or method for tests (developers.google.com/youtube/v3/docs: only
+  `thumbnails.set` touches thumbnails).
+
+So CreatorOS records tests by hand: which packages were tested, dates, the outcome and the
+watch time shares as YouTube showed them, labelled as entered by the user. No CTR or watch-time
+prediction is made.

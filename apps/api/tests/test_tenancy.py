@@ -3,6 +3,7 @@
 import re
 import uuid
 from dataclasses import dataclass
+from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
@@ -13,6 +14,7 @@ from creatoros.db.session import get_sessionmaker, set_tenant
 from creatoros.main import app
 from creatoros.models import (
     TENANT_TABLES,
+    AbTest,
     ChannelImport,
     Clip,
     ClipMetadata,
@@ -85,6 +87,18 @@ CROSS_TENANT_CASES: list[Case] = [
     ),
     Case("PUT", "/thumbnails/{thumbnail}", {"name": "pwned", "design": {}}),
     Case("DELETE", "/thumbnails/{thumbnail}"),
+    Case("GET", "/media/{media}/ab-tests"),
+    Case(
+        "POST",
+        "/media/{media}/ab-tests",
+        {"kind": "title", "package_ids": ["{package}", "{package}"], "started_on": "2026-11-01"},
+    ),
+    Case(
+        "PUT",
+        "/ab-tests/{abtest}",
+        {"kind": "title", "package_ids": ["{package}", "{package}"], "started_on": "2026-11-01"},
+    ),
+    Case("DELETE", "/ab-tests/{abtest}"),
     Case("GET", "/files/{file}"),
     Case("GET", "/files/{file}/download"),
     Case("POST", "/files/{file}/parts", {"part_numbers": [1]}),
@@ -409,6 +423,16 @@ def victim(tenants: tuple[Account, Account]) -> Victim:
         db.add(thumb)
         db.commit()
         content_ids["thumbnail"] = str(thumb.id)
+        test = AbTest(
+            workspace_id=uuid.UUID(alice.workspace_id),
+            asset_id=uuid.UUID(content_ids["media"]),
+            kind="title",
+            variants=[],
+            started_on=date(2026, 11, 1),
+        )
+        db.add(test)
+        db.commit()
+        content_ids["abtest"] = str(test.id)
     videos = alice.client.get("/channel", headers=alice.headers).json()["videos"]
     content_ids["video"] = videos[0]["id"]
     ids = {"workspace": alice.workspace_id, "file": file_id, "job": str(job.id), "user": user}
@@ -460,6 +484,7 @@ def _state(victim: Victim) -> tuple[object, ...]:
             db.scalar(select(Video.topic)),
             db.scalar(select(ContentPackage.title)),
             db.scalar(select(Thumbnail.name)),
+            db.scalar(select(func.count()).select_from(AbTest)),
             db.scalar(select(func.count()).select_from(FrameSet)),
             db.scalar(select(ContentPackage.chosen)),
             db.scalar(select(func.count()).select_from(ContentPackage)),
