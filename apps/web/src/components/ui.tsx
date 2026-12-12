@@ -43,11 +43,11 @@ const TONES: Record<string, string> = {
 };
 
 const RUNNING = new Set(["running", "uploaded", "processing", "rendering"]);
+const STOPPED = new Set(["cancelled", "aborted"]);
 
 export function StatusBadge({ status, label }: { status: string; label?: string }) {
-  const tone = TONES[status];
-  const run = RUNNING.has(status) ? " badge-run" : "";
-  return <span className={`badge${tone ? ` badge-${tone}` : ""}${run}`}>{label ?? status}</span>;
+  const cls = RUNNING.has(status) ? "badge-run" : STOPPED.has(status) ? "badge-stop" : TONES[status] ? `badge-${TONES[status]}` : "";
+  return <span className={`badge${cls ? ` ${cls}` : ""}`}>{label ?? status}</span>;
 }
 
 /** A value read as a test strip: stepped exposures, lit up to the value. The state is carried by
@@ -67,8 +67,9 @@ export function TestStrip({
   label?: string;
 }) {
   const v = Math.max(0, Math.min(1, value));
-  const lit = Math.round(v * steps);
-  const cls = { done: "", selected: " sel", running: " run", failed: " fail", rejected: " struck" }[state];
+  // A failure always shows where it stopped, even at the first step, so it never looks unexposed.
+  const lit = state === "failed" ? Math.max(1, Math.round(v * steps)) : Math.round(v * steps);
+  const cls = { done: "", selected: " sel", running: " run", failed: " fail struck", rejected: " struck" }[state];
   return (
     <span className={`strip${cls}${wide ? " wide" : ""}`} aria-hidden={label ? undefined : true} aria-label={label} role={label ? "img" : undefined}>
       {Array.from({ length: steps }, (_, i) => (

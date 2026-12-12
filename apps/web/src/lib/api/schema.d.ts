@@ -3377,6 +3377,8 @@ export interface components {
             meta: {
                 [key: string]: unknown;
             };
+            /** Poster Url */
+            poster_url: string | null;
             settings: components["schemas"]["RenderSettings"];
             /** Size Bytes */
             size_bytes: number | null;

@@ -14,6 +14,7 @@ from creatoros.api.common import get_owned
 from creatoros.auth.deps import WRITE_ROLES, CurrentPrincipal, Principal, TenantDb, require_role
 from creatoros.content import export, formats
 from creatoros.content import service as content
+from creatoros.jobs import messages as job_messages
 from creatoros.models import JobStatus, ProcessingJob, SourceDocument
 from creatoros.models.content import (
     ContentPlan,
@@ -194,7 +195,7 @@ def _job_failure(db: Session, job_id: uuid.UUID | None) -> str | None:
     if job is None:
         return None
     if job.status == JobStatus.FAILED:
-        return (job.error or {}).get("message") or "The job failed."
+        return job_messages.error_message(job, "The job failed.")
     if job.status == JobStatus.CANCELLED:
         return "The job was cancelled."
     return None

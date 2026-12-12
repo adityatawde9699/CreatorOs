@@ -109,7 +109,7 @@ function SourcesCard({ project, onChanged }: { project: ProjectDetail; onChanged
 
   return (
     <section className="card stack" aria-labelledby="sources-heading">
-      <h2 id="sources-heading" style={{ fontSize: "1.05rem", margin: 0 }}>
+      <h2 id="sources-heading" style={{ margin: 0 }}>
         Sources
       </h2>
       {error ? <Notice tone="error">{error}</Notice> : null}
@@ -156,7 +156,7 @@ function ClaimsCard({ claims, error }: { claims: ProjectClaimOut[]; error: strin
     <section className="card stack" aria-labelledby="project-claims-heading">
       <details>
         <summary>
-          <h2 id="project-claims-heading" style={{ fontSize: "1.05rem", margin: 0, display: "inline" }}>
+          <h2 id="project-claims-heading" style={{ margin: 0, display: "inline" }}>
             Claims ({formatInt(claims.length)})
           </h2>{" "}
           <span className="subtle">numbered once; every format cites the same numbers</span>
@@ -224,7 +224,7 @@ function DraftsCard({
 
   return (
     <section className="card stack" aria-labelledby="drafts-heading">
-      <h2 id="drafts-heading" style={{ fontSize: "1.05rem", margin: 0 }}>
+      <h2 id="drafts-heading" style={{ margin: 0 }}>
         Drafts
       </h2>
       {!plan ? (

@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from creatoros import audit, storage
+from creatoros.jobs import messages as job_messages
 from creatoros.jobs import service as jobs
 from creatoros.models import (
     FilePurpose,
@@ -117,7 +118,7 @@ def effective_status(db: Session, asset: MediaAsset) -> tuple[str, str | None]:
     if asset.status in (MediaStatus.QUEUED, MediaStatus.PROCESSING) and asset.ingest_job_id:
         job = db.get(ProcessingJob, asset.ingest_job_id)
         if job is not None and job.status == JobStatus.FAILED:
-            return MediaStatus.FAILED, (job.error or {}).get("message") or "Processing failed."
+            return MediaStatus.FAILED, job_messages.error_message(job, "Processing failed.")
         if job is not None and job.status == JobStatus.CANCELLED:
             return MediaStatus.FAILED, "Processing was cancelled."
     return asset.status, asset.error

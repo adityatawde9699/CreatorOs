@@ -8,6 +8,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from creatoros import audit
+from creatoros.jobs import messages as job_messages
 from creatoros.jobs import service as jobs
 from creatoros.media import transcripts
 from creatoros.media.service import MediaError, effective_status
@@ -38,7 +39,7 @@ def effective(db: Session, d: MomentDetection) -> tuple[str, str | None]:
     if d.status in (DetectionStatus.QUEUED, DetectionStatus.RUNNING) and d.job_id:
         job = db.get(ProcessingJob, d.job_id)
         if job is not None and job.status == JobStatus.FAILED:
-            return DetectionStatus.FAILED, (job.error or {}).get("message") or "Failed."
+            return DetectionStatus.FAILED, job_messages.error_message(job, "Failed.")
         if job is not None and job.status == JobStatus.CANCELLED:
             return DetectionStatus.FAILED, "Detection was cancelled."
     return d.status, d.error

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Play } from "lucide-react";
+import { Check, Play, Star } from "lucide-react";
 import { useState } from "react";
 
 import { TestStrip } from "@/components/ui";
@@ -72,19 +72,21 @@ export function MomentCard({
           {Math.round(length)} s
           {moved ? ` · ${clip.adjusted_at ? "adjusted" : "kept"}; detected as ${formatClock(moment.start_seconds)}–${formatClock(moment.end_seconds)}` : ""}
         </span>
-        <span className="moment-score" title="Weighted sum of the signals below">
-          <TestStrip
-            value={moment.score}
-            state={clip?.status === "rejected" ? "rejected" : playing ? "selected" : "done"}
-          />
-          <span>
-            {Math.round(moment.score * 100)}
-            <span className="subtle"> / 100</span>
+        <span className="moment-meta">
+          <span className="moment-score" title="Weighted sum of the signals below">
+            <TestStrip
+              value={moment.score}
+              state={clip?.status === "rejected" ? "rejected" : playing ? "selected" : "done"}
+            />
+            <span>
+              {Math.round(moment.score * 100)}
+              <span className="subtle"> / 100</span>
+            </span>
           </span>
+          {clip ? (
+            <span className={`badge ${CLIP_STATUS_TONE[clip.status] ?? ""}`}>{CLIP_STATUS_LABEL[clip.status]}</span>
+          ) : null}
         </span>
-        {clip ? (
-          <span className={`badge ${CLIP_STATUS_TONE[clip.status] ?? ""}`}>{CLIP_STATUS_LABEL[clip.status]}</span>
-        ) : null}
       </div>
       {moment.title ? (
         <p className="moment-title">
@@ -128,9 +130,9 @@ export function MomentCard({
       </details>
       {canWrite && clip ? (
         <div className="row" role="group" aria-label={`Decide on moment ${moment.rank}`}>
-          <label className="check">
+          <label className="check" title="Select to merge with other clips">
             <input type="checkbox" checked={selected} onChange={(e) => onSelect(e.target.checked)} />
-            Select to merge
+            <span className="visually-hidden">Select to merge</span>
           </label>
           <button type="button" className="btn btn-sm" aria-expanded={trimming} onClick={onTrim}>
             {trimming ? "Close trim" : "Trim"}
@@ -143,12 +145,22 @@ export function MomentCard({
               key={status}
               type="button"
               className={`btn btn-sm${clip.status === status ? " btn-on" : ""}`}
+              title={status === "favourite" ? label : undefined}
               aria-pressed={clip.status === status}
               disabled={busy}
               onClick={() => void set(status)}
             >
-              {clip.status === status ? <Check size={14} strokeWidth={2} aria-hidden /> : null}
-              {label}
+              {status === "favourite" ? (
+                <>
+                  <Star size={14} strokeWidth={1.75} fill={clip.status === status ? "currentColor" : "none"} aria-hidden />
+                  <span className="visually-hidden">{label}</span>
+                </>
+              ) : (
+                <>
+                  {clip.status === status ? <Check size={14} strokeWidth={2} aria-hidden /> : null}
+                  {label}
+                </>
+              )}
             </button>
           ))}
         </div>

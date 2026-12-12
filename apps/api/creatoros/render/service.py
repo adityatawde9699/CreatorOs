@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from creatoros import audit, storage
 from creatoros.config import get_settings
 from creatoros.files.service import storage_used
+from creatoros.jobs import messages as job_messages
 from creatoros.jobs import service as jobs
 from creatoros.media.service import MediaError, effective_status
 from creatoros.models import (
@@ -29,7 +30,7 @@ def effective(db: Session, r: ClipRender) -> tuple[str, str | None]:
     if r.status in (RenderStatus.QUEUED, RenderStatus.RENDERING) and r.job_id:
         job = db.get(ProcessingJob, r.job_id)
         if job is not None and job.status == JobStatus.FAILED:
-            return RenderStatus.FAILED, (job.error or {}).get("message") or "Failed."
+            return RenderStatus.FAILED, job_messages.error_message(job, "Failed.")
         if job is not None and job.status == JobStatus.CANCELLED:
             return RenderStatus.FAILED, "The render was cancelled."
     return r.status, r.error
@@ -103,6 +104,8 @@ def remove(db: Session, r: ClipRender, user_id: uuid.UUID) -> None:
         raise MediaError("Cancel the render's job before removing it.")
     if r.storage_key:
         storage.delete(r.storage_key)
+    if r.poster_key:
+        storage.delete(r.poster_key)
     audit.record(
         db,
         "media.render_removed",

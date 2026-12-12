@@ -7,6 +7,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from creatoros import audit
+from creatoros.jobs import messages as job_messages
 from creatoros.jobs import service as jobs
 from creatoros.media import transcript as logic
 from creatoros.media.service import MediaError, derivatives, effective_status
@@ -31,7 +32,7 @@ def effective(db: Session, t: Transcript) -> tuple[str, str | None]:
     if t.status in (TranscriptStatus.QUEUED, TranscriptStatus.PROCESSING) and t.job_id:
         job = db.get(ProcessingJob, t.job_id)
         if job is not None and job.status == JobStatus.FAILED:
-            return TranscriptStatus.FAILED, (job.error or {}).get("message") or "Failed."
+            return TranscriptStatus.FAILED, job_messages.error_message(job, "Failed.")
         if job is not None and job.status == JobStatus.CANCELLED:
             return TranscriptStatus.FAILED, "Transcription was cancelled."
     return t.status, t.error

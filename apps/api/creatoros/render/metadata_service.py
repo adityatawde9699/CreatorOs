@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from creatoros import audit
+from creatoros.jobs import messages as job_messages
 from creatoros.jobs import service as jobs
 from creatoros.media import transcripts
 from creatoros.media.service import MediaError
@@ -31,7 +32,7 @@ def effective(db: Session, row: ClipMetadata) -> tuple[str, str | None]:
     if row.status in (MetadataStatus.QUEUED, MetadataStatus.RUNNING) and row.job_id:
         job = db.get(ProcessingJob, row.job_id)
         if job is not None and job.status == JobStatus.FAILED:
-            return MetadataStatus.FAILED, (job.error or {}).get("message") or "Failed."
+            return MetadataStatus.FAILED, job_messages.error_message(job, "Failed.")
         if job is not None and job.status == JobStatus.CANCELLED:
             return MetadataStatus.FAILED, "Cancelled."
     return row.status, row.error

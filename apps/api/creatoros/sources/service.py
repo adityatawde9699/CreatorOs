@@ -13,6 +13,7 @@ from creatoros.ai.errors import ProviderNotConfiguredError
 from creatoros.ai.gateway import AIGateway, ResolvedProvider
 from creatoros.db.base import uuid7
 from creatoros.files import policy
+from creatoros.jobs import messages as job_messages
 from creatoros.jobs import service as jobs
 from creatoros.models import (
     ClaimExtraction,
@@ -125,7 +126,7 @@ def effective_status(db: Session, doc: SourceDocument) -> tuple[str, str | None]
     if doc.status in (SourceStatus.QUEUED, SourceStatus.PROCESSING) and doc.ingest_job_id:
         job = db.get(ProcessingJob, doc.ingest_job_id)
         if job is not None and job.status == JobStatus.FAILED:
-            return SourceStatus.FAILED, (job.error or {}).get("message") or "Ingestion failed."
+            return SourceStatus.FAILED, job_messages.error_message(job, "Ingestion failed.")
         if job is not None and job.status == JobStatus.CANCELLED:
             return SourceStatus.FAILED, "Ingestion was cancelled."
     return doc.status, doc.error

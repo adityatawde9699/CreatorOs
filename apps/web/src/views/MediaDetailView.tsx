@@ -265,6 +265,7 @@ export function MediaDetailView() {
           <div className="media-main">
             <Player media={m} time={time} onTime={setTime} controlsRef={controlsRef} onPeaks={setPeaks} />
             <MediaRenders mediaId={m.id} version={renderVersion} />
+            <TranscriptPanel mediaId={m.id} time={time} canWrite={canWrite} onSeek={(s) => controlsRef.current.seek(s)} />
           </div>
           <MomentsPanel
             mediaId={m.id}
@@ -278,9 +279,6 @@ export function MediaDetailView() {
             onRendersChanged={rendersChanged}
           />
         </div>
-      ) : null}
-      {m.status === "ready" ? (
-        <TranscriptPanel mediaId={m.id} time={time} canWrite={canWrite} onSeek={(s) => controlsRef.current.seek(s)} />
       ) : null}
       {m.status === "ready" ? <MediaStatsPanel mediaId={m.id} /> : null}
 

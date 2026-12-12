@@ -349,8 +349,7 @@ table,
   gap: 8px;
   padding: 0 40px;
   border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  backdrop-filter: blur(8px);
+  background: var(--bg);
   font-size: 0.9rem;
   color: var(--text-2);
 }
@@ -479,9 +478,9 @@ table,
 }
 .card > .stack,
 .card.stack {
-  gap: 16px;
+  gap: 12px;
 }
-.card-header {
+.card.stack > .card-header {
   margin-bottom: 0;
 }
 .card-header {
@@ -734,7 +733,11 @@ input[type="radio"] {
   background: var(--info-soft);
   color: var(--info);
 }
-/* running: an open, dashed mark (still developing) */
+/* running: amber like a running strip, with an open, dashed mark (still developing) */
+.badge-run {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
 .badge-run::before {
   background: transparent;
   border: 1.5px dashed currentColor;
@@ -747,8 +750,20 @@ input[type="radio"] {
   width: 9px;
   height: 2px;
 }
+/* cancelled: neutral, struck */
+.badge-stop {
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.badge.badge-stop::before {
+  border: 0;
+  background: currentColor;
+  border-radius: 1px;
+  width: 9px;
+  height: 2px;
+}
 /* waiting: a hollow ring */
-.badge:not(.badge-ok):not(.badge-warn):not(.badge-danger):not(.badge-info)::before {
+.badge:not(.badge-ok):not(.badge-warn):not(.badge-danger):not(.badge-info):not(.badge-run):not(.badge-stop)::before {
   background: transparent;
   border: 1.5px solid currentColor;
 }
@@ -1145,7 +1160,7 @@ mark {
 .cite-link {
   all: unset;
   cursor: pointer;
-  color: var(--accent);
+  color: var(--accent-ink);
   text-decoration: underline;
 }
 .cite-link:focus-visible {
@@ -1323,7 +1338,7 @@ mark {
 .segment-time {
   font-family: var(--mono);
   font-size: 0.85em;
-  color: var(--accent);
+  color: var(--accent-ink);
   background: none;
   border: 0;
   padding: 2px 0;
@@ -1393,10 +1408,15 @@ mark {
   font-weight: 600;
   min-width: 2.5ch;
 }
+.moment-meta {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
 .moment-score {
   flex: none;
   font-variant-numeric: tabular-nums;
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1625,9 +1645,16 @@ table caption {
   .media-studio {
     grid-template-columns: minmax(0, 1fr) 440px;
   }
-  .media-studio > section:last-child .moment-head .moment-score {
+  .media-studio > section:last-child .moment-meta {
     margin-left: 0;
-    flex-basis: 100%;
+  }
+  /* The rail travels with the page beside the transcript, scrolling on its own when taller. */
+  .media-studio > section:last-child {
+    position: sticky;
+    top: 72px;
+    max-height: calc(100vh - 88px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
 video {
@@ -1663,23 +1690,42 @@ video {
   background: #000;
 }
 .print-open {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
+  position: relative;
+  display: grid;
+  place-items: center;
   width: 100%;
   height: 100%;
-  justify-content: center;
+  padding: 0;
   background: transparent;
   border: 0;
-  color: var(--text-2);
-  font: inherit;
   cursor: pointer;
-  transition: color 150ms var(--ease), background-color 150ms var(--ease);
 }
-.print-open:hover {
-  color: var(--accent-ink);
-  background: var(--surface-2);
+.print-open img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 150ms var(--ease);
+}
+.print-open:hover img {
+  transform: scale(1.03);
+}
+.print-play {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  color: var(--text);
+  backdrop-filter: blur(4px);
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+}
+.print-open:hover .print-play {
+  background: var(--accent);
+  color: var(--accent-text);
 }
 .print-caption {
   display: flex;
@@ -1706,4 +1752,7 @@ video {
   .mobile-account .who-text {
     display: block;
   }
+}
+.strip.fail.struck {
+  opacity: 1;
 }

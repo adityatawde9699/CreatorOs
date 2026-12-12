@@ -367,3 +367,17 @@ def test_a_time_limit_retries_only_resumable_jobs(
         )
     assert execute_job(resumable.id, wid) == "failed"  # still bounded by max_retries
     assert _reload(db, resumable.id).error["message"] == "Failed after retries."
+
+
+def test_stored_error_messages_use_current_wording() -> None:
+    from creatoros.jobs import messages
+
+    old = "No llm provider is configured. Add one in Settings > AI providers."
+    assert messages.current_wording(old) == (
+        "No language model provider is configured. Add one under Manage > AI providers."
+    )
+    assert messages.error_payload({"message": old, "code": "x"}) == {
+        "message": messages.current_wording(old),
+        "code": "x",
+    }
+    assert messages.error_payload(None) is None

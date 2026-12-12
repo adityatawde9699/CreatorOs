@@ -28,6 +28,7 @@ class RenderOut(BaseModel):
     start_seconds: float
     end_seconds: float
     size_bytes: int | None
+    poster_url: str | None  # a short-lived link to a still of the output
     meta: dict[str, Any]  # what ffprobe and the loudness check confirmed
     job_id: uuid.UUID | None
     created_at: datetime
@@ -49,6 +50,9 @@ class RenderUrl(BaseModel):
     expires_in_seconds: int
 
 
+POSTER_LINK_SECONDS = 3600
+
+
 def _out(db: TenantDb, r: ClipRender) -> RenderOut:
     st, error = service.effective(db, r)
     return RenderOut(
@@ -60,6 +64,13 @@ def _out(db: TenantDb, r: ClipRender) -> RenderOut:
         start_seconds=r.start_seconds,
         end_seconds=r.end_seconds,
         size_bytes=r.size_bytes,
+        poster_url=(
+            storage.presign_get(
+                r.poster_key, "poster.jpg", inline=True, expires_in=POSTER_LINK_SECONDS
+            )
+            if r.poster_key and st == RenderStatus.READY
+            else None
+        ),
         meta=r.meta or {},
         job_id=r.job_id,
         created_at=r.created_at,

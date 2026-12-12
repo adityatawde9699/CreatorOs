@@ -67,7 +67,7 @@ export function PlanCard({
     <section className="card stack" aria-labelledby="plan-heading">
       <div className="row" style={{ justifyContent: "space-between" }}>
         <div>
-          <h2 id="plan-heading" style={{ fontSize: "1.05rem", margin: 0 }}>
+          <h2 id="plan-heading" style={{ margin: 0 }}>
             Plan
           </h2>
           <div className="subtle">{plan ? describe(plan) : "Each section lists the claims it may use."}</div>

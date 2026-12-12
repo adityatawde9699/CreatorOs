@@ -167,6 +167,7 @@ class ClipRender(IdMixin, TimestampMixin, Base):
     start_seconds: Mapped[float] = mapped_column(Float)
     end_seconds: Mapped[float] = mapped_column(Float)
     storage_key: Mapped[str | None] = mapped_column(String(255), unique=True)
+    poster_key: Mapped[str | None] = mapped_column(String(255))  # a still of the output
     size_bytes: Mapped[int | None] = mapped_column(BigInteger)
     meta: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     error: Mapped[str | None] = mapped_column(String(500))

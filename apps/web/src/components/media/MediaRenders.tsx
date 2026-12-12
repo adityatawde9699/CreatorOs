@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Film } from "lucide-react";
+import { Download, Play } from "lucide-react";
 import { useState } from "react";
 
 import { Notice, StatusBadge } from "@/components/ui";
@@ -64,9 +64,19 @@ function Print({ render: r }: { render: RenderOut }) {
         {url ? (
           <video src={url} controls autoPlay playsInline preload="metadata" aria-label={`${LAYOUT[r.settings.template ?? "center"]} render`} />
         ) : r.status === "ready" ? (
-          <button type="button" className="print-open" onClick={() => void open()}>
-            <Film size={18} strokeWidth={1.75} aria-hidden />
-            Play
+          <button
+            type="button"
+            className="print-open"
+            onClick={() => void open()}
+            aria-label={`Play the ${LAYOUT[r.settings.template ?? "center"]} render`}
+          >
+            {r.poster_url ? (
+              // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL, already 270x480
+              <img src={r.poster_url} alt="" />
+            ) : null}
+            <span className="print-play">
+              <Play size={16} strokeWidth={1.75} fill="currentColor" aria-hidden />
+            </span>
           </button>
         ) : (
           <StatusBadge status={r.status} label={r.status === "failed" ? "Failed" : r.status === "rendering" ? "Rendering" : "Queued"} />

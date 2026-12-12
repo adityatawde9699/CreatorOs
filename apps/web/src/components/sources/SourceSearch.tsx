@@ -36,7 +36,7 @@ export function SourceSearch({ documentIds }: { documentIds?: string[] }) {
 
   return (
     <section aria-labelledby="search-heading" className="stack" style={{ gap: 12 }}>
-      <h2 id="search-heading" style={{ margin: 0, fontSize: "1.0625rem" }}>
+      <h2 id="search-heading" style={{ margin: 0 }}>
         Search evidence
       </h2>
       <form className="row" onSubmit={run} role="search">

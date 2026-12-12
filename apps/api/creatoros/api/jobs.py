@@ -7,12 +7,13 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 from sqlalchemy import select
 
 from creatoros.api.common import get_owned
 from creatoros.auth.deps import WRITE_ROLES, CurrentPrincipal, Principal, TenantDb, require_role
 from creatoros.db.session import get_sessionmaker, set_tenant
+from creatoros.jobs import messages as job_messages
 from creatoros.jobs import service
 from creatoros.models import JobStatus, ProcessingJob
 
@@ -42,6 +43,11 @@ class JobOut(BaseModel):
     finished_at: datetime | None
     next_attempt_at: datetime | None
     resource_usage: dict[str, Any] | None
+
+    @field_validator("error")
+    @classmethod
+    def _current_wording(cls, v: dict[str, Any] | None) -> dict[str, Any] | None:
+        return job_messages.error_payload(v)
 
 
 @router.get("")

@@ -60,7 +60,7 @@ export function ClaimsPanel({ doc }: { doc: SourceDetail }) {
     <section className="card stack" aria-labelledby="claims-heading">
       <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
         <div className="stack" style={{ gap: 4 }}>
-          <h2 id="claims-heading" style={{ fontSize: "1.05rem", margin: 0 }}>
+          <h2 id="claims-heading" style={{ margin: 0 }}>
             Claims
           </h2>
           {data ? <RunSummary page={data} run={run} /> : null}

@@ -86,7 +86,7 @@ function NewProject() {
 
   return (
     <form className="card form" method="post" onSubmit={onSubmit} aria-labelledby="new-project">
-      <h2 id="new-project" style={{ fontSize: "1.05rem", margin: 0 }}>
+      <h2 id="new-project" style={{ margin: 0 }}>
         New project
       </h2>
       {error ? <Notice tone="error">{error}</Notice> : null}

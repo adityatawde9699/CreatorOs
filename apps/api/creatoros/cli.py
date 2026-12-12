@@ -50,6 +50,47 @@ def _list_prices(_: argparse.Namespace) -> None:
             print(" | ".join("" if v is None else str(v) for v in r))
 
 
+def _render_posters(_: argparse.Namespace) -> None:
+    """Make posters for finished renders that predate them (each workspace in its own tenant
+    session, so row-level security still applies)."""
+    import tempfile
+
+    from sqlalchemy import select, text
+
+    from creatoros.db.session import get_sessionmaker, set_tenant
+    from creatoros.models import ClipRender, RenderStatus
+    from creatoros.render import poster
+
+    session = get_sessionmaker()
+    with session() as db:
+        workspaces = [row[0] for row in db.execute(text("select id from workspace"))]
+    made = failed = 0
+    for ws in workspaces:
+        with session() as db:
+            set_tenant(db, ws)
+            todo = db.scalars(
+                select(ClipRender).where(
+                    ClipRender.status == RenderStatus.READY,
+                    ClipRender.poster_key.is_(None),
+                    ClipRender.storage_key.is_not(None),
+                )
+            ).all()
+            for r in todo:
+                assert r.storage_key is not None
+                with tempfile.NamedTemporaryFile(suffix=".mp4") as tmp:
+                    storage.download_file(r.storage_key, tmp.name)
+                    key = poster.make(
+                        tmp.name, r.end_seconds - r.start_seconds, r.workspace_id, r.asset_id, r.id
+                    )
+                if key:
+                    r.poster_key = key
+                    made += 1
+                else:
+                    failed += 1
+            db.commit()
+    print(f"posters made: {made}, failed: {failed}")
+
+
 def openapi_json() -> str:
     import json
 
@@ -72,6 +113,7 @@ def main() -> None:
     price.add_argument("--source", required=True, help="where the price came from (URL + date)")
     sub.add_parser("list-prices", help="show the price table")
     sub.add_parser("openapi", help="print the OpenAPI schema (JSON) for client generation")
+    sub.add_parser("render-posters", help="make posters for finished renders that have none")
     args = parser.parse_args()
     if args.command == "ensure-bucket":
         storage.ensure_bucket()
@@ -82,6 +124,8 @@ def main() -> None:
         _list_prices(args)
     elif args.command == "openapi":
         sys.stdout.write(openapi_json())
+    elif args.command == "render-posters":
+        _render_posters(args)
 
 
 if __name__ == "__main__":

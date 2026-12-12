@@ -171,6 +171,15 @@ def test_render_an_audio_clip_with_waveform_and_captions(model: Model, tmp_path:
     assert codecs["audio"]["sample_rate"] == "48000"
     link = acct.client.get(f"/renders/{done['id']}/url", headers=h).json()
     assert "vertical.mp4" in link["url"] and link["expires_in_seconds"] > 0
+    # A still of the output is stored beside it and offered as a short-lived link.
+    assert done["poster_url"] and "poster.jpg" in done["poster_url"]
+    poster_key = storage.derived_key(
+        uuid.UUID(acct.workspace_id), uuid.UUID(m["id"]), f"renders/{done['id']}.jpg"
+    )
+    still = tmp_path / "poster.jpg"
+    storage.download_file(poster_key, str(still))
+    pv = run_ffprobe(str(still))["streams"][0]
+    assert (pv["codec_name"], pv["width"], pv["height"]) == ("mjpeg", 270, 480)
 
     rejected = acct.client.patch(f"/clips/{clip['id']}", json={"status": "rejected"}, headers=h)
     assert rejected.status_code == 200
@@ -178,6 +187,7 @@ def test_render_an_audio_clip_with_waveform_and_captions(model: Model, tmp_path:
     assert no.status_code == 409 and "rejected" in no.json()["detail"]
     assert acct.client.delete(f"/renders/{done['id']}", headers=h).status_code == 204
     assert acct.client.get(f"/renders/{done['id']}/url", headers=h).status_code == 404
+    assert storage.head(poster_key) is None
 
 
 def test_render_a_video_clip_centre_cropped_with_captions(model: Model, tmp_path: Path) -> None:

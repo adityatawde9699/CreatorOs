@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from creatoros.ai.errors import ProviderNotConfiguredError
 from creatoros.ai.gateway import AIGateway, ResolvedProvider
 from creatoros.claims import dedup, extraction, numbers
+from creatoros.jobs import messages as job_messages
 from creatoros.jobs import service as jobs
 from creatoros.models import (
     ClaimExtraction,
@@ -52,7 +53,7 @@ def effective_status(db: Session, run: ClaimExtraction) -> tuple[str, str | None
     if run.status in ACTIVE and run.job_id:
         job = db.get(ProcessingJob, run.job_id)
         if job is not None and job.status == JobStatus.FAILED:
-            return ExtractionStatus.FAILED, (job.error or {}).get("message") or "Extraction failed."
+            return ExtractionStatus.FAILED, job_messages.error_message(job, "Extraction failed.")
         if job is not None and job.status == JobStatus.CANCELLED:
             return ExtractionStatus.FAILED, "Extraction was cancelled."
     return run.status, run.error

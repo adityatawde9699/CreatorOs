@@ -18,7 +18,7 @@ from creatoros.media import runner, transcripts
 from creatoros.media.probe import ProbeError, run_ffprobe
 from creatoros.media.runner import FFmpegError
 from creatoros.models import ClipRender, MediaAsset, RenderStatus, StoredFile, TranscriptStatus
-from creatoros.render import captions, faces, graph, verify
+from creatoros.render import captions, faces, graph, poster, verify
 from creatoros.render.settings import RenderSettings
 
 log = logging.getLogger(__name__)
@@ -179,9 +179,10 @@ def render_clip(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
         ctx.progress(0.96, step="storing")
         key = storage.derived_key(workspace_id, asset_id, f"renders/{render_id}.mp4")
         storage.put_file(key, out, "video/mp4")
+        poster_key = poster.make(out, length, workspace_id, asset_id, render_id)
 
     r = ctx.db.get_one(ClipRender, render_id)
-    r.storage_key, r.size_bytes, r.meta = key, size, meta
+    r.storage_key, r.poster_key, r.size_bytes, r.meta = key, poster_key, size, meta
     r.status, r.error = RenderStatus.READY, None
     r.finished_at = datetime.now(UTC)
     ctx.db.commit()
