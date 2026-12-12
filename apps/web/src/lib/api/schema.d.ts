@@ -668,6 +668,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/media/{media_id}/package-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Package Suggestion */
+        get: operations["get_package_suggestion_media__media_id__package_suggestions_get"];
+        put?: never;
+        /**
+         * Suggest Package
+         * @description Draft titles (rated as an AI estimate), chapters, a description and tags from the
+         *     transcript, checked against it in code (a job).
+         */
+        post: operations["suggest_package_media__media_id__package_suggestions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/media/{media_id}/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Packages */
+        get: operations["list_packages_media__media_id__packages_get"];
+        put?: never;
+        /**
+         * Create Package
+         * @description Save a package. Over-limit text is refused; chapter problems come back as warnings.
+         */
+        post: operations["create_package_media__media_id__packages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/media/{media_id}/reprocess": {
         parameters: {
             query?: never;
@@ -765,6 +808,44 @@ export interface paths {
          * @description Correct a segment's words or speaker; unchanged words keep their timing.
          */
         patch: operations["edit_segment_media__media_id__transcript_segments__segment_id__patch"];
+        trace?: never;
+    };
+    "/packages/{package_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Package */
+        put: operations["update_package_packages__package_id__put"];
+        post?: never;
+        /** Delete Package */
+        delete: operations["delete_package_packages__package_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/packages/{package_id}/choose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Choose Package
+         * @description Mark this package as the one to use; the others stay as alternatives.
+         */
+        post: operations["choose_package_packages__package_id__choose_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/profiles": {
@@ -1588,6 +1669,13 @@ export interface components {
             title: string;
             /** Unlabelled */
             unlabelled: number;
+        };
+        /** ChapterIO */
+        ChapterIO: {
+            /** Start */
+            start: number;
+            /** Title */
+            title: string;
         };
         /** CheckOut */
         CheckOut: {
@@ -2884,6 +2972,71 @@ export interface components {
             /** Videos */
             videos: components["schemas"]["VideoOut"][];
         };
+        /** PackageIn */
+        PackageIn: {
+            /** Chapters */
+            chapters?: components["schemas"]["ChapterIO"][];
+            /**
+             * Description
+             * @default
+             */
+            description?: string;
+            /** From Option */
+            from_option?: number | null;
+            /** Name */
+            name: string;
+            /** Tags */
+            tags?: string[];
+            /** Title */
+            title: string;
+        };
+        /** PackageList */
+        PackageList: {
+            /** Limits */
+            limits: {
+                [key: string]: number;
+            };
+            /** Packages */
+            packages: components["schemas"]["PackageOut"][];
+        };
+        /** PackageOut */
+        PackageOut: {
+            /** Chapter Problems */
+            chapter_problems: string[];
+            /** Chapters */
+            chapters: components["schemas"]["ChapterIO"][];
+            /** Chapters Text */
+            chapters_text: string;
+            /** Chosen */
+            chosen: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Description */
+            description: string;
+            /** From Option */
+            from_option: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Tags */
+            tags: string[];
+            /** Tags Length */
+            tags_length: number;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** PartUrl */
         PartUrl: {
             /** Part Number */
@@ -3777,6 +3930,48 @@ export interface components {
             /** Videos */
             videos: number;
         };
+        /** SuggestionOut */
+        SuggestionOut: {
+            /** Chapter Problems */
+            chapter_problems: string[];
+            /** Chapters */
+            chapters: components["schemas"]["ChapterIO"][];
+            /** Description */
+            description: string | null;
+            /** Description Problems */
+            description_problems: string[];
+            /** Error */
+            error: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Job Id */
+            job_id: string | null;
+            /** Model */
+            model: string | null;
+            /** Prompt Refs */
+            prompt_refs: string[];
+            /** Provider */
+            provider: string | null;
+            /** Segments Used */
+            segments_used: number;
+            status: components["schemas"]["SuggestionStatus"];
+            /** Tags */
+            tags: string[];
+            /** Titles */
+            titles: components["schemas"]["TitleOptionOut"][];
+            /** Truncated */
+            truncated: boolean;
+        };
+        /**
+         * SuggestionStatus
+         * @enum {string}
+         */
+        SuggestionStatus: "queued" | "running" | "ready" | "failed";
         /** SwitchWorkspaceRequest */
         SwitchWorkspaceRequest: {
             /**
@@ -3813,6 +4008,23 @@ export interface components {
             to_approved_seconds: {
                 [key: string]: number;
             };
+        };
+        /** TitleOptionOut */
+        TitleOptionOut: {
+            /** Misleading */
+            misleading: boolean;
+            /** Overall */
+            overall: number | null;
+            /** Problems */
+            problems: string[];
+            /** Quote */
+            quote: string | null;
+            /** Scores */
+            scores: {
+                [key: string]: number;
+            };
+            /** Title */
+            title: string;
         };
         /** TokenResponse */
         TokenResponse: {
@@ -5699,6 +5911,134 @@ export interface operations {
             };
         };
     };
+    get_package_suggestion_media__media_id__package_suggestions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_package_media__media_id__package_suggestions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_packages_media__media_id__packages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_package_media__media_id__packages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     reprocess_media_media__media_id__reprocess_post: {
         parameters: {
             query?: never;
@@ -5886,6 +6226,101 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SegmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_package_packages__package_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                package_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_package_packages__package_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                package_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    choose_package_packages__package_id__choose_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                package_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageOut"];
                 };
             };
             /** @description Validation Error */

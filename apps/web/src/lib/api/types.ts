@@ -45,3 +45,7 @@ export type ChannelMetric = Schemas["MetricOut"];
 export type ChannelSpread = Schemas["SpreadOut"];
 export type ChannelVideo = Schemas["VideoOut"];
 export type ChannelCompare = Schemas["CompareOut"];
+export type PackageSuggestion = Schemas["SuggestionOut"];
+export type ContentPackage = Schemas["PackageOut"];
+export type PackageListOut = Schemas["PackageList"];
+export type TitleOption = Schemas["TitleOptionOut"];

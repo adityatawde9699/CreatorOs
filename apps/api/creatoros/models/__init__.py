@@ -50,6 +50,7 @@ from creatoros.models.moments import (
     MomentDetection,
     RenderStatus,
 )
+from creatoros.models.packaging import ContentPackage, PackageSuggestion, SuggestionStatus
 from creatoros.models.profiles import ProfileAttribute, Provenance
 from creatoros.models.sources import (
     ChunkEmbedding,
@@ -70,6 +71,8 @@ from creatoros.models.verification import (
 
 # Tables isolated per workspace by Postgres row-level security (see the RLS migration).
 TENANT_TABLES = (
+    "package_suggestion",
+    "content_package",
     "channel",
     "channel_video",
     "channel_import",
@@ -129,6 +132,7 @@ __all__ = [
     "ClipRender",
     "ClipStatus",
     "ContentCorrection",
+    "ContentPackage",
     "ContentPlan",
     "ContentProject",
     "CorrectionProposal",
@@ -151,6 +155,7 @@ __all__ = [
     "MetricSource",
     "ModelPrice",
     "MomentDetection",
+    "PackageSuggestion",
     "PerformanceSnapshot",
     "ProcessingJob",
     "ProfileAttribute",
@@ -166,6 +171,7 @@ __all__ = [
     "SourceSection",
     "SourceStatus",
     "StoredFile",
+    "SuggestionStatus",
     "Transcript",
     "TranscriptSegment",
     "TranscriptStatus",

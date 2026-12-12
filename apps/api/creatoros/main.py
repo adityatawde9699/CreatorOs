@@ -17,6 +17,7 @@ from creatoros.api import (
     media,
     media_stats,
     moments,
+    packages,
     profiles,
     providers,
     renders,
@@ -78,3 +79,4 @@ app.include_router(renders.router)
 app.include_router(clip_metadata.router)
 app.include_router(profiles.router)
 app.include_router(channel.router)
+app.include_router(packages.router)

@@ -124,3 +124,22 @@ impressions. **Never label them as thumbnail impressions or CTR.**
    pre-connection history arrives.
 4. The OAuth connection waits for a Google Cloud project owned by the user. The PKCE behaviour
    and the scope category must be confirmed live before it is called working.
+
+## Packaging limits (read 2026-12-12)
+
+From YouTube Help, "Video chapters" (support.google.com/youtube/answer/9884579), manual chapters
+written as timestamps in the description:
+- "Make sure that the first timestamp you list starts with 00:00."
+- "Your video should have at least three timestamps listed in ascending order."
+- "The minimum length for video chapters is 10 seconds."
+- Accepted timestamp formats are not listed; we write `0:00` / `12:34` / `1:02:03`, the forms
+  YouTube's own examples use. Chapters may be unavailable on channels with active strikes or
+  without access to advanced features; no chapter-title length limit is stated.
+
+From the Data API `videos` resource (developers.google.com/youtube/v3/docs/videos):
+- `snippet.title`: at most 100 characters, any UTF-8 except `<` and `>`.
+- `snippet.description`: at most 5,000 characters, any UTF-8 except `<` and `>`.
+- `snippet.tags[]`: at most 500 characters in total, counting a single-space separator between
+  tags and 2 extra characters for each tag that contains a space (it counts as quoted). Tags over
+  100 characters, single-character ASCII/Latin-1 tags and duplicates are silently dropped.
+These are API limits; the Studio UI may differ. Packages are validated against them.

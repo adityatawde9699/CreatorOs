@@ -18,6 +18,7 @@ from creatoros.models import (
     ClipMetadata,
     ClipRender,
     ContentCorrection,
+    ContentPackage,
     ContentPlan,
     ContentProject,
     CorrectionProposal,
@@ -67,6 +68,13 @@ CROSS_TENANT_CASES: list[Case] = [
     ),
     Case("DELETE", "/channel/imports/{import}"),
     Case("PATCH", "/channel/videos/{video}", {"topic": "pwned", "fields": ["topic"]}),
+    Case("POST", "/media/{media}/package-suggestions"),
+    Case("GET", "/media/{media}/package-suggestions"),
+    Case("GET", "/media/{media}/packages"),
+    Case("POST", "/media/{media}/packages", {"name": "x", "title": "pwned"}),
+    Case("PUT", "/packages/{package}", {"name": "x", "title": "pwned"}),
+    Case("POST", "/packages/{package}/choose"),
+    Case("DELETE", "/packages/{package}"),
     Case("GET", "/files/{file}"),
     Case("GET", "/files/{file}/download"),
     Case("POST", "/files/{file}/parts", {"part_numbers": [1]}),
@@ -372,6 +380,13 @@ def victim(tenants: tuple[Account, Account]) -> Victim:
         },
     )
     assert applied.status_code == 200, applied.text
+    pkg = alice.client.post(
+        f"/media/{content_ids['media']}/packages",
+        headers=alice.headers,
+        json={"name": "Mine", "title": "Secret title"},
+    )
+    assert pkg.status_code == 201, pkg.text
+    content_ids["package"] = pkg.json()["id"]
     videos = alice.client.get("/channel", headers=alice.headers).json()["videos"]
     content_ids["video"] = videos[0]["id"]
     ids = {"workspace": alice.workspace_id, "file": file_id, "job": str(job.id), "user": user}
@@ -421,6 +436,9 @@ def _state(victim: Victim) -> tuple[object, ...]:
             jobs,
             db.scalar(select(ChannelImport.status)),
             db.scalar(select(Video.topic)),
+            db.scalar(select(ContentPackage.title)),
+            db.scalar(select(ContentPackage.chosen)),
+            db.scalar(select(func.count()).select_from(ContentPackage)),
             db.scalar(select(func.count()).select_from(PerformanceSnapshot)),
         )
 
