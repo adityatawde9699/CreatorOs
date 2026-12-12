@@ -300,6 +300,25 @@ function ConfigRow({
               </button>
             </div>
           ) : null}
+          {/* Inside the cell: a <dialog> may not be a direct child of <tbody>. */}
+          <ConfirmDialog
+            open={confirmDelete}
+            title="Remove this provider?"
+            confirmLabel="Remove"
+            danger
+            busy={busy}
+            onConfirm={async () => {
+              setBusy(true);
+              const { error: err, response } = await api.DELETE("/providers/configs/{config_id}", path);
+              setBusy(false);
+              setConfirmDelete(false);
+              if (!response.ok) setError(errorMessage(err, "Could not remove."));
+              await onChanged();
+            }}
+            onClose={() => setConfirmDelete(false)}
+          >
+            {spec?.name ?? config.provider} ({config.model}) and its stored key will be deleted.
+          </ConfirmDialog>
         </td>
       </tr>
       {newKey !== null || error ? (
@@ -352,24 +371,6 @@ function ConfigRow({
           </td>
         </tr>
       ) : null}
-      <ConfirmDialog
-        open={confirmDelete}
-        title="Remove this provider?"
-        confirmLabel="Remove"
-        danger
-        busy={busy}
-        onConfirm={async () => {
-          setBusy(true);
-          const { error: err, response } = await api.DELETE("/providers/configs/{config_id}", path);
-          setBusy(false);
-          setConfirmDelete(false);
-          if (!response.ok) setError(errorMessage(err, "Could not remove."));
-          await onChanged();
-        }}
-        onClose={() => setConfirmDelete(false)}
-      >
-        {spec?.name ?? config.provider} ({config.model}) and its stored key will be deleted.
-      </ConfirmDialog>
     </>
   );
 }

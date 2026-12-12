@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useState } from "react";
 
 import { useAuth } from "@/components/AuthContext";
-import { Empty, Notice, PageHeader, Progress, StatusBadge } from "@/components/ui";
+import { Empty, Notice, PageHeader, Progress, StatusBadge, TestStrip } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api/client";
 import type { JobOut } from "@/lib/api/types";
 import { formatDate, formatDuration } from "@/lib/format";
@@ -56,7 +56,7 @@ export function JobsView() {
     <div className="stack">
       <PageHeader
         title="Jobs"
-        description="Background work in this workspace: file checks, provider checks and, later, research and rendering."
+        description="Background work in this workspace: file checks, provider checks, transcription, moment detection, rendering and AI drafts."
         actions={
           <label className="row" style={{ gap: 6 }}>
             <span className="label">Status</span>
@@ -118,7 +118,11 @@ export function JobsView() {
                       ) : job.status === "queued" && job.next_attempt_at ? (
                         <span className="subtle">retry at {formatDate(job.next_attempt_at)}</span>
                       ) : (
-                        <span className="subtle">{job.status === "succeeded" ? "done" : "—"}</span>
+                        <TestStrip
+                          value={job.status === "succeeded" ? 1 : job.progress}
+                          state={job.status === "failed" ? "failed" : job.status === "cancelled" ? "rejected" : "done"}
+                          label={job.status === "succeeded" ? "Done" : `Stopped at ${Math.round(job.progress * 100)}%`}
+                        />
                       )}
                     </td>
                     <td>{formatDate(job.started_at)}</td>

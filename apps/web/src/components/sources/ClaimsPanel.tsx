@@ -128,7 +128,7 @@ function RunSummary({ page, run }: { page: ClaimsPage; run: ExtractionOut | null
       <p className="subtle" style={{ margin: 0 }}>
         {page.model
           ? "No claims extracted yet. Each accepted claim quotes this source word for word, and every number in it is checked against the quote."
-          : "Claim extraction needs AI enabled and a language model (Settings → AI providers)."}
+          : "Claim extraction needs AI enabled and a language model (Manage → AI providers)."}
       </p>
     );
   }

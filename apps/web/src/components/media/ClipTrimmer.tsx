@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { ZoomWave } from "@/components/media/ZoomWave";
@@ -136,10 +137,10 @@ export function ClipTrimmer({
         <span className="row" role="group" aria-label="Start">
           <strong>Start {clock(current.start)}</strong>
           <button type="button" className="btn btn-sm" disabled={!ready} onClick={() => step("start", -1)} aria-label="Start one word earlier">
-            ◀ word
+            <ChevronLeft size={14} strokeWidth={1.75} aria-hidden /> word
           </button>
           <button type="button" className="btn btn-sm" disabled={!ready} onClick={() => step("start", 1)} aria-label="Start one word later">
-            word ▶
+            word <ChevronRight size={14} strokeWidth={1.75} aria-hidden />
           </button>
           <button type="button" className="btn btn-sm btn-ghost" disabled={!ready} onClick={() => setEdge("start", time)}>
             Start at playhead
@@ -148,10 +149,10 @@ export function ClipTrimmer({
         <span className="row" role="group" aria-label="End">
           <strong>End {clock(current.end)}</strong>
           <button type="button" className="btn btn-sm" disabled={!ready} onClick={() => step("end", -1)} aria-label="End one word earlier">
-            ◀ word
+            <ChevronLeft size={14} strokeWidth={1.75} aria-hidden /> word
           </button>
           <button type="button" className="btn btn-sm" disabled={!ready} onClick={() => step("end", 1)} aria-label="End one word later">
-            word ▶
+            word <ChevronRight size={14} strokeWidth={1.75} aria-hidden />
           </button>
           <button type="button" className="btn btn-sm btn-ghost" disabled={!ready} onClick={() => setEdge("end", time)}>
             End at playhead
@@ -166,7 +167,7 @@ export function ClipTrimmer({
       {error ? <Notice tone="error">{error}</Notice> : null}
       <div className="row">
         <button type="button" className="btn" onClick={() => onPlayRange(current.start, current.end)}>
-          ▶ Play clip
+          <Play size={14} strokeWidth={1.75} aria-hidden /> Play clip
         </button>
         <button type="button" className="btn btn-primary" disabled={busy || !ready || !!problem || !changed} onClick={() => void save()}>
           Save trim

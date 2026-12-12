@@ -1,10 +1,11 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useAuth } from "@/components/AuthContext";
 import { MediaStatsPanel } from "@/components/media/MediaStatsPanel";
+import { MediaRenders } from "@/components/media/MediaRenders";
 import { MomentsPanel } from "@/components/media/MomentsPanel";
 import { Thumbnails } from "@/components/media/Thumbnails";
 import { TranscriptPanel } from "@/components/media/TranscriptPanel";
@@ -175,6 +176,8 @@ export function MediaDetailView() {
   const [time, setTime] = useState(0);
   const controlsRef = useRef<Controls>({ seek: () => undefined, playRange: () => undefined });
   const [peaks, setPeaks] = useState<Peaks | null>(null);
+  const [renderVersion, setRenderVersion] = useState(0);
+  const rendersChanged = useCallback(() => setRenderVersion((v) => v + 1), []);
 
   async function rename(event: React.FormEvent) {
     event.preventDefault();
@@ -257,21 +260,27 @@ export function MediaDetailView() {
           <Progress value={job?.progress ?? 0} label="Processing" />
         </section>
       ) : null}
-      {m.status === "ready" ? <Player media={m} time={time} onTime={setTime} controlsRef={controlsRef} onPeaks={setPeaks} /> : null}
       {m.status === "ready" ? (
-        <TranscriptPanel mediaId={m.id} time={time} canWrite={canWrite} onSeek={(s) => controlsRef.current.seek(s)} />
+        <div className="media-studio">
+          <div className="media-main">
+            <Player media={m} time={time} onTime={setTime} controlsRef={controlsRef} onPeaks={setPeaks} />
+            <MediaRenders mediaId={m.id} version={renderVersion} />
+          </div>
+          <MomentsPanel
+            mediaId={m.id}
+            time={time}
+            canWrite={canWrite}
+            onSeek={(s) => controlsRef.current.seek(s)}
+            onPlayRange={(a, b) => controlsRef.current.playRange(a, b)}
+            peaks={peaks}
+            duration={m.duration_seconds ?? 0}
+            isVideo={m.kind === "video"}
+            onRendersChanged={rendersChanged}
+          />
+        </div>
       ) : null}
       {m.status === "ready" ? (
-        <MomentsPanel
-          mediaId={m.id}
-          time={time}
-          canWrite={canWrite}
-          onSeek={(s) => controlsRef.current.seek(s)}
-          onPlayRange={(a, b) => controlsRef.current.playRange(a, b)}
-          peaks={peaks}
-          duration={m.duration_seconds ?? 0}
-          isVideo={m.kind === "video"}
-        />
+        <TranscriptPanel mediaId={m.id} time={time} canWrite={canWrite} onSeek={(s) => controlsRef.current.seek(s)} />
       ) : null}
       {m.status === "ready" ? <MediaStatsPanel mediaId={m.id} /> : null}
 

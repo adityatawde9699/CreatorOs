@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
+import { useCrumb } from "./Breadcrumb";
+
 export function PageHeader({
   title,
   description,
@@ -11,6 +13,7 @@ export function PageHeader({
   description?: React.ReactNode;
   actions?: React.ReactNode;
 }) {
+  useCrumb(title);
   return (
     <header className="page-header">
       <div>
@@ -39,25 +42,47 @@ const TONES: Record<string, string> = {
   needs_ocr: "warn",
 };
 
+const RUNNING = new Set(["running", "uploaded", "processing", "rendering"]);
+
 export function StatusBadge({ status, label }: { status: string; label?: string }) {
   const tone = TONES[status];
-  return <span className={`badge${tone ? ` badge-${tone}` : ""}`}>{label ?? status}</span>;
+  const run = RUNNING.has(status) ? " badge-run" : "";
+  return <span className={`badge${tone ? ` badge-${tone}` : ""}${run}`}>{label ?? status}</span>;
+}
+
+/** A value read as a test strip: stepped exposures, lit up to the value. The state is carried by
+ * form as well as colour: running steps are open outlines, a selected strip burns in the accent,
+ * a rejected one is struck through. */
+export function TestStrip({
+  value,
+  steps = 10,
+  state = "done",
+  wide = false,
+  label,
+}: {
+  value: number;
+  steps?: number;
+  state?: "done" | "selected" | "running" | "failed" | "rejected";
+  wide?: boolean;
+  label?: string;
+}) {
+  const v = Math.max(0, Math.min(1, value));
+  const lit = Math.round(v * steps);
+  const cls = { done: "", selected: " sel", running: " run", failed: " fail", rejected: " struck" }[state];
+  return (
+    <span className={`strip${cls}${wide ? " wide" : ""}`} aria-hidden={label ? undefined : true} aria-label={label} role={label ? "img" : undefined}>
+      {Array.from({ length: steps }, (_, i) => (
+        <i key={i} className={i < lit ? "on" : undefined} style={i < lit ? { opacity: 0.55 + (0.45 * (i + 1)) / Math.max(1, lit) } : undefined} />
+      ))}
+    </span>
+  );
 }
 
 export function Progress({ value, label }: { value: number; label: string }) {
   const pct = Math.round(Math.max(0, Math.min(1, value)) * 100);
   return (
-    <div
-      className="progress"
-      role="progressbar"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={pct}
-    >
-      <div className="progress-track">
-        <div className="progress-fill" style={{ width: `${pct}%` }} />
-      </div>
+    <div className="progress" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+      <TestStrip value={value} steps={20} state="running" wide />
       <span className="progress-label">{pct}%</span>
     </div>
   );

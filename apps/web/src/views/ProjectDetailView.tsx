@@ -66,7 +66,7 @@ export function ProjectDetailView() {
       {p.brief ? <p style={{ margin: 0 }}>{p.brief}</p> : null}
       {!p.model ? (
         <Notice tone="info">
-          Planning and writing need AI enabled and a language model (Settings → AI providers). You can still add
+          Planning and writing need AI enabled and a language model (Manage → AI providers). You can still add
           sources and write a plan by hand.
         </Notice>
       ) : null}

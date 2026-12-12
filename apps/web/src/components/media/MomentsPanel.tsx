@@ -1,5 +1,6 @@
 "use client";
 
+import { Play } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { ClipRenders } from "@/components/media/ClipRenders";
@@ -27,6 +28,7 @@ export function MomentsPanel({
   peaks,
   duration,
   isVideo,
+  onRendersChanged,
 }: {
   mediaId: string;
   time: number;
@@ -36,6 +38,7 @@ export function MomentsPanel({
   peaks: Peaks | null;
   duration: number;
   isVideo: boolean;
+  onRendersChanged?: () => void;
 }) {
   const path = useMemo(() => ({ media_id: mediaId }), [mediaId]);
   const loaded = useLoad<MomentsPage | null>(async () => {
@@ -238,7 +241,7 @@ export function MomentsPanel({
         </div>
       </details>
       <div className="row">
-        <button type="submit" className="btn btn-primary" disabled={!!running}>
+        <button type="submit" className="btn" disabled={!!running}>
           {page ? "Find moments again" : "Find moments"}
         </button>
         {page ? (
@@ -360,7 +363,7 @@ export function MomentsPanel({
                       />
                     ) : null}
                     {m.clip && rendering === m.clip.id ? (
-                      <ClipRenders clip={m.clip} isVideo={isVideo} canWrite={canWrite} />
+                      <ClipRenders clip={m.clip} isVideo={isVideo} canWrite={canWrite} onChanged={onRendersChanged} />
                     ) : null}
                   </MomentCard>
                 ))}
@@ -375,7 +378,7 @@ export function MomentsPanel({
                 {page.other_clips.map((c) => (
                   <li key={c.id} className="row">
                     <button type="button" className="btn btn-sm" onClick={() => onSeek(c.start_seconds)}>
-                      ▶ {formatClock(c.start_seconds)}–{formatClock(c.end_seconds)}
+                      <Play size={14} strokeWidth={1.75} aria-hidden /> {formatClock(c.start_seconds)}–{formatClock(c.end_seconds)}
                     </button>
                     <span>{c.title ?? "Untitled clip"}</span>
                     <span className="badge">{CLIP_STATUS_LABEL[c.status]}</span>

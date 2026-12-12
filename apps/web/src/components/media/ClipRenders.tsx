@@ -29,7 +29,17 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 /** Render a clip as a vertical 1080×1920 MP4: pick a layout, caption it, then play or download. */
-export function ClipRenders({ clip, isVideo, canWrite }: { clip: ClipOut; isVideo: boolean; canWrite: boolean }) {
+export function ClipRenders({
+  clip,
+  isVideo,
+  canWrite,
+  onChanged,
+}: {
+  clip: ClipOut;
+  isVideo: boolean;
+  canWrite: boolean;
+  onChanged?: () => void;
+}) {
   const path = useMemo(() => ({ clip_id: clip.id }), [clip.id]);
   const loaded = useLoad<RenderList>(async () => {
     const { data } = await api.GET("/clips/{clip_id}/renders", { params: { path } });
@@ -51,8 +61,8 @@ export function ClipRenders({ clip, isVideo, canWrite }: { clip: ClipOut; isVide
   const active = list?.renders.find((r) => r.status === "queued" || r.status === "rendering");
   const job = useJobStream(active?.job_id ?? null);
   useEffect(() => {
-    if (job && TERMINAL.has(job.status)) void reload();
-  }, [job, reload]);
+    if (job && TERMINAL.has(job.status)) void reload().then(() => onChanged?.());
+  }, [job, reload, onChanged]);
 
   const templates = (list?.templates ?? []).filter((t) => (isVideo ? true : t.id === "audio"));
   const spanChanged = (r: RenderOut) => r.start_seconds !== clip.start_seconds || r.end_seconds !== clip.end_seconds;
@@ -71,6 +81,7 @@ export function ClipRenders({ clip, isVideo, canWrite }: { clip: ClipOut; isVide
     const { error: err } = await api.POST("/clips/{clip_id}/renders", { params: { path }, body });
     if (err) setError(errorMessage(err, "Could not start the render."));
     await reload();
+    onChanged?.();
     setBusy(false);
   }
 
@@ -79,6 +90,7 @@ export function ClipRenders({ clip, isVideo, canWrite }: { clip: ClipOut; isVide
     const { error: err } = await api.DELETE("/renders/{render_id}", { params: { path: { render_id: id } } });
     if (err) setError(errorMessage(err, "Could not remove the render."));
     await reload();
+    onChanged?.();
   }
 
   return (

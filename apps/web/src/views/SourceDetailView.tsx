@@ -136,7 +136,7 @@ function Actions({
             {doc.embeddings.length === 0
               ? doc.embedding_available
                 ? "Not built yet. Keyword search works without it."
-                : "Off: it needs AI enabled and an embedding provider (Settings → AI providers). Keyword search works without it."
+                : "Off: it needs AI enabled and an embedding provider (Manage → AI providers). Keyword search works without it."
               : doc.embeddings
                   .map((e) => `${e.provider} ${e.model}: ${formatInt(e.chunks)} of ${formatInt(doc.chunk_count)} passages`)
                   .join(" · ")}

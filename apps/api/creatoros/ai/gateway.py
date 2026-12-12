@@ -263,8 +263,14 @@ class AIGateway:
             }.get(capability, (None, None))
             config_id, base_url, encrypted = None, None, None
         if not provider_id or not model:
+            name = {
+                "llm": "language model",
+                "embedding": "embedding",
+                "transcription": "transcription",
+            }
             raise ProviderNotConfiguredError(
-                f"No {capability} provider is configured. Add one in Settings > AI providers."
+                f"No {name.get(capability, capability)} provider is configured. "
+                "Add one under Manage > AI providers."
             )
 
         spec = get_spec(provider_id)

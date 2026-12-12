@@ -1,7 +1,9 @@
 "use client";
 
+import { Check, Play } from "lucide-react";
 import { useState } from "react";
 
+import { TestStrip } from "@/components/ui";
 import type { ClipOut, MomentOut } from "@/lib/api/types";
 import { formatClock } from "@/lib/format";
 import { bySignalOrder, CATEGORY_LABEL, CLIP_STATUS_LABEL, CLIP_STATUS_TONE, SIGNAL_LABEL } from "@/lib/moments";
@@ -64,14 +66,21 @@ export function MomentCard({
       <div className="moment-head">
         <span className="moment-rank">#{moment.rank}</span>
         <button type="button" className="btn btn-sm" onClick={() => onSeek(start)}>
-          ▶ {formatClock(start)}–{formatClock(end)}
+          <Play size={14} strokeWidth={1.75} aria-hidden /> {formatClock(start)}–{formatClock(end)}
         </button>
         <span className="subtle">
           {Math.round(length)} s
           {moved ? ` · ${clip.adjusted_at ? "adjusted" : "kept"}; detected as ${formatClock(moment.start_seconds)}–${formatClock(moment.end_seconds)}` : ""}
         </span>
         <span className="moment-score" title="Weighted sum of the signals below">
-          Score {Math.round(moment.score * 100)} / 100
+          <TestStrip
+            value={moment.score}
+            state={clip?.status === "rejected" ? "rejected" : playing ? "selected" : "done"}
+          />
+          <span>
+            {Math.round(moment.score * 100)}
+            <span className="subtle"> / 100</span>
+          </span>
         </span>
         {clip ? (
           <span className={`badge ${CLIP_STATUS_TONE[clip.status] ?? ""}`}>{CLIP_STATUS_LABEL[clip.status]}</span>
@@ -133,11 +142,12 @@ export function MomentCard({
             <button
               key={status}
               type="button"
-              className={`btn btn-sm${clip.status === status ? " btn-primary" : ""}`}
+              className={`btn btn-sm${clip.status === status ? " btn-on" : ""}`}
               aria-pressed={clip.status === status}
               disabled={busy}
               onClick={() => void set(status)}
             >
+              {clip.status === status ? <Check size={14} strokeWidth={2} aria-hidden /> : null}
               {label}
             </button>
           ))}

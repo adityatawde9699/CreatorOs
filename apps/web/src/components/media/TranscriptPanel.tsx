@@ -138,7 +138,7 @@ export function TranscriptPanel({
           ))}
         </select>
       </div>
-      <button type="button" className="btn btn-primary" onClick={() => void start(false)}>
+      <button type="button" className="btn" onClick={() => void start(false)}>
         {transcript ? "Transcribe again" : "Transcribe"}
       </button>
     </div>
@@ -166,7 +166,7 @@ export function TranscriptPanel({
       {transcript === null ? (
         <>
           <p className="muted">
-            No transcript yet. It uses the workspace’s transcription provider (Settings → AI providers); the page shows
+            No transcript yet. It uses the workspace’s transcription provider (Manage → AI providers); the page shows
             where the audio was processed.
           </p>
           {startForm}
