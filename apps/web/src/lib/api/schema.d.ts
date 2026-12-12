@@ -929,6 +929,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/packages/{package_id}/publication": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Publication
+         * @description Put a package into the approval workflow (one publication per package).
+         */
+        post: operations["start_publication_packages__package_id__publication_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/profiles": {
         parameters: {
             query?: never;
@@ -1375,6 +1395,69 @@ export interface paths {
         head?: never;
         /** Update Ai Settings */
         patch: operations["update_ai_settings_providers_settings_patch"];
+        trace?: never;
+    };
+    "/publications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Publications
+         * @description Everything in the workflow; with `month`, those planned in that month plus unplanned.
+         */
+        get: operations["list_publications_publications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/publications/{publication_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Publication */
+        get: operations["get_publication_publications__publication_id__get"];
+        /**
+         * Plan Publication
+         * @description Set or clear the date the creator plans to publish (a plan, not a platform schedule).
+         */
+        put: operations["plan_publication_publications__publication_id__put"];
+        post?: never;
+        /** Remove Publication */
+        delete: operations["remove_publication_publications__publication_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/publications/{publication_id}/transition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Transition
+         * @description Move one step. Verification runs the checks; approval records who approved and when;
+         *     upload and publish steps refuse until YouTube is connected.
+         */
+        post: operations["transition_publications__publication_id__transition_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/readyz": {
@@ -3341,6 +3424,11 @@ export interface components {
             /** Outline */
             outline: components["schemas"]["SectionIn"][];
         };
+        /** PlanIn */
+        PlanIn: {
+            /** Planned At */
+            planned_at: string | null;
+        };
         /** PlanOut */
         PlanOut: {
             /**
@@ -3729,6 +3817,62 @@ export interface components {
             sends_data_to_third_party: boolean;
             /** Structured Output */
             structured_output: string;
+        };
+        /**
+         * PubState
+         * @enum {string}
+         */
+        PubState: "generated" | "verified" | "ready_for_review" | "approved" | "uploaded_private" | "final_review" | "published" | "failed";
+        /** PublicationList */
+        PublicationList: {
+            /** Publications */
+            publications: components["schemas"]["PublicationOut"][];
+            /** Youtube Connected */
+            youtube_connected: boolean;
+        };
+        /** PublicationOut */
+        PublicationOut: {
+            /** Approved At */
+            approved_at: string | null;
+            /**
+             * Asset Id
+             * Format: uuid
+             */
+            asset_id: string;
+            /** Checks */
+            checks: {
+                [key: string]: unknown;
+            }[];
+            /** Error */
+            error: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Media Title */
+            media_title: string;
+            /** Next */
+            next: components["schemas"]["PubState"][];
+            /**
+             * Package Id
+             * Format: uuid
+             */
+            package_id: string;
+            /** Package Name */
+            package_name: string;
+            /** Planned At */
+            planned_at: string | null;
+            /** Platform Steps */
+            platform_steps: components["schemas"]["PubState"][];
+            state: components["schemas"]["PubState"];
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** PurposePolicy */
         PurposePolicy: {
@@ -4500,6 +4644,10 @@ export interface components {
             untracked_edits: number;
             /** Wer */
             wer: number | null;
+        };
+        /** TransitionIn */
+        TransitionIn: {
+            to: components["schemas"]["PubState"];
         };
         /** UploadCreate */
         UploadCreate: {
@@ -6914,6 +7062,37 @@ export interface operations {
             };
         };
     };
+    start_publication_packages__package_id__publication_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                package_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_profiles_profiles_get: {
         parameters: {
             query?: never;
@@ -7900,6 +8079,167 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AISettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_publications_publications_get: {
+        parameters: {
+            query?: {
+                month?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_publication_publications__publication_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publication_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_publication_publications__publication_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publication_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_publication_publications__publication_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publication_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    transition_publications__publication_id__transition_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publication_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransitionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationOut"];
                 };
             };
             /** @description Validation Error */

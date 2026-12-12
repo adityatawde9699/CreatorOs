@@ -31,6 +31,7 @@ from creatoros.models import (
     PerformanceSnapshot,
     ProcessingJob,
     ProviderConfig,
+    Publication,
     SourceDocument,
     StoredFile,
     Thumbnail,
@@ -99,6 +100,11 @@ CROSS_TENANT_CASES: list[Case] = [
         {"kind": "title", "package_ids": ["{package}", "{package}"], "started_on": "2026-11-01"},
     ),
     Case("DELETE", "/ab-tests/{abtest}"),
+    Case("POST", "/packages/{package}/publication"),
+    Case("GET", "/publications/{publication}"),
+    Case("PUT", "/publications/{publication}", {"planned_at": None}),
+    Case("POST", "/publications/{publication}/transition", {"to": "verified"}),
+    Case("DELETE", "/publications/{publication}"),
     Case("GET", "/files/{file}"),
     Case("GET", "/files/{file}/download"),
     Case("POST", "/files/{file}/parts", {"part_numbers": [1]}),
@@ -411,6 +417,11 @@ def victim(tenants: tuple[Account, Account]) -> Victim:
     )
     assert pkg.status_code == 201, pkg.text
     content_ids["package"] = pkg.json()["id"]
+    pub = alice.client.post(
+        f"/packages/{content_ids['package']}/publication", headers=alice.headers
+    )
+    assert pub.status_code == 201, pub.text
+    content_ids["publication"] = pub.json()["id"]
     with get_sessionmaker()() as db:
         set_tenant(db, uuid.UUID(alice.workspace_id))
         thumb = Thumbnail(
@@ -484,6 +495,9 @@ def _state(victim: Victim) -> tuple[object, ...]:
             db.scalar(select(Video.topic)),
             db.scalar(select(ContentPackage.title)),
             db.scalar(select(Thumbnail.name)),
+            db.scalar(select(Publication.state)),
+            db.scalar(select(Publication.planned_at)),
+            db.scalar(select(func.count()).select_from(Publication)),
             db.scalar(select(func.count()).select_from(AbTest)),
             db.scalar(select(func.count()).select_from(FrameSet)),
             db.scalar(select(ContentPackage.chosen)),

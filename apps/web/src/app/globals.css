@@ -2144,3 +2144,135 @@ video {
 .ab-variants li.won .ab-bar {
   background: var(--ok);
 }
+
+/* ---------- publishing ---------- */
+.road {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 22px);
+  gap: 3px;
+}
+.road li {
+  height: 6px;
+  border-radius: 2px;
+  background: var(--strip-off);
+}
+.road li.done {
+  background: var(--strip-on);
+}
+.road li.here {
+  background: var(--accent);
+}
+.pub-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+.pub-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.pub-title {
+  font-weight: 560;
+}
+.pub-checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 3px;
+  font-size: 0.86rem;
+}
+.pub-checks li.ok {
+  color: var(--text-2);
+}
+.pub-checks li.ok svg {
+  color: var(--ok);
+}
+.pub-checks li.warn {
+  color: var(--warn);
+}
+.pub-checks li.bad {
+  color: var(--danger);
+}
+.pub-checks svg {
+  vertical-align: -2px;
+}
+.pub-plan {
+  margin-left: auto;
+  gap: 8px;
+}
+input[type="datetime-local"] {
+  font: inherit;
+  font-size: 0.88rem;
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text);
+}
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+}
+.cal-head {
+  padding: 6px 8px;
+  font-size: 0.8rem;
+  color: var(--text-3);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.cal-cell {
+  min-height: 92px;
+  padding: 6px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.cal-cell.empty {
+  background: var(--surface-2);
+}
+.cal-day {
+  font-size: 0.82rem;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.cal-cell.today .cal-day {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.cal-chip {
+  font-size: 0.75rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--surface-3);
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cal-chip.state-approved,
+.cal-chip.state-published {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.cal-chip.state-ready_for_review {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.cal-chip.state-failed {
+  background: var(--danger-soft);
+  color: var(--danger);
+}

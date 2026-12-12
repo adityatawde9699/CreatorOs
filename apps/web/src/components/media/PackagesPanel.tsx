@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Quote } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 import { AbTests } from "@/components/media/AbTests";
@@ -61,12 +62,14 @@ function PackageCard({
   onEdit,
   onChoose,
   onRemove,
+  onPublish,
 }: {
   p: ContentPackage;
   canWrite: boolean;
   onEdit: () => void;
   onChoose: () => void;
   onRemove: () => void;
+  onPublish: () => void;
 }) {
   return (
     <li className={`package-card${p.chosen ? " chosen" : ""}`}>
@@ -109,6 +112,9 @@ function PackageCard({
           <button type="button" className="btn btn-sm" onClick={onEdit}>
             Edit
           </button>
+          <button type="button" className="btn btn-sm" onClick={onPublish}>
+            Start publishing
+          </button>
           <button type="button" className="btn btn-sm btn-ghost btn-danger" onClick={onRemove}>
             Delete
           </button>
@@ -121,6 +127,7 @@ function PackageCard({
 /** Title, description, tags and chapters for this video: drafted by AI from the transcript and
  * checked against it, edited by the creator, saved as packages and compared side by side. */
 export function PackagesPanel({ mediaId, canWrite }: { mediaId: string; canWrite: boolean }) {
+  const router = useRouter();
   const path = useMemo(() => ({ media_id: mediaId }), [mediaId]);
   const suggestion = useLoad<PackageSuggestion | null>(async () => {
     const { data, response } = await api.GET("/media/{media_id}/package-suggestions", { params: { path } });
@@ -258,6 +265,16 @@ export function PackagesPanel({ mediaId, canWrite }: { mediaId: string; canWrite
               }
               onChoose={() => void act(() => api.POST("/packages/{package_id}/choose", { params: { path: { package_id: p.id } } }), "Could not choose.")}
               onRemove={() => setToDelete(p)}
+              onPublish={() =>
+                void (async () => {
+                  setError(null);
+                  const { error: err, response } = await api.POST("/packages/{package_id}/publication", {
+                    params: { path: { package_id: p.id } },
+                  });
+                  if (err && response.status !== 409) setError(errorMessage(err, "Could not start publishing."));
+                  else router.push("/publishing");
+                })()
+              }
             />
           ))}
         </ul>

@@ -53,6 +53,7 @@ from creatoros.models.moments import (
 )
 from creatoros.models.packaging import ContentPackage, PackageSuggestion, SuggestionStatus
 from creatoros.models.profiles import ProfileAttribute, Provenance
+from creatoros.models.publishing import Publication, PubState
 from creatoros.models.sources import (
     ChunkEmbedding,
     EvidenceChunk,
@@ -73,6 +74,7 @@ from creatoros.models.verification import (
 
 # Tables isolated per workspace by Postgres row-level security (see the RLS migration).
 TENANT_TABLES = (
+    "publication",
     "ab_test",
     "thumbnail_frame_set",
     "thumbnail_frame",
@@ -171,6 +173,8 @@ __all__ = [
     "ProjectSource",
     "Provenance",
     "ProviderConfig",
+    "PubState",
+    "Publication",
     "RefreshToken",
     "RenderStatus",
     "Role",

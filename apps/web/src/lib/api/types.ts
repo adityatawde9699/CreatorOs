@@ -54,3 +54,4 @@ export type ThumbnailFrameOut = Schemas["FrameOut"];
 export type ThumbnailOut = Schemas["ThumbnailOut"];
 export type ThumbnailDesign = Schemas["Design"];
 export type AbTestOut = Schemas["AbTestOut"];
+export type PublicationOut = Schemas["PublicationOut"];

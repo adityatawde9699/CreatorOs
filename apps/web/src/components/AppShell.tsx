@@ -2,6 +2,7 @@
 
 import {
   Building2,
+  CalendarCheck,
   ChevronDown,
   ChevronRight,
   Clapperboard,
@@ -56,6 +57,7 @@ const NAV: { heading: string; links: NavLink[] }[] = [
       { href: "/projects", label: "Projects", icon: FolderKanban },
       { href: "/sources", label: "Sources", icon: Quote },
       { href: "/media", label: "Media", icon: Clapperboard },
+      { href: "/publishing", label: "Publishing", icon: CalendarCheck },
     ],
   },
   {

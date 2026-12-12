@@ -20,6 +20,7 @@ from creatoros.api import (
     packages,
     profiles,
     providers,
+    publishing,
     renders,
     sources,
     thumbnails,
@@ -82,3 +83,4 @@ app.include_router(profiles.router)
 app.include_router(channel.router)
 app.include_router(packages.router)
 app.include_router(thumbnails.router)
+app.include_router(publishing.router)

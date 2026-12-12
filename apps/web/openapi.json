@@ -5076,6 +5076,27 @@
         "title": "PlanEdit",
         "type": "object"
       },
+      "PlanIn": {
+        "properties": {
+          "planned_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned At"
+          }
+        },
+        "required": [
+          "planned_at"
+        ],
+        "title": "PlanIn",
+        "type": "object"
+      },
       "PlanOut": {
         "properties": {
           "created_at": {
@@ -6199,6 +6220,155 @@
           "models"
         ],
         "title": "ProviderOut",
+        "type": "object"
+      },
+      "PubState": {
+        "enum": [
+          "generated",
+          "verified",
+          "ready_for_review",
+          "approved",
+          "uploaded_private",
+          "final_review",
+          "published",
+          "failed"
+        ],
+        "title": "PubState",
+        "type": "string"
+      },
+      "PublicationList": {
+        "properties": {
+          "publications": {
+            "items": {
+              "$ref": "#/components/schemas/PublicationOut"
+            },
+            "title": "Publications",
+            "type": "array"
+          },
+          "youtube_connected": {
+            "title": "Youtube Connected",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "publications",
+          "youtube_connected"
+        ],
+        "title": "PublicationList",
+        "type": "object"
+      },
+      "PublicationOut": {
+        "properties": {
+          "approved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "asset_id": {
+            "format": "uuid",
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "checks": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "media_title": {
+            "title": "Media Title",
+            "type": "string"
+          },
+          "next": {
+            "items": {
+              "$ref": "#/components/schemas/PubState"
+            },
+            "title": "Next",
+            "type": "array"
+          },
+          "package_id": {
+            "format": "uuid",
+            "title": "Package Id",
+            "type": "string"
+          },
+          "package_name": {
+            "title": "Package Name",
+            "type": "string"
+          },
+          "planned_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned At"
+          },
+          "platform_steps": {
+            "items": {
+              "$ref": "#/components/schemas/PubState"
+            },
+            "title": "Platform Steps",
+            "type": "array"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PubState"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "asset_id",
+          "media_title",
+          "package_id",
+          "package_name",
+          "title",
+          "state",
+          "next",
+          "platform_steps",
+          "planned_at",
+          "checks",
+          "approved_at",
+          "error",
+          "updated_at"
+        ],
+        "title": "PublicationOut",
         "type": "object"
       },
       "PurposePolicy": {
@@ -8366,6 +8536,18 @@
           "edited_wer"
         ],
         "title": "TranscriptStats",
+        "type": "object"
+      },
+      "TransitionIn": {
+        "properties": {
+          "to": {
+            "$ref": "#/components/schemas/PubState"
+          }
+        },
+        "required": [
+          "to"
+        ],
+        "title": "TransitionIn",
         "type": "object"
       },
       "UploadCreate": {
@@ -12739,6 +12921,55 @@
         ]
       }
     },
+    "/packages/{package_id}/publication": {
+      "post": {
+        "description": "Put a package into the approval workflow (one publication per package).",
+        "operationId": "start_publication_packages__package_id__publication_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "package_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Package Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Publication",
+        "tags": [
+          "publishing"
+        ]
+      }
+    },
     "/profiles": {
       "get": {
         "description": "The workspace's creator, brand and audience profiles, each value with its provenance.",
@@ -14430,6 +14661,265 @@
         "summary": "Update Ai Settings",
         "tags": [
           "providers"
+        ]
+      }
+    },
+    "/publications": {
+      "get": {
+        "description": "Everything in the workflow; with `month`, those planned in that month plus unplanned.",
+        "operationId": "list_publications_publications_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-\\d{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Publications",
+        "tags": [
+          "publishing"
+        ]
+      }
+    },
+    "/publications/{publication_id}": {
+      "delete": {
+        "operationId": "remove_publication_publications__publication_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "publication_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Publication Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Publication",
+        "tags": [
+          "publishing"
+        ]
+      },
+      "get": {
+        "operationId": "get_publication_publications__publication_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "publication_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Publication Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Publication",
+        "tags": [
+          "publishing"
+        ]
+      },
+      "put": {
+        "description": "Set or clear the date the creator plans to publish (a plan, not a platform schedule).",
+        "operationId": "plan_publication_publications__publication_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "publication_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Publication Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Plan Publication",
+        "tags": [
+          "publishing"
+        ]
+      }
+    },
+    "/publications/{publication_id}/transition": {
+      "post": {
+        "description": "Move one step. Verification runs the checks; approval records who approved and when;\nupload and publish steps refuse until YouTube is connected.",
+        "operationId": "transition_publications__publication_id__transition_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "publication_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Publication Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransitionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Transition",
+        "tags": [
+          "publishing"
         ]
       }
     },
