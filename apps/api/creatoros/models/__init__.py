@@ -59,6 +59,7 @@ from creatoros.models.sources import (
     SourceSection,
     SourceStatus,
 )
+from creatoros.models.thumbnails import FrameSet, Thumbnail, ThumbnailFrame
 from creatoros.models.usage import ProviderConfig, UsageRecord
 from creatoros.models.verification import (
     VERDICTS,
@@ -71,6 +72,9 @@ from creatoros.models.verification import (
 
 # Tables isolated per workspace by Postgres row-level security (see the RLS migration).
 TENANT_TABLES = (
+    "thumbnail_frame_set",
+    "thumbnail_frame",
+    "thumbnail",
     "package_suggestion",
     "content_package",
     "channel",
@@ -144,6 +148,7 @@ __all__ = [
     "ExtractionStatus",
     "FilePurpose",
     "FileStatus",
+    "FrameSet",
     "GeneratedContent",
     "ImportStatus",
     "JobStatus",
@@ -172,6 +177,8 @@ __all__ = [
     "SourceStatus",
     "StoredFile",
     "SuggestionStatus",
+    "Thumbnail",
+    "ThumbnailFrame",
     "Transcript",
     "TranscriptSegment",
     "TranscriptStatus",

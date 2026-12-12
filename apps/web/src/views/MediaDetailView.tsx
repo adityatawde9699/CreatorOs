@@ -8,6 +8,7 @@ import { MediaStatsPanel } from "@/components/media/MediaStatsPanel";
 import { MediaRenders } from "@/components/media/MediaRenders";
 import { MomentsPanel } from "@/components/media/MomentsPanel";
 import { PackagesPanel } from "@/components/media/PackagesPanel";
+import { ThumbnailsPanel } from "@/components/media/ThumbnailsPanel";
 import { Thumbnails } from "@/components/media/Thumbnails";
 import { TranscriptPanel } from "@/components/media/TranscriptPanel";
 import { Waveform } from "@/components/media/Waveform";
@@ -267,6 +268,7 @@ export function MediaDetailView() {
             <Player media={m} time={time} onTime={setTime} controlsRef={controlsRef} onPeaks={setPeaks} />
             <MediaRenders mediaId={m.id} version={renderVersion} />
             <PackagesPanel mediaId={m.id} canWrite={canWrite} />
+            {m.kind === "video" ? <ThumbnailsPanel mediaId={m.id} canWrite={canWrite} title={m.title} /> : null}
             <TranscriptPanel mediaId={m.id} time={time} canWrite={canWrite} onSeek={(s) => controlsRef.current.seek(s)} />
           </div>
           <MomentsPanel

@@ -68,6 +68,7 @@ def load_handlers() -> None:
         provider_test,
         render,
         sources,
+        thumbnails,
         transcription,
         verification,
     )

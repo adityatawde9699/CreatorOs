@@ -75,6 +75,10 @@ function PackageCard({
           <span className="badge badge-ok">Chosen</span>
         ) : null}
       </div>
+      {p.thumbnail_url ? (
+        // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL
+        <img className="package-thumb" src={p.thumbnail_url} alt="" />
+      ) : null}
       <p className="package-title">{p.title}</p>
       <p className="subtle">{p.title.length} / 100 characters</p>
       {p.description ? <p className="package-desc">{p.description}</p> : <p className="subtle">No description</p>}
@@ -139,6 +143,10 @@ export function PackagesPanel({ mediaId, canWrite }: { mediaId: string; canWrite
   const [error, setError] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<ContentPackage | null>(null);
   const packages = list.data?.packages ?? [];
+  const thumbs = useLoad(async () => {
+    const { data } = await api.GET("/media/{media_id}/thumbnails", { params: { path } });
+    return (data?.thumbnails ?? []).map((t) => ({ id: t.id, name: t.name }));
+  }, `pkg-thumbs-${mediaId}-${editing ? "open" : "closed"}`);
 
   async function draft() {
     setError(null);
@@ -218,6 +226,7 @@ export function PackagesPanel({ mediaId, canWrite }: { mediaId: string; canWrite
           initial={editing.draft}
           existing={editing.existing}
           limits={list.data.limits}
+          thumbnails={thumbs.data ?? []}
           onCancel={() => setEditing(null)}
           onSaved={() => {
             setEditing(null);
@@ -235,7 +244,15 @@ export function PackagesPanel({ mediaId, canWrite }: { mediaId: string; canWrite
               onEdit={() =>
                 setEditing({
                   existing: p,
-                  draft: { name: p.name, title: p.title, description: p.description, tags: p.tags, chapters: p.chapters, from_option: p.from_option },
+                  draft: {
+                    name: p.name,
+                    title: p.title,
+                    description: p.description,
+                    tags: p.tags,
+                    chapters: p.chapters,
+                    from_option: p.from_option,
+                    thumbnail_id: p.thumbnail_id,
+                  },
                 })
               }
               onChoose={() => void act(() => api.POST("/packages/{package_id}/choose", { params: { path: { package_id: p.id } } }), "Could not choose.")}

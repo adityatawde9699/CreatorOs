@@ -85,3 +85,6 @@ class ContentPackage(IdMixin, TimestampMixin, Base):
     chosen: Mapped[bool] = mapped_column(Boolean, default=False)
     # The suggested title option it started from (index into the suggestion), if any.
     from_option: Mapped[int | None] = mapped_column(Integer)
+    thumbnail_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("thumbnail.id", ondelete="SET NULL")
+    )

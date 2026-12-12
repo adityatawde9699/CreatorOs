@@ -752,6 +752,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/media/{media_id}/thumbnail-frames": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Frames */
+        get: operations["get_frames_media__media_id__thumbnail_frames_get"];
+        put?: never;
+        /**
+         * Pick Frames
+         * @description Sample the video and keep the best candidate frames, scored in code (a job).
+         */
+        post: operations["pick_frames_media__media_id__thumbnail_frames_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/media/{media_id}/thumbnails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Thumbnails */
+        get: operations["list_thumbnails_media__media_id__thumbnails_get"];
+        put?: never;
+        /**
+         * Create Thumbnail
+         * @description Render a frame plus text at 1280x720 and check it (contrast, letter size, subject).
+         */
+        post: operations["create_thumbnail_media__media_id__thumbnails_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/media/{media_id}/transcript": {
         parameters: {
             query?: never;
@@ -1494,6 +1536,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/thumbnails/{thumbnail_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Thumbnail */
+        put: operations["update_thumbnail_thumbnails__thumbnail_id__put"];
+        post?: never;
+        /** Delete Thumbnail */
+        delete: operations["delete_thumbnail_thumbnails__thumbnail_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/usage/summary": {
         parameters: {
             query?: never;
@@ -1676,15 +1736,6 @@ export interface components {
             start: number;
             /** Title */
             title: string;
-        };
-        /** CheckOut */
-        CheckOut: {
-            /** Detail */
-            detail: string;
-            /** Effect */
-            effect: string;
-            /** Kind */
-            kind: string;
         };
         /** ChunkOut */
         ChunkOut: {
@@ -2187,6 +2238,55 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** Design */
+        Design: {
+            /**
+             * Band
+             * @default false
+             */
+            band?: boolean;
+            /**
+             * Color
+             * @default #FFFFFF
+             */
+            color?: string;
+            /**
+             * Focus X
+             * @default 0.5
+             */
+            focus_x?: number;
+            /**
+             * Focus Y
+             * @default 0.5
+             */
+            focus_y?: number;
+            /**
+             * Outline
+             * @default true
+             */
+            outline?: boolean;
+            /**
+             * Position
+             * @default left
+             * @enum {string}
+             */
+            position?: "left" | "right" | "top" | "bottom" | "center";
+            /**
+             * Size
+             * @default 150
+             */
+            size?: number;
+            /**
+             * Text
+             * @default
+             */
+            text?: string;
+            /**
+             * Zoom
+             * @default 1
+             */
+            zoom?: number;
+        };
         /** DetectionOut */
         DetectionOut: {
             /** Candidate Count */
@@ -2436,6 +2536,45 @@ export interface components {
             min_words: number;
             /** Name */
             name: string;
+        };
+        /** FrameOut */
+        FrameOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Measures */
+            measures: {
+                [key: string]: unknown;
+            };
+            /** Rank */
+            rank: number;
+            /** Score */
+            score: number;
+            /** T */
+            t: number;
+            /** Url */
+            url: string;
+        };
+        /** FrameSetOut */
+        FrameSetOut: {
+            /** Error */
+            error: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /** Frames */
+            frames: components["schemas"]["FrameOut"][];
+            /** Job Id */
+            job_id: string | null;
+            /** Samples */
+            samples: number;
+            /** Status */
+            status: string;
+            /** Weights */
+            weights: {
+                [key: string]: number;
+            };
         };
         /** GroupOut */
         GroupOut: {
@@ -2987,6 +3126,8 @@ export interface components {
             name: string;
             /** Tags */
             tags?: string[];
+            /** Thumbnail Id */
+            thumbnail_id?: string | null;
             /** Title */
             title: string;
         };
@@ -3029,6 +3170,10 @@ export interface components {
             tags: string[];
             /** Tags Length */
             tags_length: number;
+            /** Thumbnail Id */
+            thumbnail_id: string | null;
+            /** Thumbnail Url */
+            thumbnail_url: string | null;
             /** Title */
             title: string;
             /**
@@ -3748,7 +3893,7 @@ export interface components {
              * Checks
              * @default []
              */
-            checks?: components["schemas"]["CheckOut"][];
+            checks?: components["schemas"]["creatoros__api__verification__CheckOut"][];
             /** End */
             end: number;
             /** Index */
@@ -3994,6 +4139,43 @@ export interface components {
              * Format: uuid
              */
             job_id: string;
+        };
+        /** ThumbnailIn */
+        ThumbnailIn: {
+            design: components["schemas"]["Design"];
+            /** Frame Id */
+            frame_id?: string | null;
+            /** Name */
+            name: string;
+        };
+        /** ThumbnailList */
+        ThumbnailList: {
+            /** Thumbnails */
+            thumbnails: components["schemas"]["ThumbnailOut"][];
+        };
+        /** ThumbnailOut */
+        ThumbnailOut: {
+            /** Checks */
+            checks: components["schemas"]["creatoros__api__thumbnails__CheckOut"][];
+            design: components["schemas"]["Design"];
+            /** Frame Id */
+            frame_id: string | null;
+            /** Frame Url */
+            frame_url: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Url */
+            url: string | null;
         };
         /** TimingStats */
         TimingStats: {
@@ -4404,7 +4586,7 @@ export interface components {
         /** VerifiedClaimOut */
         VerifiedClaimOut: {
             /** Checks */
-            checks: components["schemas"]["CheckOut"][];
+            checks: components["schemas"]["creatoros__api__verification__CheckOut"][];
             /** Evidence */
             evidence: components["schemas"]["EvidenceOut"][];
             /** Evidence Ids */
@@ -4539,6 +4721,24 @@ export interface components {
         WorkspaceUpdate: {
             /** Name */
             name: string;
+        };
+        /** CheckOut */
+        creatoros__api__thumbnails__CheckOut: {
+            /** Detail */
+            detail: string;
+            /** Id */
+            id: string;
+            /** Ok */
+            ok: boolean;
+        };
+        /** CheckOut */
+        creatoros__api__verification__CheckOut: {
+            /** Detail */
+            detail: string;
+            /** Effect */
+            effect: string;
+            /** Kind */
+            kind: string;
         };
     };
     responses: never;
@@ -6088,6 +6288,134 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MediaStats"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_frames_media__media_id__thumbnail_frames_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FrameSetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pick_frames_media__media_id__thumbnail_frames_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FrameSetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_thumbnails_media__media_id__thumbnails_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThumbnailList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_thumbnail_media__media_id__thumbnails_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ThumbnailIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThumbnailOut"];
                 };
             };
             /** @description Validation Error */
@@ -7725,6 +8053,70 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SourceOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_thumbnail_thumbnails__thumbnail_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thumbnail_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ThumbnailIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThumbnailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_thumbnail_thumbnails__thumbnail_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thumbnail_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

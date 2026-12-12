@@ -22,6 +22,7 @@ from creatoros.models import (
     ContentPlan,
     ContentProject,
     CorrectionProposal,
+    FrameSet,
     GeneratedContent,
     MediaAsset,
     MediaDerivative,
@@ -30,6 +31,7 @@ from creatoros.models import (
     ProviderConfig,
     SourceDocument,
     StoredFile,
+    Thumbnail,
     Transcript,
     TranscriptSegment,
     VerificationRun,
@@ -75,6 +77,14 @@ CROSS_TENANT_CASES: list[Case] = [
     Case("PUT", "/packages/{package}", {"name": "x", "title": "pwned"}),
     Case("POST", "/packages/{package}/choose"),
     Case("DELETE", "/packages/{package}"),
+    Case("POST", "/media/{media}/thumbnail-frames"),
+    Case("GET", "/media/{media}/thumbnail-frames"),
+    Case("GET", "/media/{media}/thumbnails"),
+    Case(
+        "POST", "/media/{media}/thumbnails", {"name": "x", "frame_id": "{thumbnail}", "design": {}}
+    ),
+    Case("PUT", "/thumbnails/{thumbnail}", {"name": "pwned", "design": {}}),
+    Case("DELETE", "/thumbnails/{thumbnail}"),
     Case("GET", "/files/{file}"),
     Case("GET", "/files/{file}/download"),
     Case("POST", "/files/{file}/parts", {"part_numbers": [1]}),
@@ -387,6 +397,18 @@ def victim(tenants: tuple[Account, Account]) -> Victim:
     )
     assert pkg.status_code == 201, pkg.text
     content_ids["package"] = pkg.json()["id"]
+    with get_sessionmaker()() as db:
+        set_tenant(db, uuid.UUID(alice.workspace_id))
+        thumb = Thumbnail(
+            workspace_id=uuid.UUID(alice.workspace_id),
+            asset_id=uuid.UUID(content_ids["media"]),
+            name="Secret",
+            design={},
+            frame_key="nowhere/frame.jpg",
+        )
+        db.add(thumb)
+        db.commit()
+        content_ids["thumbnail"] = str(thumb.id)
     videos = alice.client.get("/channel", headers=alice.headers).json()["videos"]
     content_ids["video"] = videos[0]["id"]
     ids = {"workspace": alice.workspace_id, "file": file_id, "job": str(job.id), "user": user}
@@ -437,6 +459,8 @@ def _state(victim: Victim) -> tuple[object, ...]:
             db.scalar(select(ChannelImport.status)),
             db.scalar(select(Video.topic)),
             db.scalar(select(ContentPackage.title)),
+            db.scalar(select(Thumbnail.name)),
+            db.scalar(select(func.count()).select_from(FrameSet)),
             db.scalar(select(ContentPackage.chosen)),
             db.scalar(select(func.count()).select_from(ContentPackage)),
             db.scalar(select(func.count()).select_from(PerformanceSnapshot)),

@@ -236,29 +236,6 @@
         "title": "ChapterIO",
         "type": "object"
       },
-      "CheckOut": {
-        "properties": {
-          "detail": {
-            "title": "Detail",
-            "type": "string"
-          },
-          "effect": {
-            "title": "Effect",
-            "type": "string"
-          },
-          "kind": {
-            "title": "Kind",
-            "type": "string"
-          }
-        },
-        "required": [
-          "kind",
-          "detail",
-          "effect"
-        ],
-        "title": "CheckOut",
-        "type": "object"
-      },
       "ChunkOut": {
         "properties": {
           "document_id": {
@@ -1729,6 +1706,74 @@
         "title": "DerivativeUrl",
         "type": "object"
       },
+      "Design": {
+        "properties": {
+          "band": {
+            "default": false,
+            "title": "Band",
+            "type": "boolean"
+          },
+          "color": {
+            "default": "#FFFFFF",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "title": "Color",
+            "type": "string"
+          },
+          "focus_x": {
+            "default": 0.5,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Focus X",
+            "type": "number"
+          },
+          "focus_y": {
+            "default": 0.5,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Focus Y",
+            "type": "number"
+          },
+          "outline": {
+            "default": true,
+            "title": "Outline",
+            "type": "boolean"
+          },
+          "position": {
+            "default": "left",
+            "enum": [
+              "left",
+              "right",
+              "top",
+              "bottom",
+              "center"
+            ],
+            "title": "Position",
+            "type": "string"
+          },
+          "size": {
+            "default": 150,
+            "maximum": 260.0,
+            "minimum": 48.0,
+            "title": "Size",
+            "type": "integer"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 60,
+            "title": "Text",
+            "type": "string"
+          },
+          "zoom": {
+            "default": 1.0,
+            "maximum": 1.8,
+            "minimum": 1.0,
+            "title": "Zoom",
+            "type": "number"
+          }
+        },
+        "title": "Design",
+        "type": "object"
+      },
       "DetectionOut": {
         "properties": {
           "candidate_count": {
@@ -2470,6 +2515,118 @@
           "max_words"
         ],
         "title": "FormatOut",
+        "type": "object"
+      },
+      "FrameOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "measures": {
+            "additionalProperties": true,
+            "title": "Measures",
+            "type": "object"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "t": {
+            "title": "T",
+            "type": "number"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "rank",
+          "t",
+          "score",
+          "measures",
+          "url"
+        ],
+        "title": "FrameOut",
+        "type": "object"
+      },
+      "FrameSetOut": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "frames": {
+            "items": {
+              "$ref": "#/components/schemas/FrameOut"
+            },
+            "title": "Frames",
+            "type": "array"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "samples": {
+            "title": "Samples",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Weights",
+            "type": "object"
+          }
+        },
+        "required": [
+          "status",
+          "error",
+          "samples",
+          "weights",
+          "frames",
+          "job_id",
+          "finished_at"
+        ],
+        "title": "FrameSetOut",
         "type": "object"
       },
       "GroupOut": {
@@ -4333,6 +4490,18 @@
             "title": "Tags",
             "type": "array"
           },
+          "thumbnail_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbnail Id"
+          },
           "title": {
             "maxLength": 200,
             "minLength": 1,
@@ -4435,6 +4604,29 @@
             "title": "Tags Length",
             "type": "integer"
           },
+          "thumbnail_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbnail Id"
+          },
+          "thumbnail_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbnail Url"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -4457,6 +4649,8 @@
           "chapters_text",
           "chosen",
           "from_option",
+          "thumbnail_id",
+          "thumbnail_url",
           "created_at",
           "updated_at"
         ],
@@ -6463,7 +6657,7 @@
           "checks": {
             "default": [],
             "items": {
-              "$ref": "#/components/schemas/CheckOut"
+              "$ref": "#/components/schemas/creatoros__api__verification__CheckOut"
             },
             "title": "Checks",
             "type": "array"
@@ -7170,6 +7364,120 @@
           "job_id"
         ],
         "title": "TestStarted",
+        "type": "object"
+      },
+      "ThumbnailIn": {
+        "properties": {
+          "design": {
+            "$ref": "#/components/schemas/Design"
+          },
+          "frame_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frame Id"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "design"
+        ],
+        "title": "ThumbnailIn",
+        "type": "object"
+      },
+      "ThumbnailList": {
+        "properties": {
+          "thumbnails": {
+            "items": {
+              "$ref": "#/components/schemas/ThumbnailOut"
+            },
+            "title": "Thumbnails",
+            "type": "array"
+          }
+        },
+        "required": [
+          "thumbnails"
+        ],
+        "title": "ThumbnailList",
+        "type": "object"
+      },
+      "ThumbnailOut": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/creatoros__api__thumbnails__CheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "design": {
+            "$ref": "#/components/schemas/Design"
+          },
+          "frame_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frame Id"
+          },
+          "frame_url": {
+            "title": "Frame Url",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "frame_id",
+          "design",
+          "checks",
+          "url",
+          "frame_url",
+          "updated_at"
+        ],
+        "title": "ThumbnailOut",
         "type": "object"
       },
       "TimingStats": {
@@ -8385,7 +8693,7 @@
         "properties": {
           "checks": {
             "items": {
-              "$ref": "#/components/schemas/CheckOut"
+              "$ref": "#/components/schemas/creatoros__api__verification__CheckOut"
             },
             "title": "Checks",
             "type": "array"
@@ -8781,6 +9089,52 @@
           "name"
         ],
         "title": "WorkspaceUpdate",
+        "type": "object"
+      },
+      "creatoros__api__thumbnails__CheckOut": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "ok",
+          "detail"
+        ],
+        "title": "CheckOut",
+        "type": "object"
+      },
+      "creatoros__api__verification__CheckOut": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "effect": {
+            "title": "Effect",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "detail",
+          "effect"
+        ],
+        "title": "CheckOut",
         "type": "object"
       }
     },
@@ -11297,6 +11651,206 @@
         "summary": "Media Stats",
         "tags": [
           "media"
+        ]
+      }
+    },
+    "/media/{media_id}/thumbnail-frames": {
+      "get": {
+        "operationId": "get_frames_media__media_id__thumbnail_frames_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "media_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Media Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FrameSetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Frames",
+        "tags": [
+          "thumbnails"
+        ]
+      },
+      "post": {
+        "description": "Sample the video and keep the best candidate frames, scored in code (a job).",
+        "operationId": "pick_frames_media__media_id__thumbnail_frames_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "media_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Media Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FrameSetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pick Frames",
+        "tags": [
+          "thumbnails"
+        ]
+      }
+    },
+    "/media/{media_id}/thumbnails": {
+      "get": {
+        "operationId": "list_thumbnails_media__media_id__thumbnails_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "media_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Media Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThumbnailList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Thumbnails",
+        "tags": [
+          "thumbnails"
+        ]
+      },
+      "post": {
+        "description": "Render a frame plus text at 1280x720 and check it (contrast, letter size, subject).",
+        "operationId": "create_thumbnail_media__media_id__thumbnails_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "media_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Media Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThumbnailIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThumbnailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Thumbnail",
+        "tags": [
+          "thumbnails"
         ]
       }
     },
@@ -14103,6 +14657,103 @@
         "summary": "Reingest Source",
         "tags": [
           "sources"
+        ]
+      }
+    },
+    "/thumbnails/{thumbnail_id}": {
+      "delete": {
+        "operationId": "delete_thumbnail_thumbnails__thumbnail_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "thumbnail_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Thumbnail Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Thumbnail",
+        "tags": [
+          "thumbnails"
+        ]
+      },
+      "put": {
+        "operationId": "update_thumbnail_thumbnails__thumbnail_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "thumbnail_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Thumbnail Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThumbnailIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThumbnailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Thumbnail",
+        "tags": [
+          "thumbnails"
         ]
       }
     },

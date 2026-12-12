@@ -15,6 +15,7 @@ export type PackageDraft = {
   tags: string[];
   chapters: { start: number; title: string }[];
   from_option?: number | null;
+  thumbnail_id?: string | null;
 };
 
 /** Characters YouTube counts for tags: a space between tags, quotes around tags with spaces. */
@@ -43,6 +44,7 @@ export function PackageEditor({
   initial,
   existing,
   limits,
+  thumbnails,
   onSaved,
   onCancel,
 }: {
@@ -50,6 +52,7 @@ export function PackageEditor({
   initial: PackageDraft;
   existing: ContentPackage | null;
   limits: Record<string, number>;
+  thumbnails: { id: string; name: string }[];
   onSaved: () => void;
   onCancel: () => void;
 }) {
@@ -106,6 +109,18 @@ export function PackageEditor({
         </span>
         <input type="text" value={tagText} onChange={(e) => setTagText(e.target.value)} />
         <span className="hint">Counted as YouTube does: a space between tags, quotes around tags with spaces.</span>
+      </label>
+      <label className="field">
+        <span className="label">Thumbnail</span>
+        <select value={d.thumbnail_id ?? ""} onChange={(e) => set({ thumbnail_id: e.target.value || null })}>
+          <option value="">None</option>
+          {thumbnails.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.name}
+            </option>
+          ))}
+        </select>
+        {thumbnails.length ? null : <span className="hint">Make thumbnails in the Thumbnails section below.</span>}
       </label>
       <div className="field">
         <span className="label">Chapters</span>

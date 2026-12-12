@@ -19,6 +19,7 @@ from creatoros.models import (
     ProcessingJob,
     ProfileAttribute,
     SuggestionStatus,
+    Thumbnail,
     TranscriptStatus,
 )
 from creatoros.packaging import limits
@@ -155,6 +156,7 @@ def save(
     tags: Sequence[str],
     chapters: Sequence[limits.Chapter],
     from_option: int | None = None,
+    thumbnail_id: uuid.UUID | None = None,
 ) -> tuple[ContentPackage, list[str]]:
     title = " ".join(title.split())
     tags = [" ".join(t.split()) for t in tags if t.strip()]
@@ -171,6 +173,11 @@ def save(
         )
         db.add(package)
     package.name, package.title, package.description = name.strip()[:80], title, description
+    if thumbnail_id is not None:
+        thumb = db.get(Thumbnail, thumbnail_id)
+        if thumb is None or thumb.asset_id != asset.id:
+            raise LookupError("Thumbnail not found.")
+    package.thumbnail_id = thumbnail_id
     package.tags = list(tags)
     package.chapters = [{"start": round(c.start, 2), "title": c.title.strip()} for c in chapters]
     db.flush()

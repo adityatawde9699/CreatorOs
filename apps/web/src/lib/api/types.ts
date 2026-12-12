@@ -49,3 +49,7 @@ export type PackageSuggestion = Schemas["SuggestionOut"];
 export type ContentPackage = Schemas["PackageOut"];
 export type PackageListOut = Schemas["PackageList"];
 export type TitleOption = Schemas["TitleOptionOut"];
+export type FrameSetOut = Schemas["FrameSetOut"];
+export type ThumbnailFrameOut = Schemas["FrameOut"];
+export type ThumbnailOut = Schemas["ThumbnailOut"];
+export type ThumbnailDesign = Schemas["Design"];

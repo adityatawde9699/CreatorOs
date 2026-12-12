@@ -5,10 +5,11 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
 
+from creatoros import storage
 from creatoros.api.common import get_owned
 from creatoros.auth.deps import WRITE_ROLES, CurrentPrincipal, Principal, TenantDb, require_role
 from creatoros.media.service import MediaError
-from creatoros.models import ContentPackage, MediaAsset, SuggestionStatus
+from creatoros.models import ContentPackage, MediaAsset, SuggestionStatus, Thumbnail
 from creatoros.packaging import limits, service
 
 router = APIRouter(tags=["packages"])
@@ -59,6 +60,7 @@ class PackageIn(BaseModel):
     tags: list[Annotated[str, Field(max_length=200)]] = Field(default_factory=list, max_length=60)
     chapters: list[ChapterIO] = Field(default_factory=list, max_length=60)
     from_option: int | None = Field(default=None, ge=0, le=20)
+    thumbnail_id: uuid.UUID | None = None
 
 
 class PackageOut(_Out):
@@ -73,6 +75,8 @@ class PackageOut(_Out):
     chapters_text: str  # the timestamps as they go in the description
     chosen: bool
     from_option: int | None
+    thumbnail_id: uuid.UUID | None
+    thumbnail_url: str | None  # the rendered thumbnail, if one is attached
     created_at: datetime
     updated_at: datetime
 
@@ -89,8 +93,14 @@ def _suggestion_out(db: TenantDb, row: object) -> SuggestionOut:
     return out
 
 
-def _package_out(p: ContentPackage, duration: float) -> PackageOut:
+def _package_out(db: TenantDb, p: ContentPackage, duration: float) -> PackageOut:
     chapters = service.chapters_of(p.chapters)
+    thumb = db.get(Thumbnail, p.thumbnail_id) if p.thumbnail_id else None
+    thumb_url = (
+        storage.presign_get(thumb.storage_key, "thumbnail.png", inline=True, expires_in=3600)
+        if thumb and thumb.storage_key
+        else None
+    )
     return PackageOut(
         id=p.id,
         name=p.name,
@@ -103,6 +113,8 @@ def _package_out(p: ContentPackage, duration: float) -> PackageOut:
         chapters_text=limits.chapters_text(chapters),
         chosen=p.chosen,
         from_option=p.from_option,
+        thumbnail_id=p.thumbnail_id,
+        thumbnail_url=thumb_url,
         created_at=p.created_at,
         updated_at=p.updated_at,
     )
@@ -146,7 +158,7 @@ def list_packages(media_id: uuid.UUID, principal: CurrentPrincipal, db: TenantDb
     asset = get_owned(db, MediaAsset, media_id, principal)
     duration = asset.duration_seconds or 0
     return PackageList(
-        packages=[_package_out(p, duration) for p in service.packages(db, asset.id)],
+        packages=[_package_out(db, p, duration) for p in service.packages(db, asset.id)],
         limits=_limits(),
     )
 
@@ -170,10 +182,13 @@ def _save(
             tags=body.tags,
             chapters=[limits.Chapter(c.start, c.title) for c in body.chapters],
             from_option=body.from_option,
+            thumbnail_id=body.thumbnail_id,
         )
+    except LookupError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Thumbnail not found.") from None
     except MediaError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from None
-    return _package_out(p, asset.duration_seconds or 0)
+    return _package_out(db, p, asset.duration_seconds or 0)
 
 
 @router.post("/media/{media_id}/packages", status_code=status.HTTP_201_CREATED)
@@ -199,7 +214,7 @@ def choose_package(package_id: uuid.UUID, principal: Writer, db: TenantDb) -> Pa
     """Mark this package as the one to use; the others stay as alternatives."""
     p = get_owned(db, ContentPackage, package_id, principal)
     service.choose(db, p, principal.user_id)
-    return _package_out(p, db.get_one(MediaAsset, p.asset_id).duration_seconds or 0)
+    return _package_out(db, p, db.get_one(MediaAsset, p.asset_id).duration_seconds or 0)
 
 
 @router.delete("/packages/{package_id}", status_code=status.HTTP_204_NO_CONTENT)
