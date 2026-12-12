@@ -1,7 +1,9 @@
 # CreatorOS
 Cloud-first content intelligence platform for creators. Research → evidence-grounded content → verification → publishing → analytics.
 
-## Development (Ubuntu)
+## Development
+
+### Ubuntu
 Requirements: Docker with Compose, [uv](https://docs.astral.sh/uv/), Node.js 24, FFmpeg.
 ```bash
 make setup   # install API and web dependencies and the Playwright browser (once)
@@ -9,6 +11,71 @@ make dev     # containers, migrations, API (:8000), worker + scheduler, web app 
 make check   # everything CI runs: lint, type checks, API tests, web build, end-to-end tests
 make help    # all commands
 ```
+
+### macOS
+Requirements: Docker Desktop, [uv](https://docs.astral.sh/uv/), Node.js 24, FFmpeg, and Make.
+
+1. Install the command-line tools and package manager:
+```bash
+xcode-select --install
+```
+Install [Homebrew](https://brew.sh/) if it is not already present, then install the remaining tools:
+```bash
+brew install uv node@24 ffmpeg make
+brew install --cask docker
+```
+
+2. Start Docker Desktop from Applications and wait until Docker reports that it is running.
+
+3. From the repository root, install dependencies and start the project:
+```bash
+make setup
+make dev
+```
+
+The Node.js 24 binary must be available as `node`. If `node@24` is keg-only in Homebrew, add its `bin` directory to `PATH` or use a Node version manager to activate Node.js 24.
+
+### Windows
+The repository's development scripts use Bash and Make. Run the stack in WSL 2 with Ubuntu rather than PowerShell or Command Prompt.
+
+1. In an administrator PowerShell, enable WSL 2:
+```powershell
+wsl --install -d Ubuntu
+```
+Restart Windows if prompted, open Ubuntu, and update the Linux packages.
+
+2. Inside Ubuntu, install the Linux prerequisites:
+```bash
+sudo apt update
+sudo apt install -y build-essential curl ffmpeg make
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+3. Install Docker Desktop for Windows, enable **Settings → Resources → WSL Integration**, and enable integration for your Ubuntu distribution. Restart Docker Desktop and verify from Ubuntu:
+```bash
+docker compose version
+docker info
+```
+
+4. Install Node.js 24 inside Ubuntu. For example, using `nvm`:
+```bash
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+exec bash
+nvm install 24
+nvm use 24
+node --version
+```
+
+5. Clone or open the repository inside the WSL 2 filesystem (for example, `/home/<user>/Projects/CreatorOS`), then run:
+```bash
+cd /home/<user>/Projects/CreatorOS
+make setup
+make dev
+```
+
+Do not run `make dev` from a Windows-mounted directory such as `/mnt/c/...`; Docker, file watching and Bash scripts are most reliable from the WSL filesystem.
+
+### Development commands
 `make e2e` runs the browser tests against an isolated stack (its own database, Redis DB, bucket and ports), so it is safe to run while `make dev` is up. `make stop` stops the containers and keeps their data.
 
 Running the pieces by hand:

@@ -1,0 +1,381 @@
+{
+  "name": "phase1",
+  "papers": [
+    {
+      "id": "arxiv-2612-17228",
+      "title": "AgentOpt v0.2 Technical Report: Cost-Efficient Multi-Objective Client-Side Optimization for LLM Agent Systems",
+      "file": "papers/2612.17228.pdf",
+      "url": "https://arxiv.org/abs/2612.17228v1",
+      "licence": "CC-BY-4.0",
+      "domain": "machine-learning",
+      "brief": "An explainer for developers building multi-model LLM agents.",
+      "key_findings": [
+        "AgentOpt v0.2 adds Pareto recommendations over task quality and deployment cost to the single-objective search of v0.1.",
+        "Its search algorithm, Cost-Coupled Gittins (CC-Gittins), uses the coupling between evaluation and deployment costs to choose which model assignments to evaluate next.",
+        "In offline replay on eight benchmarks with two to five roles and up to 1,681 candidate assignments, at 30% of exhaustive evaluation cost, mean precision against the reference Pareto frontier ranged from 82% to 100%.",
+        "At the same 30% checkpoint, mean recall ranged from 65% to 100% across benchmarks, averaged over 20 search seeds."
+      ]
+    },
+    {
+      "id": "arxiv-2612-17179",
+      "title": "From Coverage to Checking: A Post-Training Recipe for SystemVerilog Testbench Stimulus and Checking",
+      "file": "papers/2612.17179.pdf",
+      "url": "https://arxiv.org/abs/2612.17179v1",
+      "licence": "CC-BY-4.0",
+      "domain": "machine-learning",
+      "brief": "An explainer for hardware engineers curious about LLMs in design verification.",
+      "key_findings": [
+        "CheckmateRTL post-trains models for SystemVerilog testbench stimulus generation and functional checking, using teacher distillation plus reinforcement learning with six verifiable rewards.",
+        "Supervision for functional checking comes from programmatically generated hidden populations of netlist-level mutations.",
+        "The 27B model reaches 36.2% pass@1 on non-agentic CVDP cid013, 12.8 percentage points ahead of frontier and RTL-specialised baselines.",
+        "Despite non-agentic training, the approach transfers to CVDP Heavy Agentic tasks, and the pipeline uses only open-source tooling."
+      ]
+    },
+    {
+      "id": "arxiv-2612-17143",
+      "title": "Generalizing Across Networks: Evaluating Model Transferability for Intrusion Detection",
+      "file": "papers/2612.17143.pdf",
+      "url": "https://arxiv.org/abs/2612.17143v1",
+      "licence": "CC-BY-4.0",
+      "domain": "machine-learning",
+      "brief": "An explainer for security teams deploying ML intrusion detection.",
+      "key_findings": [
+        "The study tests whether LGBM, RF, XGB and LSTM intrusion-detection models generalise to previously unseen attacks and other datasets.",
+        "Different flow exporters compute features differently, which hurts reliability; the authors rebuild datasets from the original PCAP files with HERA to remove this inconsistency.",
+        "On alternative datasets, model behaviour diverges: similar traffic patterns allow reasonable generalisation, while dataset-specific traffic leads to significant performance drops."
+      ]
+    },
+    {
+      "id": "arxiv-2612-17062",
+      "title": "From Contrastive Embeddings to Generative Manifolds: Vocabulary-Free Output Heads for Small Language Models",
+      "file": "papers/2612.17062.pdf",
+      "url": "https://arxiv.org/abs/2612.17062v1",
+      "licence": "CC-BY-4.0",
+      "domain": "machine-learning",
+      "brief": "An explainer for ML practitioners interested in small language models.",
+      "key_findings": [
+        "In small language models with large vocabularies, embedding and unembedding matrices take 50% to 94% of parameters.",
+        "IsoLM replaces learned lookup tables with a frozen semantic manifold from a contrastive encoder, made usable by ZCA whitening, normalisation, a learned temperature, a residual adapter and a bias MLP.",
+        "On TinyStories, a 4.77M-parameter IsoLM beats a 22.00M-parameter baseline on validation perplexity (5.53 vs 5.60) and top-1 accuracy (58.25% vs 57.57%).",
+        "On WikiText-103, IsoLM is 16.9 times smaller than the 80.44M baseline while improving top-1 accuracy (32.67% vs 31.94%).",
+        "Zero-shot out-of-vocabulary encoding raises BLiMP syntax accuracy from 54.3% to 70.0% (Pure) and 76.5% (HybridLex32) without retraining."
+      ]
+    },
+    {
+      "id": "arxiv-2612-16924",
+      "title": "Investigating the Usage of Auxiliary Information for Video Frame Reconstruction with Diffusion Models",
+      "file": "papers/2612.16924.pdf",
+      "url": "https://arxiv.org/abs/2612.16924v1",
+      "licence": "CC-BY-4.0",
+      "domain": "machine-learning",
+      "brief": "An explainer for people working with surveillance or monitoring video.",
+      "key_findings": [
+        "Object positions from sources independent of the camera, such as GPS tags or AIS, guide a pretrained trajectory-controlled video model (Wan-Move) to reconstruct missing frames, without training.",
+        "Over 80 reconstructed frames, moving objects are placed 5.6 ± 1.0 px (giraffes, MMLA) and 9.0 ± 1.8 px (vessels, SMD) from their true positions, versus 14.2 px and 10.3 px for FILM interpolation.",
+        "FILM, which also sees the frame after the gap, remains better in appearance.",
+        "In chained generation beyond 80 frames, the placement advantage is lost."
+      ]
+    },
+    {
+      "id": "arxiv-2612-14729",
+      "title": "Towards Global 1km, 1hr Precipitation Data with Diffusion-Based Data",
+      "file": "papers/2612.14729.pdf",
+      "url": "https://arxiv.org/abs/2612.14729v1",
+      "licence": "CC-BY-4.0",
+      "domain": "earth-climate",
+      "brief": "An explainer for flood-risk and climate-data audiences.",
+      "key_findings": [
+        "The framework learns a conditional diffusion prior for about 800 m hourly precipitation from coarse MSWEP fields and covariates over CONUS, then steers it with sparse observations using score-based data assimilation (SDA).",
+        "On 512 held-out cases, SDA reduces RMSE relative to both the learned prior and Shepard interpolation across 16 to 512 observations per patch.",
+        "SDA's improvement over the prior grows with observation density, while its advantage over Shepard interpolation is largest when coverage is sparse.",
+        "Because observations are used only at inference, station configurations can change without retraining."
+      ]
+    },
+    {
+      "id": "arxiv-2612-14612",
+      "title": "Exponential decay of aftershocks following a strong earthquake: On the 10th anniversary of formulation of the inverse problem for aftershock dynamics",
+      "file": "papers/2612.14612.pdf",
+      "url": "https://arxiv.org/abs/2612.14612v1",
+      "licence": "CC-BY-4.0",
+      "domain": "earth-climate",
+      "brief": "An explainer for a general science audience on how aftershocks decay.",
+      "key_findings": [
+        "The theory introduces the source's proper time, which differs significantly from astronomical time.",
+        "The inverse problem computes the source's deactivation coefficient from observed aftershock activity; the method is demonstrated on two strong earthquakes, including Tohoku.",
+        "A logarithmic slowing and an irregularity in the flow of proper time relative to astronomical time were detected.",
+        "Aftershocks decay exponentially when proper time is used as the time coordinate."
+      ]
+    },
+    {
+      "id": "arxiv-2612-08391",
+      "title": "Intermittency of turbulent inflow persists in short-lived wind turbine load extremes",
+      "file": "papers/2612.08391.pdf",
+      "url": "https://arxiv.org/abs/2612.08391v1",
+      "licence": "CC-BY-4.0",
+      "domain": "earth-climate",
+      "brief": "An explainer for wind-energy engineers and investors.",
+      "key_findings": [
+        "Turbine design relies on Gaussian wind-field models (IEC 61400-1), but real turbulence produces extreme gusts far more often than Gaussian statistics predict (intermittency).",
+        "For a 10 MW turbine, strongly intermittent inflow raises damage-equivalent loads by 1% to 2%.",
+        "Short-lived extreme load events become on average 20% to 30% more frequent, up to 40% for the tower-base fore-aft moment.",
+        "The event size distribution matches an IEC model with turbulence intensity about two percentage points higher, one turbulence category higher.",
+        "Gaussian design inflow may increasingly underestimate extreme loads as rotors get larger."
+      ]
+    },
+    {
+      "id": "arxiv-2612-04695",
+      "title": "Relative Atlantic Warming and a La Niña-Like Pacific Trend in the Post-1980 Increase in North Atlantic Hurricane Activity: A Statistical Decomposition",
+      "file": "papers/2612.04695.pdf",
+      "url": "https://arxiv.org/abs/2612.04695v1",
+      "licence": "CC-BY-4.0",
+      "domain": "earth-climate",
+      "brief": "An explainer on why Atlantic hurricane activity has risen since 1980.",
+      "key_findings": [
+        "Over 1980 to 2025, two relative sea-surface-temperature indices reproduce the observed accumulated cyclone energy trend of 0.14 ln units per decade.",
+        "If the covariance between the indices is assigned to the Pacific, the La Niña-like Pacific trend contributes 31% (5-95% range: 7% to 63%), and 24% to 31% across three SST datasets.",
+        "Sensitivities fitted on 1950 to 1979 predict 85% to 104% of the post-1980 trend for indices based on the Atlantic Main Development Region.",
+        "That out-of-sample test mainly supports the Atlantic sensitivity and implies a smaller Pacific contribution, about 12%."
+      ]
+    },
+    {
+      "id": "arxiv-2612-02275",
+      "title": "POC flux without sediment traps: estimation from autonomous oxygen concentration measurements",
+      "file": "papers/2612.02275.pdf",
+      "url": "https://arxiv.org/abs/2612.02275v1",
+      "licence": "CC-BY-4.0",
+      "domain": "earth-climate",
+      "brief": "An explainer for an ocean-science and carbon-cycle audience.",
+      "key_findings": [
+        "Sinking particulate organic carbon (marine snow) is a downward carbon flux comparable in magnitude to anthropogenic CO2 emissions.",
+        "The method derives local, time-averaged, depth-dependent POC flux from oxygen concentration measurements and earlier measurements of diapycnal diffusivity.",
+        "Against historical sediment-trap and thorium-isotope measurements, the deviation of the method is comparable to differences between those measurement types.",
+        "It allows POC flux to be estimated from autonomous remote measurements, greatly reducing measurement costs."
+      ]
+    },
+    {
+      "id": "arxiv-2611-36102",
+      "title": "Imposed mesoscale moisture heterogeneity enhances shortwave cloud radiative effects in large-eddy simulations of trade cumuli",
+      "file": "papers/2611.36102.pdf",
+      "url": "https://arxiv.org/abs/2611.36102v1",
+      "licence": "CC-BY-4.0",
+      "domain": "earth-climate",
+      "brief": "An explainer on clouds and climate sensitivity for a general audience.",
+      "key_findings": [
+        "The study uses 512 × 512 km² large-eddy simulations, comparing a Control run with three Perturbed runs that add moisture variance at scales of 144 km or more while keeping mean moisture constant.",
+        "Perturbed runs develop much larger clouds (about 300 km) than the Control (about 100 km) and more stratiform cloud.",
+        "Perturbed runs have larger daily-mean cloud cover and shortwave cloud radiative effects than the Control (4.4, 6.6 and 8.7 W/m²).",
+        "Moisture variance advected into the trades with warming could be an important, overlooked contribution to the cumulus cloud feedback."
+      ]
+    },
+    {
+      "id": "arxiv-2612-11605",
+      "title": "Is there a topological signature of spontaneous thought in sleep? A pre-registered test on pre-awakening EEG and dream reports",
+      "file": "papers/2612.11605.pdf",
+      "url": "https://arxiv.org/abs/2612.11605v1",
+      "licence": "CC-BY-4.0",
+      "domain": "biology-neuroscience",
+      "brief": "An explainer for a general audience on whether brain signals can reveal dreaming.",
+      "key_findings": [
+        "The pre-registered analysis used five laboratory datasets from a public dream database: 1,421 awakenings from 167 participants.",
+        "In all five datasets and 141 unseen participants, EEG in the 30 seconds before waking had more loop structure than linear surrogates with matched spectra.",
+        "In non-REM sleep, topological features alone distinguished reports of experience from no experience above chance but modestly (AUC 0.58; adjusted interval 0.53 to 0.63).",
+        "The topological features added no detectable information beyond spectral features, and no classifier transferred between laboratories.",
+        "In REM sleep only one dataset was eligible and the test was uninformative."
+      ]
+    },
+    {
+      "id": "arxiv-2612-09130",
+      "title": "From four electrodes to minutes-ahead forecasts: streaming, transferable and personal EEG models",
+      "file": "papers/2612.09130.pdf",
+      "url": "https://arxiv.org/abs/2612.09130v1",
+      "licence": "CC-BY-4.0",
+      "domain": "biology-neuroscience",
+      "brief": "An explainer for sleep-tech and wearable audiences.",
+      "key_findings": [
+        "The system won Track 3 (sleep onset) of the EEG/EMG Foundation Challenge 2026, predicting seconds until N2 sleep from a four-electrode consumer headband.",
+        "It is a streaming mixture of 74 compact causal networks in six families, fused into one predictive distribution.",
+        "A personalisation layer recognises returning users from 30 s of EEG; it improves known users by 0.8 s per night at a cost of 0.1 s for new users.",
+        "Training used outside data from 12 public sleep datasets (1,882 people).",
+        "The final package scored 31.59 s on the sealed test set, first of 215 ranked entries."
+      ]
+    },
+    {
+      "id": "arxiv-2612-12602",
+      "title": "Universal Information-Geometric Signatures of Approaching Bifurcations",
+      "file": "papers/2612.12602.pdf",
+      "url": "https://arxiv.org/abs/2612.12602v1",
+      "licence": "CC-BY-4.0",
+      "domain": "biology-neuroscience",
+      "brief": "An explainer on early-warning signals of sudden change in complex systems.",
+      "key_findings": [
+        "Critical slowing down signals an approaching bifurcation but does not identify its type.",
+        "Under slow linear driving and weak noise, the covariance Fisher-Rao speed scales inversely with the time to bifurcation, with a universal prefactor.",
+        "Time-delay embedding recovers hidden critical directions, and the drift of the mean distinguishes saddle-node bifurcations from other real-mode instabilities.",
+        "The signatures were demonstrated in stochastic normal forms and conductance-based neuron models."
+      ]
+    },
+    {
+      "id": "arxiv-2612-02924",
+      "title": "Illusion-image-index: an index of 47,000 visual-illusion images from the web, with model labels checked by a blind human rater",
+      "file": "papers/2612.02924.pdf",
+      "url": "https://arxiv.org/abs/2612.02924v1",
+      "licence": "CC-BY-4.0",
+      "domain": "biology-neuroscience",
+      "brief": "An explainer for researchers and educators interested in visual illusions.",
+      "key_findings": [
+        "The index covers 47,413 distinct pictures collected from 29 sources in October 2026.",
+        "A vision-language model labelled each picture from the image alone: 15,304 visual illusions, 5,738 trick art, 24,582 not illusions and 1,789 unsure.",
+        "A blind human check of 300 pictures agreed with the final labels on 67% (Cohen's kappa 0.52), and on 83% for illusion versus the rest.",
+        "Images are bundled only when their licence allows redistribution and they passed a repost screen: 2,529 files (2,449 pictures); all others are given as links."
+      ]
+    },
+    {
+      "id": "arxiv-2612-04401",
+      "title": "Can predation sustain life in the deep biosphere?",
+      "file": "papers/2612.04401.pdf",
+      "url": "https://arxiv.org/abs/2612.04401v1",
+      "licence": "CC-BY-4.0",
+      "domain": "biology-neuroscience",
+      "brief": "A short explainer on life deep underground.",
+      "key_findings": [
+        "The deep biosphere supports abundant and diverse microbial communities despite scarce energy and nutrients.",
+        "Genomic evidence suggests predation may allow some bacteria to persist in these ecosystems.",
+        "Encounter calculations show that finding prey is a challenge, while patchiness and metabolic flexibility may ease that constraint."
+      ]
+    },
+    {
+      "id": "arxiv-2612-14104",
+      "title": "On Instrument Selection Under Heterogeneity",
+      "file": "papers/2612.14104.pdf",
+      "url": "https://arxiv.org/abs/2612.14104v1",
+      "licence": "CC-BY-4.0",
+      "domain": "economics-finance",
+      "brief": "An explainer for applied economists using instrumental variables.",
+      "key_findings": [
+        "Plurality-vote approaches and the Lasso method of Kang et al. (2016) can fail to recover positively weighted averages of causal effects even when a strict majority of instruments are valid and monotone.",
+        "The median of IV estimates (Han, 2008) recovers positively weighted averages of causal effects when a strict majority of instruments are valid and monotone.",
+        "With some caveats, the adaptive Lasso of Windmeijer et al. (2019) also recovers such averages.",
+        "Methods that estimate positively weighted average effects may still fail to select valid instruments when effects are heterogeneous."
+      ]
+    },
+    {
+      "id": "arxiv-2612-02245",
+      "title": "Exposure of Virtual Asset Service Providers to Quantum Cryptanalysis: A Comparative Analysis with the Banking System and Public Blockchains in Brazil and the United",
+      "file": "papers/2612.02245.pdf",
+      "url": "https://arxiv.org/abs/2612.02245v2",
+      "licence": "CC-BY-4.0",
+      "domain": "economics-finance",
+      "brief": "An explainer for crypto and fintech audiences on quantum risk.",
+      "key_findings": [
+        "Facing quantum risk to public-key cryptography, virtual asset service providers have more in common with banks than with public blockchains.",
+        "Like banks, VASPs operate under prudential supervision, concentrate the migration decision in one organisation, protect keys in their own infrastructure and can migrate all client assets in a coordinated way.",
+        "Public blockchains expose keys permanently and depend on distributed governance and the action of millions of users.",
+        "Remaining exposure is concentrated in native crypto assets held in custody, while tokenised assets with off-chain ownership records can be reconciled even after a severe event."
+      ]
+    },
+    {
+      "id": "arxiv-2611-36371",
+      "title": "ProvenanceTrace: Atomic Claim Verification Across Financial and Open-Domain AI Systems",
+      "file": "papers/2611.36371.pdf",
+      "url": "https://arxiv.org/abs/2611.36371v1",
+      "licence": "CC-BY-4.0",
+      "domain": "economics-finance",
+      "brief": "An explainer for enterprise and finance audiences on auditable AI.",
+      "key_findings": [
+        "Existing provenance systems are mostly document-level, leaving claim-level evidence gaps that raise review effort and governance risk.",
+        "ProvenanceTrace decomposes outputs into atomic claims and links each to evidence, or flags it unsupported, through retrieval and verification.",
+        "It is a vision paper with preliminary proof-of-concept evidence from a financial agentic system and open-domain question answering.",
+        "Early results suggest claim-level provenance can operate across heterogeneous workflows and improve audit readiness."
+      ]
+    },
+    {
+      "id": "arxiv-2612-15167",
+      "title": "Static Benchmarks Are Not Enough: The Need for Dynamic, Adversarial Evaluation of PHI-Handling Medical Agents",
+      "file": "papers/2612.15167.pdf",
+      "url": "https://arxiv.org/abs/2612.15167v1",
+      "licence": "CC-BY-4.0",
+      "domain": "social-health",
+      "brief": "An explainer for health-tech security and compliance teams.",
+      "key_findings": [
+        "The authors' position is that static benchmarks are necessary but structurally insufficient evidence of security for medical agents that handle protected health information.",
+        "Static benchmarks with fixed attackers miss adaptive attacks, those with generic targets miss deployment-specific pathways, and their scores decay through contamination.",
+        "HIPAA, GDPR, the EU AI Act and FDA lifecycle oversight do not prescribe a test method but require continuing evidence that safeguards remain effective.",
+        "They propose an evaluation ladder: static benchmarks as the baseline, dynamic adversarial evaluation for higher-risk deployments."
+      ]
+    },
+    {
+      "id": "arxiv-2612-14092",
+      "title": "Instruction Distillation for Startup Pitch Ranking: LLMs as a Scalable First-Pass Filter",
+      "file": "papers/2612.14092.pdf",
+      "url": "https://arxiv.org/abs/2612.14092v1",
+      "licence": "CC-BY-4.0",
+      "domain": "social-health",
+      "brief": "An explainer for investors and startup founders.",
+      "key_findings": [
+        "An LLM distilled the committee's implicit criteria from the reviews of just thirty-five one-minute pitches into four criteria on a single page.",
+        "Two LLMs instructed with that page ranked pitches in line with the committee, with top-of-list agreement of 0.92 out of 1, where a random order scores 0.63.",
+        "In production at the fund, an LLM reading pitches ahead of the experts held back nearly half of the 110 it read.",
+        "The filter costs a few cents per pitch, and lets the same experts screen almost twice as many startups."
+      ]
+    },
+    {
+      "id": "arxiv-2612-13946",
+      "title": "Automated Rubric-Based Grading of Handwritten Programming Examinations with Multimodal LLMs",
+      "file": "papers/2612.13946.pdf",
+      "url": "https://arxiv.org/abs/2612.13946v1",
+      "licence": "CC-BY-4.0",
+      "domain": "social-health",
+      "brief": "An explainer for teachers and education technologists.",
+      "key_findings": [
+        "Forty-eight handwritten programming exam scripts were graded on 92 rubric criteria by three multimodal LLMs directly and by a two-stage pipeline (handwriting extraction, then grading).",
+        "Direct grading agreed well to excellently with the instructor (ICC 0.81 to 0.995), but each model had a systematic offset from 2.8 marks below to 2.7 marks above on a 60-mark script.",
+        "The two-stage pipeline agreed only moderately (ICC 0.56), mainly because 13% of answers were missing or assigned to the wrong sub-question; excluding these raised agreement to 0.92.",
+        "Unanimous model marks were within one mark of the instructor's in 99% of cases, and disagreement between pipelines identified extraction failures (AUC 0.94)."
+      ]
+    },
+    {
+      "id": "arxiv-2612-13930",
+      "title": "Agreement and Run-to-Run Stability of LLM-Generated Programming Skill Profiles: An Exploratory Study",
+      "file": "papers/2612.13930.pdf",
+      "url": "https://arxiv.org/abs/2612.13930v1",
+      "licence": "CC-BY-4.0",
+      "domain": "social-health",
+      "brief": "An explainer for educators considering AI-generated learner profiles.",
+      "key_findings": [
+        "Three LLMs generated programming skill mastery scores for 69 students on 64 problems, five sessions each, compared with DINA estimates for 720 student-skill pairs.",
+        "Agreement with DINA was limited (Lin's CCC 0.277 to 0.354), with mean absolute errors of 13.18 to 14.58 percentage points.",
+        "A constant DINA-median baseline had lower error (9.01).",
+        "Across repeated runs, 10% to 34% of student-skill pairs crossed the 50% mastery threshold."
+      ]
+    },
+    {
+      "id": "arxiv-2612-12447",
+      "title": "Budgeted Oversight of AI Pre-Visit Summaries of Wearable Data in Type 2 Diabetes",
+      "file": "papers/2612.12447.pdf",
+      "url": "https://arxiv.org/abs/2612.12447v1",
+      "licence": "CC-BY-4.0",
+      "domain": "social-health",
+      "brief": "An explainer for clinicians and digital-health teams.",
+      "key_findings": [
+        "An AI system can turn 14 days of glucose, activity and sleep data into a one-page pre-visit summary for people with type 2 diabetes.",
+        "Oversight Budgeting treats checking AI output as clinical work with a fixed time budget; a Summary Evidence Label tags statements as measured or interpreted and flags at most three for a one-tap answer.",
+        "A monthly audit with a statistical decision rule can switch AI interpretation off.",
+        "The paper plans a randomised experiment with 210 clinicians and a cluster-randomised trial in 20 clinics in Ontario."
+      ]
+    },
+    {
+      "id": "arxiv-2612-12069",
+      "title": "Higher-Order Social Dynamics: From Group Interactions to Collective Phenomena",
+      "file": "papers/2612.12069.pdf",
+      "url": "https://arxiv.org/abs/2612.12069v1",
+      "licence": "CC-BY-4.0",
+      "domain": "social-health",
+      "brief": "An explainer for a general audience on how groups shape opinions.",
+      "key_findings": [
+        "The review identifies four ingredients of higher-order social dynamics: group organisation, group composition, social impact functions and update mechanisms.",
+        "Reviewed models show phenomena including nonmonotonic dependence of consensus time on group size, opinion coexistence, fragmentation, bistability and critical-mass effects.",
+        "Collective behaviour is determined by the interplay between microscopic interaction mechanisms and structural properties such as group size, connectivity and spectral dimension."
+      ]
+    }
+  ]
+}

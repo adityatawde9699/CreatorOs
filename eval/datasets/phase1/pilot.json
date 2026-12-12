@@ -1,0 +1,20 @@
+{
+  "name": "phase1-pilot",
+  "papers": [
+    {
+      "id": "arxiv-2612-04695",
+      "title": "Relative Atlantic Warming and a La Niña-Like Pacific Trend in the Post-1980 Increase in North Atlantic Hurricane Activity: A Statistical Decomposition",
+      "file": "papers/2612.04695.pdf",
+      "url": "https://arxiv.org/abs/2612.04695v1",
+      "licence": "CC-BY-4.0",
+      "domain": "earth-climate",
+      "brief": "An explainer on why Atlantic hurricane activity has risen since 1980.",
+      "key_findings": [
+        "Over 1980 to 2025, two relative sea-surface-temperature indices reproduce the observed accumulated cyclone energy trend of 0.14 ln units per decade.",
+        "If the covariance between the indices is assigned to the Pacific, the La Niña-like Pacific trend contributes 31% (5-95% range: 7% to 63%), and 24% to 31% across three SST datasets.",
+        "Sensitivities fitted on 1950 to 1979 predict 85% to 104% of the post-1980 trend for indices based on the Atlantic Main Development Region.",
+        "That out-of-sample test mainly supports the Atlantic sensitivity and implies a smaller Pacific contribution, about 12%."
+      ]
+    }
+  ]
+}
