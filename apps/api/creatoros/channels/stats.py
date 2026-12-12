@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from creatoros.channels import metrics as M
-from creatoros.models import ChannelImport, PerformanceSnapshot, Video
+from creatoros.models import ChannelImport, MetricSource, PerformanceSnapshot, Video
 
 MIN_N = 5  # below this, no summary: "not enough data"
 AGES = (7, 28)  # days after publishing
@@ -106,9 +106,12 @@ def overview(db: Session, channel_id: uuid.UUID) -> Overview:
     by_video = {v.id: VideoStats(v) for v in videos}
     daily: dict[tuple[uuid.UUID, str], dict[date, float]] = defaultdict(dict)
     for snap, imp in rows:
-        is_daily = imp is not None and "date" in imp.mapping
-        if is_daily:
-            daily[(snap.video_id, snap.metric)][snap.period_start] = snap.value
+        is_api = snap.source == MetricSource.API
+        if is_api or (imp is not None and "date" in imp.mapping):
+            days = daily[(snap.video_id, snap.metric)]
+            # YouTube's own number wins over an imported one for the same day.
+            if is_api or snap.period_start not in days:
+                days[snap.period_start] = snap.value
             continue
         by_video[snap.video_id].totals.append(
             Value(

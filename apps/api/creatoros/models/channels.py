@@ -10,6 +10,7 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -50,6 +51,39 @@ class Channel(IdMixin, TimestampMixin, Base):
     )
 
 
+class ConnectionStatus(StrEnum):
+    ACTIVE = "active"
+    RECONNECT = "reconnect"  # Google no longer accepts the refresh token
+
+
+class ChannelConnection(IdMixin, TimestampMixin, Base):
+    """Read-only access to the workspace's YouTube channel. Tokens are encrypted and never
+    returned by the API; disconnecting revokes them and deletes this row."""
+
+    __tablename__ = "channel_connection"
+    __table_args__ = (
+        UniqueConstraint("channel_id"),
+        CheckConstraint("status in ('active','reconnect')", name="status_valid"),
+    )
+
+    workspace_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("workspace.id", ondelete="CASCADE"), index=True
+    )
+    channel_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("channel.id", ondelete="CASCADE"))
+    connected_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("user_account.id", ondelete="SET NULL")
+    )
+    status: Mapped[str] = mapped_column(String(16), default=ConnectionStatus.ACTIVE)
+    encrypted_refresh_token: Mapped[bytes] = mapped_column(LargeBinary)
+    encrypted_access_token: Mapped[bytes | None] = mapped_column(LargeBinary)
+    access_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    connected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    sync_job_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("processing_job.id", ondelete="SET NULL")
+    )
+
+
 class Video(IdMixin, TimestampMixin, Base):
     """A published video in the channel's catalogue."""
 
@@ -76,6 +110,8 @@ class Video(IdMixin, TimestampMixin, Base):
     format: Mapped[str | None] = mapped_column(String(40))
     format_source: Mapped[str | None] = mapped_column(String(8))
     labels_model: Mapped[str | None] = mapped_column(String(120))  # model behind AI labels
+    # The last Pacific day asked for in an API sync; the next one restarts a little before it.
+    api_synced_through: Mapped[date | None] = mapped_column(Date)
 
 
 class ChannelImport(IdMixin, TimestampMixin, Base):

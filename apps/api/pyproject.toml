@@ -13,6 +13,7 @@ dependencies = [
     "fastapi>=0.165.2",
     "filetype>=1.2.0",
     "google-genai>=3.7.0",
+    "httpx>=0.29.0",
     "openai>=3.65.0",
     "opencv-python-headless>=5.1.0.95",
     "pdfplumber>=0.11.11",

@@ -28,7 +28,12 @@ celery_app.conf.update(
             "task": "creatoros.maintenance",
             "schedule": settings.job_maintenance_interval_seconds,
             "options": {"queue": "system", "expires": settings.job_maintenance_interval_seconds},
-        }
+        },
+        "youtube-sync": {
+            "task": "creatoros.youtube_sync",
+            "schedule": 3600.0,
+            "options": {"queue": "system", "expires": 3600},
+        },
     },
 )
 assert set(QUEUES) >= {"system"}
@@ -46,3 +51,10 @@ def maintenance() -> dict[str, int]:
     from creatoros.jobs.maintenance import run_maintenance
 
     return run_maintenance()
+
+
+@celery_app.task(name="creatoros.youtube_sync")
+def youtube_sync() -> int:
+    from creatoros.youtube.service import start_due_syncs
+
+    return start_due_syncs()

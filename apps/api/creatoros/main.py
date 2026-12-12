@@ -28,12 +28,14 @@ from creatoros.api import (
     usage,
     verification,
     workspaces,
+    youtube,
 )
 from creatoros.config import get_settings
-from creatoros.logs import quiet_http_clients
+from creatoros.logs import hide_oauth_codes, quiet_http_clients
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 quiet_http_clients()
+hide_oauth_codes()
 
 log = logging.getLogger("creatoros")
 
@@ -84,3 +86,4 @@ app.include_router(channel.router)
 app.include_router(packages.router)
 app.include_router(thumbnails.router)
 app.include_router(publishing.router)
+app.include_router(youtube.router)

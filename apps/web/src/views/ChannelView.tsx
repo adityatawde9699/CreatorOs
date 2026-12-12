@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { Suspense, useCallback, useRef, useState } from "react";
 
 import { useAuth } from "@/components/AuthContext";
 import { ChannelSummary } from "@/components/channel/ChannelSummary";
@@ -8,6 +8,7 @@ import { CompareCard } from "@/components/channel/CompareCard";
 import { SuggestLabels } from "@/components/channel/SuggestLabels";
 import { formatPeriod } from "@/components/channel/format";
 import { ImportMapper } from "@/components/channel/ImportMapper";
+import { ConnectResult, YouTubeConnect } from "@/components/channel/YouTubeConnect";
 import { VideoTable } from "@/components/channel/VideoTable";
 import { ConfirmDialog, Empty, Notice, PageHeader, StatusBadge } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api/client";
@@ -69,9 +70,13 @@ export function ChannelView() {
     <div className="stack">
       <PageHeader
         title="Channel"
-        description="Your YouTube videos and their numbers. Not connected to YouTube yet: numbers come from files you export from YouTube Studio and import here, and are labelled as imported."
+        description="Your YouTube videos and their numbers, read from YouTube once connected or imported from files you export from YouTube Studio."
       />
+      <Suspense fallback={null}>
+        <ConnectResult />
+      </Suspense>
       {overview.error ? <Notice tone="error">{overview.error}</Notice> : null}
+      <YouTubeConnect onSynced={changed} />
       {canWrite ? (
         <section className="card stack">
           <div>
@@ -106,7 +111,7 @@ export function ChannelView() {
                   e.target.value = "";
                 }}
               />
-              <button type="button" className="btn btn-primary" onClick={() => input.current?.click()}>
+              <button type="button" className="btn" onClick={() => input.current?.click()}>
                 Choose a CSV file
               </button>
             </div>
@@ -164,7 +169,7 @@ export function ChannelView() {
       {data && data.videos.length ? <CompareCard data={data} version={version} /> : null}
       {data && data.videos.length && canWrite ? <SuggestLabels data={data} onDone={changed} /> : null}
       {data && data.videos.length ? <VideoTable data={data} canWrite={canWrite} onChanged={changed} /> : null}
-      {data && !data.videos.length && !mapping ? <Empty>No videos yet. Import a YouTube Studio export to see your channel’s numbers.</Empty> : null}
+      {data && !data.videos.length && !mapping ? <Empty>No videos yet. Connect YouTube, or import a YouTube Studio export, to see your channel’s numbers.</Empty> : null}
 
       <ConfirmDialog
         open={toDelete !== null}

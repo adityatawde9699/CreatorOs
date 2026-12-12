@@ -73,6 +73,11 @@ class Settings(BaseSettings):
     # Allow provider URLs on private/loopback networks (self-hosted models).
     # None means: allowed in dev/test only.
     allow_private_provider_urls: bool | None = None
+    # YouTube connection (read-only). Both come from the operator's own Google Cloud project.
+    youtube_client_id: str = ""
+    youtube_client_secret: SecretStr = SecretStr("")
+    youtube_redirect_uri: str = "http://localhost:8000/youtube/oauth/callback"
+
     # Comma-separated Fernet keys; the first encrypts, all decrypt (rotation).
     data_encryption_keys: SecretStr = SecretStr(_DEV_DATA_KEY)
 

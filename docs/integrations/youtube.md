@@ -162,3 +162,20 @@ From YouTube Help, "A/B test titles & thumbnails" (support.google.com/youtube/an
 So CreatorOS records tests by hand: which packages were tested, dates, the outcome and the
 watch time shares as YouTube showed them, labelled as entered by the user. No CTR or watch-time
 prediction is made.
+
+## What the connection does (built 2026-12-12)
+
+- Scopes `youtube.readonly` and `yt-analytics.readonly`; `access_type=offline`,
+  `prompt=consent`, PKCE S256, one-time `state` (10 minutes) tied to the starting browser by an
+  HttpOnly cookie. Tokens are encrypted at rest. The callback's query is kept out of the logs.
+- Checked against Google without signing in (2026-12-12): the consent URL with `code_challenge`
+  is accepted and shows the sign-in page, and the token endpoint accepts the client's
+  credentials. **Still unconfirmed:** a full sign-in, whether Google *enforces* the PKCE
+  verifier for web clients, and the real shape of the sync responses.
+- Sync: `channels.list` (mine) -> uploads playlist -> `videos.list` in fifties, then one
+  Analytics query per public video (`dimensions=day`). Videos that are not public are skipped.
+  Each sync re-reads the last 7 days. Upload times are stored as Pacific calendar days, to
+  line up with Analytics days.
+- A video that is deleted or made private loses its API data at the next sync; disconnecting
+  deletes all API data.
+- Not read yet: audience retention, traffic sources, and impressions/CTR (Reporting API).

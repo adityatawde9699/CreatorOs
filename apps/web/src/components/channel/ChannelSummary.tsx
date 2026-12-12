@@ -28,7 +28,7 @@ export function ChannelSummary({ data }: { data: ChannelOverview }) {
       <div>
         <h2>Typical video</h2>
         <p className="muted">
-          Median per video, with the middle half of videos (25th–75th percentile). Computed from your imported files; below {data.min_n} videos no
+          Median per video, with the middle half of videos (25th–75th percentile). Computed from YouTube’s daily numbers and your imported files; below {data.min_n} videos no
           summary is shown.
         </p>
       </div>

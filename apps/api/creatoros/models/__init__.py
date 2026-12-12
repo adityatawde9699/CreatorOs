@@ -3,7 +3,9 @@ from creatoros.models.ai import AIResponseCache, ModelPrice
 from creatoros.models.audit import AuditLog
 from creatoros.models.channels import (
     Channel,
+    ChannelConnection,
     ChannelImport,
+    ConnectionStatus,
     ImportStatus,
     MetricSource,
     PerformanceSnapshot,
@@ -74,6 +76,7 @@ from creatoros.models.verification import (
 
 # Tables isolated per workspace by Postgres row-level security (see the RLS migration).
 TENANT_TABLES = (
+    "channel_connection",
     "publication",
     "ab_test",
     "thumbnail_frame_set",
@@ -131,6 +134,7 @@ __all__ = [
     "AbTest",
     "AuditLog",
     "Channel",
+    "ChannelConnection",
     "ChannelImport",
     "ChunkEmbedding",
     "ClaimExtraction",
@@ -140,6 +144,7 @@ __all__ = [
     "ClipMetadata",
     "ClipRender",
     "ClipStatus",
+    "ConnectionStatus",
     "ContentCorrection",
     "ContentPackage",
     "ContentPlan",

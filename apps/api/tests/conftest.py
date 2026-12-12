@@ -12,6 +12,9 @@ os.environ.setdefault(
 os.environ["CREATOROS_ENV"] = "test"
 os.environ.update(
     {
+        # Tests never use the real Google credentials a developer may have in .env.
+        "CREATOROS_YOUTUBE_CLIENT_ID": "",
+        "CREATOROS_YOUTUBE_CLIENT_SECRET": "",
         "CREATOROS_REDIS_URL": "redis://127.0.0.1:6390/15",
         "CREATOROS_S3_BUCKET": "creatoros-test",
         "CREATOROS_CELERY_EAGER": "true",

@@ -1176,6 +1176,92 @@
         "title": "CompletedPart",
         "type": "object"
       },
+      "ConnectionOut": {
+        "properties": {
+          "channel_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel Title"
+          },
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "connected_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connected At"
+          },
+          "last_synced_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Synced At"
+          },
+          "status": {
+            "enum": [
+              "none",
+              "active",
+              "reconnect"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "sync_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sync Error"
+          },
+          "sync_job_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sync Job Id"
+          }
+        },
+        "required": [
+          "configured",
+          "status",
+          "channel_title",
+          "connected_at",
+          "last_synced_at",
+          "sync_job_id",
+          "sync_error"
+        ],
+        "title": "ConnectionOut",
+        "type": "object"
+      },
       "ConsistencyDraft": {
         "properties": {
           "content_id": {
@@ -2253,6 +2339,19 @@
           }
         },
         "title": "DetectionSettings",
+        "type": "object"
+      },
+      "DisconnectOut": {
+        "properties": {
+          "revoked_at_google": {
+            "title": "Revoked At Google",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "revoked_at_google"
+        ],
+        "title": "DisconnectOut",
         "type": "object"
       },
       "DownloadOut": {
@@ -7590,6 +7689,19 @@
         "title": "SpreadOut",
         "type": "object"
       },
+      "StartOut": {
+        "properties": {
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "StartOut",
+        "type": "object"
+      },
       "SuggestOut": {
         "properties": {
           "job_id": {
@@ -10064,6 +10176,110 @@
         "summary": "Compare",
         "tags": [
           "channel"
+        ]
+      }
+    },
+    "/channel/connection": {
+      "delete": {
+        "description": "Revoke access at Google and delete the tokens and all data read from YouTube's API.",
+        "operationId": "disconnect_channel_connection_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisconnectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Disconnect",
+        "tags": [
+          "youtube"
+        ]
+      },
+      "get": {
+        "operationId": "get_connection_channel_connection_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Connection",
+        "tags": [
+          "youtube"
+        ]
+      }
+    },
+    "/channel/connection/start": {
+      "post": {
+        "description": "Begin connecting (owners only): returns Google's consent page and ties the flow to this\nbrowser with an HttpOnly cookie.",
+        "operationId": "start_connection_channel_connection_start_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Connection",
+        "tags": [
+          "youtube"
+        ]
+      }
+    },
+    "/channel/connection/sync": {
+      "post": {
+        "operationId": "sync_now_channel_connection_sync_post",
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sync Now",
+        "tags": [
+          "youtube"
         ]
       }
     },

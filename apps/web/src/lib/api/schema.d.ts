@@ -148,6 +148,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/channel/connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Connection */
+        get: operations["get_connection_channel_connection_get"];
+        put?: never;
+        post?: never;
+        /**
+         * Disconnect
+         * @description Revoke access at Google and delete the tokens and all data read from YouTube's API.
+         */
+        delete: operations["disconnect_channel_connection_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/channel/connection/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Connection
+         * @description Begin connecting (owners only): returns Google's consent page and ties the flow to this
+         *     browser with an HttpOnly cookie.
+         */
+        post: operations["start_connection_channel_connection_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/channel/connection/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sync Now */
+        post: operations["sync_now_channel_connection_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/channel/imports": {
         parameters: {
             query?: never;
@@ -2160,6 +2219,26 @@ export interface components {
             /** Part Number */
             part_number: number;
         };
+        /** ConnectionOut */
+        ConnectionOut: {
+            /** Channel Title */
+            channel_title: string | null;
+            /** Configured */
+            configured: boolean;
+            /** Connected At */
+            connected_at: string | null;
+            /** Last Synced At */
+            last_synced_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "none" | "active" | "reconnect";
+            /** Sync Error */
+            sync_error: string | null;
+            /** Sync Job Id */
+            sync_job_id: string | null;
+        };
         /** ConsistencyDraft */
         ConsistencyDraft: {
             /**
@@ -2567,6 +2646,11 @@ export interface components {
              */
             use_ai?: boolean;
             weights?: components["schemas"]["Weights"];
+        };
+        /** DisconnectOut */
+        DisconnectOut: {
+            /** Revoked At Google */
+            revoked_at_google: boolean;
         };
         /** DownloadOut */
         DownloadOut: {
@@ -4331,6 +4415,11 @@ export interface components {
             /** P75 */
             p75: number | null;
         };
+        /** StartOut */
+        StartOut: {
+            /** Url */
+            url: string;
+        };
         /** SuggestOut */
         SuggestOut: {
             /**
@@ -5293,6 +5382,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_connection_channel_connection_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionOut"];
+                };
+            };
+        };
+    };
+    disconnect_channel_connection_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisconnectOut"];
+                };
+            };
+        };
+    };
+    start_connection_channel_connection_start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartOut"];
+                };
+            };
+        };
+    };
+    sync_now_channel_connection_sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionOut"];
                 };
             };
         };
