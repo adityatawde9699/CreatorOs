@@ -93,9 +93,10 @@ class YouTube:
                 "Today's YouTube API quota is used up. It resets at midnight Pacific."
             )
         if reason in ("accessNotConfigured", "SERVICE_DISABLED"):
+            name = "YouTube Analytics API" if url == ANALYTICS else "YouTube Data API v3"
             raise YouTubeError(
-                "A YouTube API isn't enabled in your Google Cloud project. Enable the YouTube Data "
-                "API v3 and the YouTube Analytics API, wait a few minutes, then sync again."
+                f"The {name} isn't enabled in your Google Cloud project. Enable it there, wait a "
+                "few minutes, then sync again."
             )
         raise YouTubeError(f"YouTube refused the request ({r.status_code}, {reason}).")
 
@@ -136,6 +137,12 @@ class YouTube:
                     iso_duration(v.get("contentDetails", {}).get("duration", "")),
                     v.get("status", {}).get("privacyStatus") == "public",
                 )
+
+    def check_analytics(self, day: date) -> None:
+        """Fails with a clear reason if the Analytics API can't be used, even for a channel
+        with no videos to ask about."""
+        params = {"ids": "channel==MINE", "startDate": day.isoformat(), "endDate": day.isoformat()}
+        self._get(ANALYTICS, params | {"metrics": "views"})
 
     def daily(self, video_id: str, start: date, end: date) -> list[tuple[date, dict[str, float]]]:
         """One row per Pacific day. The most recent days are missing until YouTube has them."""

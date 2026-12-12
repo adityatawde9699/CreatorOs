@@ -49,9 +49,10 @@ def _sync(ctx: JobContext, conn_id: uuid.UUID, yt: YouTube) -> dict[str, Any]:
     ch.title = info.title[:200]
     ctx.db.commit()
 
+    today = datetime.now(PACIFIC).date()
+    yt.check_analytics(today - timedelta(days=3))
     listed = list(yt.videos(yt.upload_ids(info.uploads)))
     public = [v for v in listed if v.public]
-    today = datetime.now(PACIFIC).date()
     known = {
         v.match_key: v for v in ctx.db.scalars(select(Video).where(Video.channel_id == channel_id))
     }

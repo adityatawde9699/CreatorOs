@@ -122,6 +122,12 @@ export function YouTubeConnect({ onSynced }: { onSynced: () => void }) {
       {syncing ? <Progress value={job?.progress ?? 0} label={job?.step ?? "Waiting to sync"} /> : null}
       {syncing && job?.step ? <p className="subtle">{job.step}</p> : null}
       {c.sync_error && !syncing && c.status === "active" ? <Notice tone="error">{c.sync_error}</Notice> : null}
+      {c.status === "active" && c.last_synced_at && !c.videos && !syncing ? (
+        <Notice tone="info">
+          This channel has no public videos yet. They&apos;ll appear here after you publish. If your videos are on another channel, disconnect
+          and connect again, choosing that channel on Google&apos;s screen.
+        </Notice>
+      ) : null}
       {c.status !== "none" ? (
         <p className="subtle">
           Syncs once a day. YouTube publishes the latest days late, so they appear in a later sync. Thumbnail impressions and click-through

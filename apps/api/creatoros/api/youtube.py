@@ -6,11 +6,12 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Query, Response, status
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, ConfigDict
+from sqlalchemy import func, select
 
 from creatoros.auth.deps import CurrentPrincipal, Principal, TenantDb, require_role
 from creatoros.config import get_settings
 from creatoros.jobs import messages as job_messages
-from creatoros.models import Channel, JobStatus, ProcessingJob, Role
+from creatoros.models import Channel, JobStatus, ProcessingJob, Role, Video
 from creatoros.youtube import oauth, service
 
 router = APIRouter(tags=["youtube"])
@@ -29,6 +30,7 @@ class ConnectionOut(_Out):
     channel_title: str | None
     connected_at: datetime | None
     last_synced_at: datetime | None
+    videos: int  # public videos read from YouTube
     sync_job_id: uuid.UUID | None  # a running sync
     sync_error: str | None  # why the last sync failed
 
@@ -51,6 +53,7 @@ def get_connection(principal: CurrentPrincipal, db: TenantDb) -> ConnectionOut:
             channel_title=None,
             connected_at=None,
             last_synced_at=None,
+            videos=0,
             sync_job_id=None,
             sync_error=None,
         )
@@ -63,6 +66,12 @@ def get_connection(principal: CurrentPrincipal, db: TenantDb) -> ConnectionOut:
         channel_title=db.get_one(Channel, conn.channel_id).title,
         connected_at=conn.connected_at,
         last_synced_at=conn.last_synced_at,
+        videos=db.scalar(
+            select(func.count())
+            .select_from(Video)
+            .where(Video.channel_id == conn.channel_id, Video.api_synced_through.is_not(None))
+        )
+        or 0,
         sync_job_id=running.id if running else None,
         sync_error=job_messages.error_message(failed, "The last sync failed.") if failed else None,
     )

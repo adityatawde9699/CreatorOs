@@ -170,8 +170,11 @@ prediction is made.
   HttpOnly cookie. Tokens are encrypted at rest. The callback's query is kept out of the logs.
 - Checked against Google without signing in (2026-12-12): the consent URL with `code_challenge`
   is accepted and shows the sign-in page, and the token endpoint accepts the client's
-  credentials. **Still unconfirmed:** a full sign-in, whether Google *enforces* the PKCE
-  verifier for web clients, and the real shape of the sync responses.
+  credentials. A full sign-in with PKCE, a refresh token and `channels.list` worked with a real
+  account the same day. **Still unconfirmed:** whether Google *enforces* the PKCE verifier for
+  web clients, and real per-video Analytics rows (the test channel had no videos).
+- Every sync first asks the Analytics API one small question, so a disabled API is reported
+  (`accessNotConfigured`) even for a channel with no videos.
 - Sync: `channels.list` (mine) -> uploads playlist -> `videos.list` in fifties, then one
   Analytics query per public video (`dimensions=day`). Videos that are not public are skipped.
   Each sync re-reads the last 7 days. Upload times are stored as Pacific calendar days, to

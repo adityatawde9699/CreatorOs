@@ -2238,6 +2238,8 @@ export interface components {
             sync_error: string | null;
             /** Sync Job Id */
             sync_job_id: string | null;
+            /** Videos */
+            videos: number;
         };
         /** ConsistencyDraft */
         ConsistencyDraft: {

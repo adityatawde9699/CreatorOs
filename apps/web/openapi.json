@@ -1248,6 +1248,10 @@
               }
             ],
             "title": "Sync Job Id"
+          },
+          "videos": {
+            "title": "Videos",
+            "type": "integer"
           }
         },
         "required": [
@@ -1256,6 +1260,7 @@
           "channel_title",
           "connected_at",
           "last_synced_at",
+          "videos",
           "sync_job_id",
           "sync_error"
         ],

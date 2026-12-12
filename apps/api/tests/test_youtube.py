@@ -38,6 +38,7 @@ class Google:
         self.revoked: list[str] = []
         self.expire_access = False
         self.fail: tuple[int, str] | None = None
+        self.analytics_off = False
         self.analytics: list[dict[str, str]] = []
         self.videos = {"pub1": "public", "pub2": "public", "hid1": "private"}
         self.published = TODAY - timedelta(days=9)
@@ -103,6 +104,12 @@ class Google:
                 },
             )
         assert url.startswith(yc.ANALYTICS)
+        if self.analytics_off:
+            return httpx.Response(
+                403, json={"error": {"errors": [{"reason": "accessNotConfigured"}]}}
+            )
+        if "filters" not in q:  # the check at the start of every sync
+            return httpx.Response(200, json={"columnHeaders": [{"name": "views"}], "rows": [[0]]})
         self.analytics.append(q)
         names = ["day", *q["metrics"].split(",")]
         d, rows = date.fromisoformat(q["startDate"]), []
@@ -260,6 +267,21 @@ def test_expired_and_revoked_tokens(google: Google) -> None:
     google.expire_access, google.refresh_ok = False, True
     _connect(a, google)
     assert _state(a)["status"] == "active"
+
+
+def test_an_empty_channel_and_a_disabled_api_are_reported(google: Google) -> None:
+    a = signup(TestClient(app), "yt9@example.com")
+    google.videos = {}
+    _connect(a, google)
+    s = _state(a)
+    assert s["videos"] == 0 and s["last_synced_at"] and s["sync_error"] is None
+    google.analytics_off = True  # must be reported even with no videos to ask about
+    a.client.post("/channel/connection/sync", headers=a.headers)
+    assert "YouTube Analytics API isn't enabled" in _state(a)["sync_error"]
+    google.analytics_off, google.videos = False, {"pub1": "public"}
+    a.client.post("/channel/connection/sync", headers=a.headers)
+    s = _state(a)
+    assert s["videos"] == 1 and s["sync_error"] is None
 
 
 def test_the_schedule_syncs_only_what_is_due(google: Google) -> None:
