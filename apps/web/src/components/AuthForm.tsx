@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { api, errorMessage } from "@/lib/api/client";
-import { setSession } from "@/lib/session";
+import { getSession, refreshSession, setSession } from "@/lib/session";
 
 import { Notice } from "./ui";
+
+const HOME = "/files";
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
@@ -15,9 +17,26 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [busy, setBusy] = useState(false);
   const signup = mode === "signup";
 
+  // Already signed in: there is nothing to do here.
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const session = getSession() ?? (await refreshSession());
+        if (active && session) router.replace(HOME);
+      } catch {
+        // The API can't be reached; submitting the form says so.
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [router]);
+
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    const element = event.currentTarget;
+    const form = new FormData(element);
     const email = String(form.get("email"));
     const password = String(form.get("password"));
     setBusy(true);
@@ -37,8 +56,9 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       setError(errorMessage(result.error, signup ? "Could not create the account." : "Could not sign in."));
       return;
     }
+    element.reset(); // the page stays in memory while hidden; don't keep the password in it
     setSession(result.data);
-    router.replace("/files");
+    router.replace(HOME);
   }
 
   return (

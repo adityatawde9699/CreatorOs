@@ -89,6 +89,36 @@ test("session survives a reload; sign out ends it", async ({ page }) => {
   await page.waitForURL("**/login");
 });
 
+test("signing out and back in opens the app, also as someone else", async ({ page }) => {
+  const first = uniqueEmail("again");
+  const second = uniqueEmail("other");
+  const signOut = page.getByRole("button", { name: "Sign out" });
+  await signUp(page, first, "First Studio");
+  await signOut.click();
+  await page.waitForURL("**/login");
+  await expect(page.getByLabel("Password")).toHaveValue("");
+
+  await page.getByLabel("Email").fill(first);
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText(first)).toBeVisible();
+  await expect(page).toHaveURL(/\/files$/);
+
+  await signOut.click();
+  await page.waitForURL("**/login");
+  await page.getByRole("link", { name: "Create an account" }).click();
+  await page.getByLabel("Your name").fill("Someone Else");
+  await page.getByLabel("Email").fill(second);
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByLabel("Workspace name").fill("Second Studio");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText(second)).toBeVisible();
+  await expect(page.getByText(first)).toHaveCount(0);
+
+  await page.goto("/login"); // already signed in
+  await page.waitForURL("**/files");
+});
+
 test("AI is off until an owner confirms; budget can be set", async ({ page }) => {
   await signUp(page, uniqueEmail("ai"), "AI Studio");
   await page.getByRole("link", { name: "AI providers" }).click();

@@ -84,13 +84,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [me, setMe] = useState<MeResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => subscribe(setLocal), []);
+  // Signed out, here or elsewhere (logout, or the refresh token was revoked): forget the
+  // account and leave the app.
+  useEffect(
+    () =>
+      subscribe((s) => {
+        setLocal(s);
+        if (s) return;
+        setMe(null);
+        router.replace("/login");
+      }),
+    [router],
+  );
   const narrow = useNarrow();
 
   const loadMe = useCallback(async () => {
     const { data, error: err } = await api.GET("/me");
-    if (data) setMe(data);
-    else setError(errorMessage(err, "Could not load your account."));
+    if (data) {
+      setMe(data);
+      setError(null);
+    } else setError(errorMessage(err, "Could not load your account."));
   }, []);
 
   useEffect(() => {
@@ -107,7 +120,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         return;
       }
       if (!active) return;
+      // Next keeps this shell alive while hidden, where it hears nothing: after signing out and
+      // in again it comes back with the old state, so take the session as it is now.
+      setLocal(s);
       if (!s) {
+        setMe(null);
         router.replace("/login");
         return;
       }
@@ -117,11 +134,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       active = false;
     };
   }, [router, loadMe]);
-
-  // Signed out elsewhere (logout, or the refresh token was revoked): leave the app.
-  useEffect(() => {
-    if (me && !session) router.replace("/login");
-  }, [me, session, router]);
 
   const switchWorkspace = useCallback(
     async (id: string) => {
