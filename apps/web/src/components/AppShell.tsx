@@ -22,7 +22,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 
 import { api, errorMessage } from "@/lib/api/client";
 import type { MeResponse } from "@/lib/api/types";
-import { type Session, getSession, refreshSession, setSession, signOut, subscribe } from "@/lib/session";
+import { API_URL, type Session, getSession, refreshSession, setSession, signOut, subscribe } from "@/lib/session";
 
 import { type Auth, AuthContext } from "./AuthContext";
 import { BrandMark } from "./BrandMark";
@@ -94,7 +94,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let active = true;
     (async () => {
-      const s = getSession() ?? (await refreshSession());
+      let s: Session | null;
+      try {
+        s = getSession() ?? (await refreshSession());
+      } catch (err) {
+        // fetch rejects only when no response arrived: the API is down or unreachable.
+        if (!active) return;
+        if (!(err instanceof TypeError)) throw err;
+        setError(`Cannot reach the CreatorOS API at ${API_URL}. Check that it is running.`);
+        return;
+      }
       if (!active) return;
       if (!s) {
         router.replace("/login");
